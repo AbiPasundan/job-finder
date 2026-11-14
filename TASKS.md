@@ -13,7 +13,7 @@
 ## Overall Progress
 
 - [ ] M1 — Project Foundation
-- [ ] M2 — Design System and Application Shell
+- [x] M2 — Design System and Application Shell
 - [ ] M3 — Database and Persistence
 - [ ] M4 — Candidate Profile and CV Management
 - [ ] M5 — Job Source Management
@@ -37,47 +37,47 @@
 
 ## 2.1 Project Setup
 
-- [ ] Initialize SvelteKit project.
-- [ ] Configure Svelte 5.
-- [ ] Configure TypeScript.
-- [ ] Configure Tailwind CSS 4.
-- [ ] Configure ESLint.
-- [ ] Configure Prettier.
-- [ ] Configure path aliases.
-- [ ] Create `.gitignore`.
-- [ ] Create `.env.example` if environment variables are required.
-- [ ] Add initial `README.md`.
-- [ ] Verify package scripts.
+- [x] Initialize SvelteKit project. _(existing `sv create` scaffold verified)_
+- [x] Configure Svelte 5.
+- [x] Configure TypeScript.
+- [x] Configure Tailwind CSS 4.
+- [x] Configure ESLint. _(plus FSD import-boundary rules)_
+- [x] Configure Prettier.
+- [x] Configure path aliases. _(`#app`, `#pages/*`, `#widgets/*`, `#features/*`, `#entities/*`, `#shared/*` subpath imports)_
+- [x] Create `.gitignore`.
+- [x] Create `.env.example` if environment variables are required. _(not required: the app uses no environment variables)_
+- [x] Add initial `README.md`.
+- [x] Verify package scripts. _(added `test:run` and `test:e2e`)_
 
 ## 2.2 Project Structure
 
-- [ ] Create the agreed architecture folder structure.
-- [ ] Create `src/routes` entry points.
-- [ ] Create `src/pages`.
-- [ ] Create `src/widgets`.
-- [ ] Create `src/features`.
-- [ ] Create `src/entities`.
-- [ ] Create `src/shared`.
-- [ ] Create shared type definitions.
-- [ ] Establish module naming conventions.
+- [x] Create the agreed architecture folder structure. _(FSD layers under `src/lib`, see Decision Log D2)_
+- [x] Create `src/routes` entry points.
+- [x] Create `src/pages`. _(`src/lib/pages`)_
+- [x] Create `src/widgets`. _(`src/lib/widgets`)_
+- [ ] Create `src/features`. _(alias and boundary rule exist; the directory arrives with its first slice in M4 — empty directories are not scaffolded)_
+- [ ] Create `src/entities`. _(alias and boundary rule exist; the directory arrives with its first slice in M3)_
+- [x] Create `src/shared`. _(`src/lib/shared`)_
+- [x] Create shared type definitions.
+- [x] Establish module naming conventions. _(README "Conventions")_
 
 ## 2.3 Testing Setup
 
-- [ ] Install and configure Vitest.
-- [ ] Configure Svelte component testing.
-- [ ] Install and configure Playwright.
-- [ ] Create an initial unit test.
-- [ ] Create an initial end-to-end smoke test.
+- [x] Install and configure Vitest.
+- [x] Configure Svelte component testing. _(Vitest browser mode with `vitest-browser-svelte`, see D6)_
+- [x] Install and configure Playwright.
+- [x] Create an initial unit test.
+- [x] Create an initial end-to-end smoke test.
 
 ## 2.4 Validation
 
-- [ ] Development server starts successfully.
-- [ ] Production build succeeds.
-- [ ] TypeScript check succeeds.
-- [ ] ESLint succeeds.
-- [ ] Prettier check succeeds.
-- [ ] Vitest runs successfully.
-- [ ] Playwright smoke test passes.
+- [x] Development server starts successfully.
+- [x] Production build succeeds.
+- [x] TypeScript check succeeds.
+- [x] ESLint succeeds.
+- [x] Prettier check succeeds.
+- [x] Vitest runs successfully.
+- [x] Playwright smoke test passes.
 
 **Milestone complete when:** The application can run, build, and execute its initial tests.
 
@@ -91,65 +91,65 @@
 
 ## 3.1 Design Foundation
 
-- [ ] Define color tokens.
-- [ ] Define typography tokens.
-- [ ] Define spacing tokens.
-- [ ] Define border radius tokens.
-- [ ] Define shadow tokens.
-- [ ] Define responsive breakpoints.
-- [ ] Define light and dark theme behavior if included in the design specification.
-- [ ] Document reusable design conventions.
+- [x] Define color tokens.
+- [x] Define typography tokens.
+- [x] Define spacing tokens.
+- [x] Define border radius tokens.
+- [x] Define shadow tokens.
+- [x] Define responsive breakpoints.
+- [x] Define light and dark theme behavior if included in the design specification. _(light theme only: dark mode is not part of the approved design)_
+- [x] Document reusable design conventions.
 
 ## 3.2 Shared UI Components
 
-- [ ] Button.
-- [ ] Input.
-- [ ] Textarea.
-- [ ] Select.
-- [ ] Checkbox.
-- [ ] Switch.
-- [ ] Badge.
-- [ ] Card.
-- [ ] Dialog.
-- [ ] Dropdown.
-- [ ] Tabs.
-- [ ] Tooltip.
-- [ ] Toast.
-- [ ] Skeleton.
-- [ ] Empty state.
-- [ ] Loading state.
-- [ ] Error state.
-- [ ] Pagination or load-more component, according to the PRD.
+- [x] Button.
+- [x] Input.
+- [x] Textarea.
+- [x] Select.
+- [x] Checkbox.
+- [x] Switch.
+- [x] Badge.
+- [x] Card.
+- [x] Dialog.
+- [x] Dropdown.
+- [x] Tabs.
+- [x] Tooltip.
+- [x] Toast.
+- [x] Skeleton.
+- [x] Empty state.
+- [x] Loading state.
+- [x] Error state.
+- [x] Pagination or load-more component, according to the PRD. _(`LoadMore`)_
 
 ## 3.3 Application Layout
 
-- [ ] Implement application sidebar.
-- [ ] Implement application header.
-- [ ] Implement main content container.
-- [ ] Implement responsive navigation.
-- [ ] Implement mobile navigation behavior.
-- [ ] Implement global toast container.
-- [ ] Implement global dialog management if needed.
+- [x] Implement application sidebar.
+- [x] Implement application header.
+- [x] Implement main content container.
+- [x] Implement responsive navigation.
+- [x] Implement mobile navigation behavior.
+- [x] Implement global toast container.
+- [x] Implement global dialog management if needed. _(not needed: each dialog is owned by the feature that opens it)_
 
 ## 3.4 Route Skeletons
 
-- [ ] Dashboard route.
-- [ ] Discover Jobs route.
-- [ ] Saved Jobs route.
-- [ ] Applications route.
-- [ ] Candidate Profile route.
-- [ ] Job Preferences route.
-- [ ] Collection History route.
-- [ ] Settings route.
+- [x] Dashboard route.
+- [x] Discover Jobs route.
+- [x] Saved Jobs route.
+- [x] Applications route.
+- [x] Candidate Profile route.
+- [x] Job Preferences route.
+- [x] Collection History route.
+- [x] Settings route.
 
 ## 3.5 Validation
 
-- [ ] Navigation works.
-- [ ] Layout is responsive.
-- [ ] Components render correctly.
-- [ ] Keyboard interaction works for relevant controls.
-- [ ] Loading, empty, and error states render correctly.
-- [ ] No major console errors.
+- [x] Navigation works.
+- [x] Layout is responsive.
+- [x] Components render correctly.
+- [x] Keyboard interaction works for relevant controls.
+- [x] Loading, empty, and error states render correctly.
+- [x] No major console errors.
 
 **Milestone complete when:** All primary routes have a consistent, responsive application shell.
 
@@ -1103,8 +1103,8 @@ Update this section as implementation progresses.
 
 | Item                      | Status      |
 | ------------------------- | ----------- |
-| Project setup             | Not started |
-| Design system             | Not started |
+| Project setup             | In progress |
+| Design system             | Completed   |
 | Database                  | Not started |
 | Candidate profile         | Not started |
 | CV management             | Not started |
@@ -1123,3 +1123,27 @@ Update this section as implementation progresses.
 **Status values:** Not started, In progress, Blocked, Completed.
 
 Update the status table based on actual implementation progress, not estimates.
+
+## Decision Log
+
+Rulings made where the specification documents disagree or leave a gap. Each one names what was
+chosen and why; tell Claude Code if any should be reversed.
+
+| ID  | Decision                                                                                                                                                                                                                                | Why                                                                                                                                                                                                                |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| D1  | All milestones M1–M14 run in one autonomous execution. Deployment, paid resources, a backend and destructive operations still stop for approval.                                                                                        | `prompt.md` §7/§17 and `AUTONOMOUS_WORKFLOW.md` give up-front approval to continue; `CLAUDE.md` §5.2 asked to stop after every phase.                                                                              |
+| D2  | FSD layers live in `src/lib/<layer>`.                                                                                                                                                                                                   | `COMPONENTS.md` §3–4 and `DEVELOPMENT_GUIDELINES.md` §4.5 place them there; `ARCHITECTURE.md` §3 shows `src/<layer>`. Layer rules are identical in both.                                                           |
+| D3  | Cross-slice imports use Node subpath aliases (`#shared/ui`, `#entities/job`, …) that resolve only to a slice's `index.ts`.                                                                                                              | SvelteKit 3 removed `$lib` and deprecates `kit.alias`, so the `$pages/...` / `$lib/...` examples in the docs cannot be used as written.                                                                            |
+| D4  | Routes: `/`, `/discover`, `/jobs/[id]`, `/recommendations`, `/saved`, `/applications`, `/cv`, `/preferences`, `/sources`, `/sources/history`, `/settings`.                                                                              | `JOB_FINDER_APP_FLOW.md` §6 is the navigation authority; `ARCHITECTURE.md` §4.1 and `COMPONENTS.md` §4 list different paths. Collection History has no sidebar item in `DESIGN.md`, so it is nested under Sources. |
+| D5  | Svelte component files are PascalCase.                                                                                                                                                                                                  | `CLAUDE.md` §7.4, `COMPONENTS.md` and `DEVELOPMENT_GUIDELINES.md` §8; `ARCHITECTURE.md` §13 says kebab-case.                                                                                                       |
+| D6  | Component tests run in Vitest browser mode (`vitest-browser-svelte`, real Chromium), not Testing Library + jsdom.                                                                                                                       | It is the existing project configuration, which `TESTING.md` §3 lets take precedence.                                                                                                                              |
+| D7  | Icons come from `@lucide/svelte`.                                                                                                                                                                                                       | `lucide-svelte` (named in `TECH_STACK.md`) is the Svelte 4 package; `@lucide/svelte` is the same library for Svelte 5.                                                                                             |
+| D8  | Inter is self-hosted through `@fontsource-variable/inter`.                                                                                                                                                                              | `DESIGN.md` requires Inter; a font CDN would send requests to a third party.                                                                                                                                       |
+| D9  | The sidebar omits the "Pro Subscription" card and the logout button. The version badge shows the real package version and the Recommendations badge the real count. The bell links to Collection History and the help icon to Settings. | Payments and authentication are out of scope (`PRD.md` §4.2) and fabricated numbers are forbidden. The "AI Career Engine" subtitle is kept from `DESIGN.md` although the MVP has no AI features.                   |
+| D10 | The UI follows the text of `DESIGN.md`; light theme only.                                                                                                                                                                               | No Stitch/Figma file or link exists in the repository, so pixel-level comparison against the original design was not possible.                                                                                     |
+| D11 | Matching weights are Skills 35, Experience 20, Location 20, Employment type 15, Salary 10.                                                                                                                                              | `MATCHING_RULES.md` is the matching authority; `TECH_STACK.md` §12 and `JOB_FINDER_APP_FLOW.md` §5 list a different table (Education/Language).                                                                    |
+| D12 | All domain data, including source configuration and job preferences, is stored in IndexedDB. localStorage holds only UI and application settings.                                                                                       | `DATA_MODEL.md` §1.2 and `prompt.md` §3; `PRD.md` §8 lists sources and preferences under localStorage.                                                                                                             |
+
+## Known Limitations
+
+- The original Stitch/Figma designs were not available; see D10.

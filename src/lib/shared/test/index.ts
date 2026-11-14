@@ -1,0 +1,1 @@
+export { textSnippet } from './snippets';

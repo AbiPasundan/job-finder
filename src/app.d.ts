@@ -8,6 +8,9 @@ declare global {
 		// interface PageState {}
 		// interface Platform {}
 	}
+
+	/** package.json version, injected by Vite `define`. */
+	const __APP_VERSION__: string;
 }
 
 export {};
