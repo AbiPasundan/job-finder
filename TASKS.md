@@ -1,0 +1,1125 @@
+# Job Finder — Development Tasks
+
+> **Purpose:** Actionable development checklist for Claude Code.
+>
+> **Source of truth:** `PRD.md`, `TECH_STACK.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `MATCHING_RULES.md`, `COLLECTION_STRATEGY.md`, and `IMPLEMENTATION_PLAN.md`.
+>
+> **Rule:** Only mark a task as completed after its implementation and required validation have actually passed.
+
+---
+
+# 1. Project Status
+
+## Overall Progress
+
+- [ ] M1 — Project Foundation
+- [ ] M2 — Design System and Application Shell
+- [ ] M3 — Database and Persistence
+- [ ] M4 — Candidate Profile and CV Management
+- [ ] M5 — Job Source Management
+- [ ] M6 — Job Collection Engine
+- [ ] M7 — Job Discovery and Search
+- [ ] M8 — Job Matching Engine
+- [ ] M9 — Saved Jobs and Application Tracking
+- [ ] M10 — Dashboard and Collection History
+- [ ] M11 — Job Preferences and Settings
+- [ ] M12 — Import, Export, and Data Recovery
+- [ ] M13 — Testing and Stabilization
+- [ ] M14 — Deployment
+
+---
+
+# 2. M1 — Project Foundation
+
+**Goal:** Initialize the SvelteKit project and establish the development environment.
+
+**Dependencies:** None.
+
+## 2.1 Project Setup
+
+- [ ] Initialize SvelteKit project.
+- [ ] Configure Svelte 5.
+- [ ] Configure TypeScript.
+- [ ] Configure Tailwind CSS 4.
+- [ ] Configure ESLint.
+- [ ] Configure Prettier.
+- [ ] Configure path aliases.
+- [ ] Create `.gitignore`.
+- [ ] Create `.env.example` if environment variables are required.
+- [ ] Add initial `README.md`.
+- [ ] Verify package scripts.
+
+## 2.2 Project Structure
+
+- [ ] Create the agreed architecture folder structure.
+- [ ] Create `src/routes` entry points.
+- [ ] Create `src/pages`.
+- [ ] Create `src/widgets`.
+- [ ] Create `src/features`.
+- [ ] Create `src/entities`.
+- [ ] Create `src/shared`.
+- [ ] Create shared type definitions.
+- [ ] Establish module naming conventions.
+
+## 2.3 Testing Setup
+
+- [ ] Install and configure Vitest.
+- [ ] Configure Svelte component testing.
+- [ ] Install and configure Playwright.
+- [ ] Create an initial unit test.
+- [ ] Create an initial end-to-end smoke test.
+
+## 2.4 Validation
+
+- [ ] Development server starts successfully.
+- [ ] Production build succeeds.
+- [ ] TypeScript check succeeds.
+- [ ] ESLint succeeds.
+- [ ] Prettier check succeeds.
+- [ ] Vitest runs successfully.
+- [ ] Playwright smoke test passes.
+
+**Milestone complete when:** The application can run, build, and execute its initial tests.
+
+---
+
+# 3. M2 — Design System and Application Shell
+
+**Goal:** Establish reusable UI components and the main application layout.
+
+**Dependencies:** M1.
+
+## 3.1 Design Foundation
+
+- [ ] Define color tokens.
+- [ ] Define typography tokens.
+- [ ] Define spacing tokens.
+- [ ] Define border radius tokens.
+- [ ] Define shadow tokens.
+- [ ] Define responsive breakpoints.
+- [ ] Define light and dark theme behavior if included in the design specification.
+- [ ] Document reusable design conventions.
+
+## 3.2 Shared UI Components
+
+- [ ] Button.
+- [ ] Input.
+- [ ] Textarea.
+- [ ] Select.
+- [ ] Checkbox.
+- [ ] Switch.
+- [ ] Badge.
+- [ ] Card.
+- [ ] Dialog.
+- [ ] Dropdown.
+- [ ] Tabs.
+- [ ] Tooltip.
+- [ ] Toast.
+- [ ] Skeleton.
+- [ ] Empty state.
+- [ ] Loading state.
+- [ ] Error state.
+- [ ] Pagination or load-more component, according to the PRD.
+
+## 3.3 Application Layout
+
+- [ ] Implement application sidebar.
+- [ ] Implement application header.
+- [ ] Implement main content container.
+- [ ] Implement responsive navigation.
+- [ ] Implement mobile navigation behavior.
+- [ ] Implement global toast container.
+- [ ] Implement global dialog management if needed.
+
+## 3.4 Route Skeletons
+
+- [ ] Dashboard route.
+- [ ] Discover Jobs route.
+- [ ] Saved Jobs route.
+- [ ] Applications route.
+- [ ] Candidate Profile route.
+- [ ] Job Preferences route.
+- [ ] Collection History route.
+- [ ] Settings route.
+
+## 3.5 Validation
+
+- [ ] Navigation works.
+- [ ] Layout is responsive.
+- [ ] Components render correctly.
+- [ ] Keyboard interaction works for relevant controls.
+- [ ] Loading, empty, and error states render correctly.
+- [ ] No major console errors.
+
+**Milestone complete when:** All primary routes have a consistent, responsive application shell.
+
+---
+
+# 4. M3 — Database and Persistence
+
+**Goal:** Implement IndexedDB using Dexie and establish the data access layer.
+
+**Dependencies:** M1.
+
+## 4.1 Database Foundation
+
+- [ ] Install Dexie.
+- [ ] Create database initialization module.
+- [ ] Define database name.
+- [ ] Define database schema.
+- [ ] Define database version.
+- [ ] Implement schema versioning.
+- [ ] Implement migration strategy.
+- [ ] Handle database initialization errors.
+- [ ] Handle browser environments where IndexedDB is unavailable.
+
+## 4.2 Entity Models
+
+Implement models according to `DATA_MODEL.md`.
+
+- [ ] Job.
+- [ ] JobSourceRecord.
+- [ ] CandidateProfile.
+- [ ] Resume.
+- [ ] JobPreference.
+- [ ] JobSource.
+- [ ] MatchResult.
+- [ ] Application.
+- [ ] CollectionRun.
+- [ ] CollectionError.
+
+## 4.3 Data Validation
+
+- [ ] Install Zod.
+- [ ] Create Job schema.
+- [ ] Create CandidateProfile schema.
+- [ ] Create Resume schema.
+- [ ] Create JobPreference schema.
+- [ ] Create JobSource schema.
+- [ ] Create MatchResult schema.
+- [ ] Create Application schema.
+- [ ] Create CollectionRun schema.
+- [ ] Create CollectionError schema.
+- [ ] Add validation for imported and externally collected data.
+
+## 4.4 Repositories
+
+- [ ] Implement Job repository.
+- [ ] Implement JobSourceRecord repository.
+- [ ] Implement CandidateProfile repository.
+- [ ] Implement Resume repository.
+- [ ] Implement JobPreference repository.
+- [ ] Implement JobSource repository.
+- [ ] Implement MatchResult repository.
+- [ ] Implement Application repository.
+- [ ] Implement CollectionRun repository.
+- [ ] Implement CollectionError repository.
+
+## 4.5 Persistence Utilities
+
+- [ ] Implement database transaction helpers.
+- [ ] Implement bulk insert operations.
+- [ ] Implement bulk update operations.
+- [ ] Implement safe deletion.
+- [ ] Implement data lookup utilities.
+- [ ] Implement repository-level error handling.
+- [ ] Add database migration tests.
+
+## 4.6 Local Storage
+
+- [ ] Define lightweight UI preference schema.
+- [ ] Implement localStorage utility.
+- [ ] Implement safe JSON parsing.
+- [ ] Handle unavailable localStorage.
+- [ ] Keep business data out of localStorage.
+
+## 4.7 Validation
+
+- [ ] CRUD tests pass.
+- [ ] Data persists after page reload.
+- [ ] Database migrations work.
+- [ ] Invalid data is rejected.
+- [ ] Transactions behave correctly.
+- [ ] Existing user data is not unintentionally overwritten.
+
+**Milestone complete when:** All core entities can be safely persisted and retrieved through repositories.
+
+---
+
+# 5. M4 — Candidate Profile and CV Management
+
+**Goal:** Allow users to manage their candidate information and CV documents.
+
+**Dependencies:** M3.
+
+## 5.1 Candidate Profile
+
+- [ ] Implement profile entity integration.
+- [ ] Implement profile repository integration.
+- [ ] Build profile overview page.
+- [ ] Build profile edit form.
+- [ ] Implement personal information management.
+- [ ] Implement professional summary management.
+- [ ] Implement skill management.
+- [ ] Implement work experience management.
+- [ ] Implement education management.
+- [ ] Implement language management.
+- [ ] Implement country and location information.
+- [ ] Implement profile validation.
+- [ ] Persist profile changes.
+
+## 5.2 CV Management
+
+- [ ] Install PDF.js.
+- [ ] Install Mammoth.
+- [ ] Implement CV file upload.
+- [ ] Validate file extensions and MIME types.
+- [ ] Validate file size.
+- [ ] Implement PDF text extraction.
+- [ ] Implement DOCX text extraction.
+- [ ] Implement unsupported file handling.
+- [ ] Store original CV files in IndexedDB.
+- [ ] Store CV metadata.
+- [ ] Implement CV list.
+- [ ] Implement CV preview where supported.
+- [ ] Implement CV deletion.
+- [ ] Implement CV text preview.
+
+## 5.3 CV Parsing and Profile Assistance
+
+- [ ] Extract candidate name when possible.
+- [ ] Extract contact information when possible.
+- [ ] Extract skills when possible.
+- [ ] Extract experience information when possible.
+- [ ] Extract education information when possible.
+- [ ] Display extracted information for review.
+- [ ] Allow users to edit extracted information.
+- [ ] Prevent automatic overwriting of existing profile data.
+- [ ] Handle extraction failures gracefully.
+
+## 5.4 Validation
+
+- [ ] Profile CRUD tests pass.
+- [ ] PDF extraction tests pass.
+- [ ] DOCX extraction tests pass.
+- [ ] Unsupported files are handled.
+- [ ] Uploaded files survive reloads.
+- [ ] Extracted data can be edited before saving.
+
+**Milestone complete when:** Users can manage their profile and upload, review, and manage CV files.
+
+---
+
+# 6. M5 — Job Source Management
+
+**Goal:** Establish the source adapter architecture and source configuration.
+
+**Dependencies:** M3.
+
+## 6.1 Adapter Foundation
+
+- [ ] Define `JobSourceAdapter` interface.
+- [ ] Define source configuration type.
+- [ ] Define adapter result type.
+- [ ] Define collection error type.
+- [ ] Define normalized job input type.
+- [ ] Define source registry.
+- [ ] Define adapter registration mechanism.
+- [ ] Define adapter health status.
+- [ ] Define source capabilities.
+
+## 6.2 Source Configuration
+
+- [ ] Implement source configuration repository integration.
+- [ ] Implement source enable/disable.
+- [ ] Implement source status management.
+- [ ] Implement source-specific settings.
+- [ ] Implement source validation.
+- [ ] Implement source configuration UI.
+
+## 6.3 Source Adapters
+
+- [ ] Create Remote OK adapter.
+- [ ] Create We Work Remotely adapter.
+- [ ] Create LinkedIn source placeholder.
+- [ ] Create Glints source placeholder.
+- [ ] Create Indeed source placeholder.
+- [ ] Create Wellfound source placeholder.
+
+Restricted sources must remain clearly marked as unsupported until a permitted integration method is available.
+
+## 6.4 Validation
+
+- [ ] Adapter interface tests pass.
+- [ ] Source registry tests pass.
+- [ ] Source configuration persists.
+- [ ] Sources can be enabled and disabled.
+- [ ] Adapter errors are isolated.
+- [ ] Unsupported sources are not presented as working integrations.
+
+**Milestone complete when:** Source adapters can be registered, configured, and tested independently.
+
+---
+
+# 7. M6 — Job Collection Engine
+
+**Goal:** Collect, normalize, validate, deduplicate, and persist jobs.
+
+**Dependencies:** M3 and M5.
+
+## 7.1 Collection Manager
+
+- [ ] Implement collection manager.
+- [ ] Implement collection run creation.
+- [ ] Implement collection run completion.
+- [ ] Implement per-source execution.
+- [ ] Implement source failure isolation.
+- [ ] Implement collection cancellation where practical.
+- [ ] Prevent overlapping collection runs.
+- [ ] Implement collection result aggregation.
+
+## 7.2 Remote OK Integration
+
+- [ ] Verify official JSON endpoint accessibility.
+- [ ] Verify browser CORS behavior.
+- [ ] Implement JSON response parsing.
+- [ ] Map Remote OK fields.
+- [ ] Normalize Remote OK jobs.
+- [ ] Validate Remote OK job data.
+- [ ] Handle missing fields.
+- [ ] Handle malformed responses.
+- [ ] Add adapter tests using fixtures.
+
+## 7.3 We Work Remotely Integration
+
+- [ ] Verify official RSS feed accessibility.
+- [ ] Verify browser CORS behavior.
+- [ ] Implement RSS parser.
+- [ ] Map We Work Remotely fields.
+- [ ] Normalize We Work Remotely jobs.
+- [ ] Validate collected jobs.
+- [ ] Handle malformed RSS.
+- [ ] Add adapter tests using fixtures.
+
+## 7.4 Job Normalization
+
+- [ ] Normalize job title.
+- [ ] Normalize company name.
+- [ ] Normalize description.
+- [ ] Normalize location.
+- [ ] Normalize work mode.
+- [ ] Normalize employment type.
+- [ ] Normalize salary.
+- [ ] Normalize skills.
+- [ ] Normalize published date.
+- [ ] Normalize application URL.
+- [ ] Preserve original source data where required.
+
+## 7.5 Deduplication
+
+- [ ] Define canonical job identity rules.
+- [ ] Implement source URL normalization.
+- [ ] Implement duplicate detection.
+- [ ] Implement cross-source duplicate detection where confidence is sufficient.
+- [ ] Link multiple source records to one canonical job.
+- [ ] Preserve source attribution.
+- [ ] Prevent uncertain matches from automatically merging unrelated jobs.
+
+## 7.6 Persistence and Error Handling
+
+- [ ] Persist new jobs.
+- [ ] Persist source records.
+- [ ] Update eligible existing job fields.
+- [ ] Preserve user-managed fields.
+- [ ] Persist collection history.
+- [ ] Persist collection errors.
+- [ ] Implement retry behavior for transient errors.
+- [ ] Implement request timeout handling.
+- [ ] Implement network error handling.
+
+## 7.7 Collection Scheduling
+
+- [ ] Implement manual collection trigger.
+- [ ] Implement automatic collection scheduler.
+- [ ] Add configurable collection interval.
+- [ ] Prevent duplicate scheduled runs.
+- [ ] Handle offline state.
+- [ ] Handle browser tab visibility.
+- [ ] Pause or reduce unnecessary work when the app is inactive.
+- [ ] Ensure collection does not depend on the browser remaining open in the background indefinitely.
+
+## 7.8 Validation
+
+- [ ] Remote OK adapter works when accessible.
+- [ ] We Work Remotely adapter works when accessible.
+- [ ] Normalization tests pass.
+- [ ] Deduplication tests pass.
+- [ ] Collection manager tests pass.
+- [ ] Collection history is persisted.
+- [ ] Collection errors are recorded.
+- [ ] A failed source does not block other sources.
+- [ ] UI reflects actual collection results.
+
+**Milestone complete when:** Supported sources can collect and persist normalized jobs reliably.
+
+---
+
+# 8. M7 — Job Discovery and Search
+
+**Goal:** Build the searchable job discovery experience.
+
+**Dependencies:** M3 and M6.
+
+## 8.1 Job Listing
+
+- [ ] Build Discover Jobs page.
+- [ ] Implement job list.
+- [ ] Implement job card.
+- [ ] Display job title.
+- [ ] Display company.
+- [ ] Display location.
+- [ ] Display work mode.
+- [ ] Display employment type.
+- [ ] Display salary when available.
+- [ ] Display source attribution.
+- [ ] Display published date.
+- [ ] Display matching score when available.
+
+## 8.2 Job Details
+
+- [ ] Build job detail page or panel.
+- [ ] Display full job description.
+- [ ] Display required skills.
+- [ ] Display preferred skills.
+- [ ] Display company information when available.
+- [ ] Display original source.
+- [ ] Display original job URL.
+- [ ] Implement external application link.
+- [ ] Implement save job action.
+- [ ] Display matching explanation when available.
+
+## 8.3 Search
+
+- [ ] Implement keyword search.
+- [ ] Search job titles.
+- [ ] Search company names.
+- [ ] Search descriptions.
+- [ ] Search skills.
+- [ ] Implement search state management.
+- [ ] Implement clear search action.
+
+## 8.4 Filters
+
+- [ ] Filter by source.
+- [ ] Filter by location.
+- [ ] Filter by country.
+- [ ] Filter by work mode.
+- [ ] Filter by employment type.
+- [ ] Filter by salary.
+- [ ] Filter by publication date.
+- [ ] Filter by job status.
+- [ ] Combine multiple filters.
+- [ ] Implement clear filters action.
+
+## 8.5 Sorting and Loading
+
+- [ ] Sort by newest.
+- [ ] Sort by oldest if required.
+- [ ] Sort by matching score.
+- [ ] Sort by salary when comparable.
+- [ ] Implement incremental loading or pagination according to the PRD.
+- [ ] Handle empty search results.
+- [ ] Handle loading states.
+
+## 8.6 Validation
+
+- [ ] Search tests pass.
+- [ ] Filter tests pass.
+- [ ] Sorting tests pass.
+- [ ] Job details render correctly.
+- [ ] External links work.
+- [ ] Search and filter combinations return correct results.
+
+**Milestone complete when:** Users can discover, search, filter, and inspect collected jobs.
+
+---
+
+# 9. M8 — Job Matching Engine
+
+**Goal:** Calculate explainable job matching scores using deterministic rules.
+
+**Dependencies:** M3, M4, and M7.
+
+## 9.1 Matching Foundation
+
+- [ ] Create matching module.
+- [ ] Define matching configuration.
+- [ ] Define category weights.
+- [ ] Define matching result type.
+- [ ] Define confidence type.
+- [ ] Define eligibility status type.
+- [ ] Define recommendation classification.
+- [ ] Implement matching version management.
+
+## 9.2 Skill Matching
+
+- [ ] Implement skill normalization.
+- [ ] Implement skill alias dictionary.
+- [ ] Implement required skill matching.
+- [ ] Implement preferred skill matching.
+- [ ] Calculate skill category score.
+- [ ] Generate matched skills list.
+- [ ] Generate missing skills list.
+
+## 9.3 Experience Matching
+
+- [ ] Extract required experience information.
+- [ ] Evaluate candidate experience.
+- [ ] Recognize employment experience.
+- [ ] Recognize freelance experience.
+- [ ] Recognize personal project experience.
+- [ ] Avoid automatically treating personal projects as formal employment.
+- [ ] Calculate experience category score.
+
+## 9.4 Location and Eligibility
+
+- [ ] Evaluate location compatibility.
+- [ ] Evaluate remote work compatibility.
+- [ ] Evaluate country restrictions.
+- [ ] Evaluate work authorization requirements.
+- [ ] Evaluate relocation requirements.
+- [ ] Represent unknown eligibility information.
+- [ ] Keep eligibility separate from match score.
+
+## 9.5 Employment and Salary
+
+- [ ] Evaluate employment type compatibility.
+- [ ] Evaluate salary compatibility.
+- [ ] Handle missing salary information.
+- [ ] Handle currency differences.
+- [ ] Avoid comparing incomparable salary periods.
+- [ ] Calculate employment type score.
+- [ ] Calculate salary score.
+
+## 9.6 Score Calculation
+
+- [ ] Implement category score calculation.
+- [ ] Implement unknown category exclusion.
+- [ ] Implement weight normalization.
+- [ ] Calculate final matching score.
+- [ ] Calculate matching confidence.
+- [ ] Implement recommendation classification.
+- [ ] Generate positive reasons.
+- [ ] Generate warnings and negative reasons.
+- [ ] Persist matching results.
+
+## 9.7 Recalculation
+
+- [ ] Recalculate when candidate profile changes.
+- [ ] Recalculate when job preferences change.
+- [ ] Recalculate when relevant job data changes.
+- [ ] Avoid unnecessary recalculations.
+- [ ] Track matching algorithm version.
+
+## 9.8 UI Integration
+
+- [ ] Display matching score.
+- [ ] Display recommendation classification.
+- [ ] Display confidence.
+- [ ] Display eligibility information.
+- [ ] Display matched skills.
+- [ ] Display missing skills.
+- [ ] Display matching explanations.
+- [ ] Display warnings for uncertain information.
+
+## 9.9 Validation
+
+- [ ] Skill matching tests pass.
+- [ ] Experience matching tests pass.
+- [ ] Location tests pass.
+- [ ] Eligibility tests pass.
+- [ ] Salary tests pass.
+- [ ] Unknown-data tests pass.
+- [ ] Weight normalization tests pass.
+- [ ] Confidence tests pass.
+- [ ] Recommendation classification tests pass.
+- [ ] Recalculation tests pass.
+
+**Milestone complete when:** Every supported job can be evaluated using the matching rules and the result is explainable.
+
+---
+
+# 10. M9 — Saved Jobs and Application Tracking
+
+**Goal:** Let users save jobs and track applications.
+
+**Dependencies:** M3, M7, and M8.
+
+## 10.1 Saved Jobs
+
+- [ ] Implement save job feature.
+- [ ] Implement unsave job feature.
+- [ ] Build Saved Jobs page.
+- [ ] Display saved job information.
+- [ ] Filter saved jobs.
+- [ ] Sort saved jobs.
+- [ ] Navigate to job details.
+- [ ] Persist saved state.
+
+## 10.2 Application Tracking
+
+- [ ] Implement application repository integration.
+- [ ] Build Applications page.
+- [ ] Implement application creation.
+- [ ] Implement application status updates.
+- [ ] Implement application notes.
+- [ ] Implement application date.
+- [ ] Implement company and job references.
+- [ ] Implement application filtering.
+- [ ] Implement application sorting.
+- [ ] Implement application detail view.
+
+## 10.3 Status Management
+
+- [ ] NEW.
+- [ ] SAVED.
+- [ ] INTERESTED.
+- [ ] APPLIED.
+- [ ] INTERVIEW.
+- [ ] REJECTED.
+- [ ] NOT_INTERESTED.
+
+- [ ] Validate allowed status transitions if defined by the PRD.
+- [ ] Preserve application notes.
+- [ ] Preserve user-managed status.
+- [ ] Provide external application links.
+
+## 10.4 Validation
+
+- [ ] Saved job tests pass.
+- [ ] Application CRUD tests pass.
+- [ ] Status update tests pass.
+- [ ] Application filtering works.
+- [ ] Application data persists.
+- [ ] External application links work.
+
+**Milestone complete when:** Users can save jobs and maintain their application pipeline.
+
+---
+
+# 11. M10 — Dashboard and Collection History
+
+**Goal:** Provide an overview of job search activity and collection performance.
+
+**Dependencies:** M6, M8, and M9.
+
+## 11.1 Dashboard
+
+- [ ] Build dashboard page.
+- [ ] Display total jobs.
+- [ ] Display newly collected jobs.
+- [ ] Display saved jobs.
+- [ ] Display applications.
+- [ ] Display interviews.
+- [ ] Display recommended jobs.
+- [ ] Display recent jobs.
+- [ ] Display recent application activity.
+- [ ] Display source status.
+- [ ] Implement dashboard loading state.
+- [ ] Implement dashboard empty state.
+
+## 11.2 Collection History
+
+- [ ] Build collection history page.
+- [ ] Display collection runs.
+- [ ] Display collection start and end times.
+- [ ] Display collection duration.
+- [ ] Display number of collected jobs.
+- [ ] Display number of new jobs.
+- [ ] Display number of updated jobs.
+- [ ] Display failed sources.
+- [ ] Display collection errors.
+- [ ] Implement collection run details.
+
+## 11.3 Validation
+
+- [ ] Dashboard statistics are accurate.
+- [ ] Dashboard responds to database changes.
+- [ ] Collection history is accurate.
+- [ ] Collection error details are available.
+- [ ] Empty states work.
+
+**Milestone complete when:** Users can understand their job search progress and collection activity.
+
+---
+
+# 12. M11 — Job Preferences and Settings
+
+**Goal:** Allow users to configure search preferences and application behavior.
+
+**Dependencies:** M3 and M8.
+
+## 12.1 Job Preferences
+
+- [ ] Build Job Preferences page.
+- [ ] Implement preferred job titles.
+- [ ] Implement preferred roles.
+- [ ] Implement preferred countries.
+- [ ] Implement preferred locations.
+- [ ] Implement preferred work modes.
+- [ ] Implement preferred employment types.
+- [ ] Implement minimum salary.
+- [ ] Implement preferred salary currency.
+- [ ] Implement excluded keywords.
+- [ ] Implement excluded companies if included in the PRD.
+- [ ] Validate preference values.
+- [ ] Persist preference changes.
+
+## 12.2 Settings
+
+- [ ] Build Settings page.
+- [ ] Implement collection interval configuration.
+- [ ] Implement source configuration management.
+- [ ] Implement UI preferences.
+- [ ] Implement theme preference if applicable.
+- [ ] Implement data management section.
+- [ ] Implement storage information where practical.
+
+## 12.3 Validation
+
+- [ ] Preferences can be created and updated.
+- [ ] Preferences persist.
+- [ ] Matching uses current preferences.
+- [ ] Source configuration works.
+- [ ] UI preferences persist.
+
+**Milestone complete when:** Users can control job matching preferences and application behavior.
+
+---
+
+# 13. M12 — Import, Export, and Data Recovery
+
+**Goal:** Allow users to back up and restore their local data safely.
+
+**Dependencies:** M3 and relevant entity implementations.
+
+## 13.1 JSON Export
+
+- [ ] Define export format.
+- [ ] Define export version.
+- [ ] Implement database export.
+- [ ] Export jobs.
+- [ ] Export source records.
+- [ ] Export candidate profile.
+- [ ] Export CV metadata.
+- [ ] Export job preferences.
+- [ ] Export source configurations.
+- [ ] Export matching results.
+- [ ] Export applications.
+- [ ] Export collection history where appropriate.
+- [ ] Generate downloadable JSON file.
+
+## 13.2 JSON Import
+
+- [ ] Implement JSON file upload.
+- [ ] Validate file structure.
+- [ ] Validate export version.
+- [ ] Validate imported entities with Zod.
+- [ ] Implement import preview.
+- [ ] Show records to be added.
+- [ ] Show records that may be updated.
+- [ ] Implement duplicate handling.
+- [ ] Implement import confirmation.
+- [ ] Implement transaction-safe import.
+- [ ] Report import failures.
+
+## 13.3 Complete Backup
+
+- [ ] Evaluate ZIP backup implementation.
+- [ ] Include JSON database export.
+- [ ] Include binary CV files.
+- [ ] Include backup metadata.
+- [ ] Implement ZIP restore.
+- [ ] Validate ZIP contents.
+- [ ] Prevent partial restore corruption.
+
+## 13.4 Validation
+
+- [ ] JSON export works.
+- [ ] JSON import works.
+- [ ] Invalid imports are rejected.
+- [ ] Duplicate handling works.
+- [ ] Existing data is protected.
+- [ ] Failed imports do not leave partial data.
+- [ ] CV file backup works if ZIP support is implemented.
+
+**Milestone complete when:** Users can export and restore their data without accidental data loss.
+
+---
+
+# 14. M13 — Testing and Stabilization
+
+**Goal:** Verify application reliability and fix remaining defects.
+
+**Dependencies:** All implemented MVP features.
+
+## 14.1 Unit Tests
+
+- [ ] Shared utilities.
+- [ ] Data validation.
+- [ ] Repositories.
+- [ ] Job normalization.
+- [ ] Deduplication.
+- [ ] Matching engine.
+- [ ] Salary comparison.
+- [ ] Date handling.
+- [ ] Import/export validation.
+
+## 14.2 Integration Tests
+
+- [ ] Database initialization.
+- [ ] Database migrations.
+- [ ] Repository operations.
+- [ ] Source adapter execution.
+- [ ] Collection manager.
+- [ ] Job persistence.
+- [ ] Matching persistence.
+- [ ] Application tracking.
+- [ ] Import/export.
+
+## 14.3 End-to-End Tests
+
+- [ ] Application starts.
+- [ ] Main navigation works.
+- [ ] User can create candidate profile.
+- [ ] User can upload CV.
+- [ ] User can trigger collection.
+- [ ] Collected jobs appear in discovery.
+- [ ] User can search and filter jobs.
+- [ ] Matching scores are displayed.
+- [ ] User can save jobs.
+- [ ] User can track applications.
+- [ ] Dashboard displays activity.
+- [ ] User can export data.
+- [ ] User can import data.
+
+## 14.4 Responsive and Accessibility Testing
+
+- [ ] Desktop layout.
+- [ ] Tablet layout.
+- [ ] Mobile layout.
+- [ ] Keyboard navigation.
+- [ ] Form labels and validation.
+- [ ] Dialog accessibility.
+- [ ] Color contrast.
+- [ ] Loading and error announcements where appropriate.
+
+## 14.5 Performance and Reliability
+
+- [ ] Review unnecessary database queries.
+- [ ] Review large list rendering.
+- [ ] Review CV file handling.
+- [ ] Review memory usage.
+- [ ] Review collection request frequency.
+- [ ] Review duplicate collection prevention.
+- [ ] Review application startup performance.
+- [ ] Remove unused dependencies.
+- [ ] Remove dead code.
+- [ ] Fix critical and high-priority bugs.
+
+## 14.6 Final Validation
+
+- [ ] TypeScript check passes.
+- [ ] ESLint passes.
+- [ ] Prettier check passes.
+- [ ] Unit tests pass.
+- [ ] Integration tests pass.
+- [ ] Critical E2E tests pass.
+- [ ] Production build succeeds.
+- [ ] No critical runtime errors remain.
+- [ ] No known critical data-loss issues remain.
+
+**Milestone complete when:** All critical MVP workflows pass the agreed validation criteria.
+
+---
+
+# 15. M14 — Deployment
+
+**Goal:** Deploy the application to production.
+
+**Dependencies:** M13.
+
+## 15.1 Production Configuration
+
+- [ ] Configure SvelteKit production adapter.
+- [ ] Configure Cloudflare Pages.
+- [ ] Configure build command.
+- [ ] Configure deployment output.
+- [ ] Configure required environment variables.
+- [ ] Review client-side environment variable exposure.
+- [ ] Configure production error handling.
+
+## 15.2 Deployment
+
+- [ ] Build production version locally.
+- [ ] Verify production build.
+- [ ] Deploy to Cloudflare Pages.
+- [ ] Verify production URL.
+- [ ] Verify static assets.
+- [ ] Verify application routes.
+- [ ] Verify IndexedDB persistence.
+- [ ] Verify supported source integrations.
+- [ ] Verify production error handling.
+
+## 15.3 Documentation
+
+- [ ] Document local development setup.
+- [ ] Document build process.
+- [ ] Document deployment process.
+- [ ] Document supported job sources.
+- [ ] Document collection limitations.
+- [ ] Document local data backup limitations.
+- [ ] Document known issues.
+
+**Milestone complete when:** The MVP is deployed and its primary workflows are verified in production.
+
+---
+
+# 16. Cross-Phase Requirements
+
+These requirements apply throughout development.
+
+## Code Quality
+
+- [ ] Follow the agreed architecture.
+- [ ] Use Svelte 5 runes where appropriate.
+- [ ] Use TypeScript consistently.
+- [ ] Avoid unnecessary `any`.
+- [ ] Use Zod for external and imported data validation.
+- [ ] Keep business logic outside UI components.
+- [ ] Reuse existing components and utilities.
+- [ ] Avoid duplicated business logic.
+- [ ] Avoid unnecessary dependencies.
+
+## Data Integrity
+
+- [ ] Preserve user-managed data.
+- [ ] Validate before persistence.
+- [ ] Handle database failures.
+- [ ] Use migrations for schema changes.
+- [ ] Prevent duplicate jobs.
+- [ ] Protect import operations.
+- [ ] Never silently discard user data.
+
+## Collection Safety
+
+- [ ] Respect source terms and technical restrictions.
+- [ ] Do not bypass CAPTCHA.
+- [ ] Do not bypass authentication.
+- [ ] Do not bypass rate limits.
+- [ ] Do not use unauthorized scraping.
+- [ ] Do not expose secrets.
+- [ ] Isolate source failures.
+- [ ] Report real collection results.
+
+## User Experience
+
+- [ ] Provide loading states.
+- [ ] Provide empty states.
+- [ ] Provide error states.
+- [ ] Provide actionable error messages.
+- [ ] Keep navigation consistent.
+- [ ] Support responsive layouts.
+- [ ] Avoid blocking the entire application when one integration fails.
+
+---
+
+# 17. Task Execution Rules for Claude Code
+
+## One Task at a Time
+
+Claude Code should work on a small group of closely related tasks at a time.
+
+Do not implement an entire milestone in one operation unless explicitly requested.
+
+## Before Editing
+
+- [ ] Read the relevant documentation.
+- [ ] Inspect existing implementation.
+- [ ] Identify affected files.
+- [ ] Check dependencies.
+- [ ] Identify possible contract conflicts.
+- [ ] Define completion criteria.
+
+## After Editing
+
+- [ ] Run relevant tests.
+- [ ] Run TypeScript checks.
+- [ ] Run linting.
+- [ ] Verify affected functionality.
+- [ ] Fix introduced errors.
+- [ ] Update relevant documentation.
+- [ ] Update this checklist.
+
+## Checklist Rules
+
+1. Only mark tasks complete after actual implementation.
+2. Do not mark a task complete merely because code was generated.
+3. If a task is blocked, leave it unchecked and explain why.
+4. If a task is partially complete, describe the remaining work.
+5. Do not delete unfinished tasks to make progress appear higher.
+6. Do not silently change the project scope.
+7. Keep this file synchronized with the actual implementation.
+
+## Completion Report
+
+After completing a task, provide:
+
+### Completed Tasks
+
+List the tasks actually completed.
+
+### Files Changed
+
+List created, modified, and deleted files.
+
+### Validation
+
+Report test, type check, lint, and build results.
+
+### Remaining Issues
+
+List incomplete work, limitations, and blockers.
+
+### Next Recommended Task
+
+Identify the next logical unchecked task.
+
+---
+
+# 18. Current Development State
+
+Update this section as implementation progresses.
+
+| Item                      | Status      |
+| ------------------------- | ----------- |
+| Project setup             | Not started |
+| Design system             | Not started |
+| Database                  | Not started |
+| Candidate profile         | Not started |
+| CV management             | Not started |
+| Source adapters           | Not started |
+| Job collection            | Not started |
+| Job discovery             | Not started |
+| Matching engine           | Not started |
+| Saved jobs                | Not started |
+| Application tracking      | Not started |
+| Dashboard                 | Not started |
+| Preferences and settings  | Not started |
+| Import/export             | Not started |
+| Testing and stabilization | Not started |
+| Deployment                | Not started |
+
+**Status values:** Not started, In progress, Blocked, Completed.
+
+Update the status table based on actual implementation progress, not estimates.
