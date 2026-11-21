@@ -294,6 +294,10 @@ export interface CandidateProfile extends BaseEntity {
 	};
 
 	activeResumeId?: string;
+
+	links?: string[];
+	certifications?: string[];
+	projects?: Project[];
 }
 ```
 
@@ -322,6 +326,14 @@ export interface CandidateLanguage {
 	proficiency?: 'BASIC' | 'INTERMEDIATE' | 'ADVANCED' | 'FLUENT' | 'NATIVE';
 }
 
+export interface Project {
+	id: string;
+	name: string;
+	description?: string;
+	url?: string;
+	skills: string[];
+}
+
 export interface WorkExperience {
 	id: string;
 	company: string;
@@ -340,6 +352,7 @@ Ketentuan:
 - Profil dapat diperbarui melalui form maupun hasil analisis CV.
 - Informasi yang tidak dapat ditemukan harus dibiarkan kosong.
 - Data hasil ekstraksi CV harus dapat ditinjau dan diedit pengguna sebelum disimpan.
+- `projects` menyimpan proyek pribadi/freelance sebagai bukti pengalaman, terpisah dari `workExperiences`; jangan disamakan dengan pekerjaan formal. `links`, `certifications`, dan `projects` opsional (Decision Log D14).
 
 ## 4.4 Resume
 

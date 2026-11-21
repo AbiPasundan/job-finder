@@ -17,7 +17,7 @@
 
 	let {
 		label,
-		value = $bindable(''),
+		value = $bindable(),
 		hint,
 		error,
 		hideLabel,

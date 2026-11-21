@@ -12,10 +12,10 @@
 
 ## Overall Progress
 
-- [ ] M1 — Project Foundation
+- [x] M1 — Project Foundation
 - [x] M2 — Design System and Application Shell
 - [x] M3 — Database and Persistence
-- [ ] M4 — Candidate Profile and CV Management
+- [x] M4 — Candidate Profile and CV Management
 - [ ] M5 — Job Source Management
 - [ ] M6 — Job Collection Engine
 - [ ] M7 — Job Discovery and Search
@@ -55,7 +55,7 @@
 - [x] Create `src/routes` entry points.
 - [x] Create `src/pages`. _(`src/lib/pages`)_
 - [x] Create `src/widgets`. _(`src/lib/widgets`)_
-- [ ] Create `src/features`. _(alias and boundary rule exist; the directory arrives with its first slice in M4 — empty directories are not scaffolded)_
+- [x] Create `src/features`. _(`src/lib/features`, created with the M4 slices)_
 - [x] Create `src/entities`. _(`src/lib/entities`, created with the M3 slices)_
 - [x] Create `src/shared`. _(`src/lib/shared`)_
 - [x] Create shared type definitions.
@@ -254,57 +254,57 @@ Implement models according to `DATA_MODEL.md`. Types are inferred from the Zod s
 
 ## 5.1 Candidate Profile
 
-- [ ] Implement profile entity integration.
-- [ ] Implement profile repository integration.
-- [ ] Build profile overview page.
-- [ ] Build profile edit form.
-- [ ] Implement personal information management.
-- [ ] Implement professional summary management.
-- [ ] Implement skill management.
-- [ ] Implement work experience management.
-- [ ] Implement education management.
-- [ ] Implement language management.
-- [ ] Implement country and location information.
-- [ ] Implement profile validation.
-- [ ] Persist profile changes.
+- [x] Implement profile entity integration.
+- [x] Implement profile repository integration.
+- [x] Build profile overview page.
+- [x] Build profile edit form. _(`features/edit-profile`, on the My CV page)_
+- [x] Implement personal information management.
+- [x] Implement professional summary management.
+- [x] Implement skill management. _(skills normalized through `entities/skill`)_
+- [x] Implement work experience management.
+- [x] Implement education management.
+- [x] Implement language management.
+- [x] Implement country and location information. _(target countries and work preferences stay with Job Preferences, M11)_
+- [x] Implement profile validation.
+- [x] Persist profile changes.
 
 ## 5.2 CV Management
 
-- [ ] Install PDF.js.
-- [ ] Install Mammoth.
-- [ ] Implement CV file upload.
-- [ ] Validate file extensions and MIME types.
-- [ ] Validate file size.
-- [ ] Implement PDF text extraction.
-- [ ] Implement DOCX text extraction.
-- [ ] Implement unsupported file handling.
-- [ ] Store original CV files in IndexedDB.
-- [ ] Store CV metadata.
-- [ ] Implement CV list.
-- [ ] Implement CV preview where supported.
-- [ ] Implement CV deletion.
-- [ ] Implement CV text preview.
+- [x] Install PDF.js.
+- [x] Install Mammoth.
+- [x] Implement CV file upload.
+- [x] Validate file extensions and MIME types. _(plus the file signature, `shared/lib/file`)_
+- [x] Validate file size. _(10 MB, Decision Log D13)_
+- [x] Implement PDF text extraction.
+- [x] Implement DOCX text extraction.
+- [x] Implement unsupported file handling.
+- [x] Store original CV files in IndexedDB.
+- [x] Store CV metadata.
+- [x] Implement CV list.
+- [x] Implement CV preview where supported. _(PDF in the browser viewer; DOCX falls back to extracted text and download)_
+- [x] Implement CV deletion.
+- [x] Implement CV text preview.
 
 ## 5.3 CV Parsing and Profile Assistance
 
-- [ ] Extract candidate name when possible.
-- [ ] Extract contact information when possible.
-- [ ] Extract skills when possible.
-- [ ] Extract experience information when possible.
-- [ ] Extract education information when possible.
-- [ ] Display extracted information for review.
-- [ ] Allow users to edit extracted information.
-- [ ] Prevent automatic overwriting of existing profile data.
-- [ ] Handle extraction failures gracefully.
+- [x] Extract candidate name when possible. _(rule-based parser, Decision Log D15)_
+- [x] Extract contact information when possible.
+- [x] Extract skills when possible.
+- [x] Extract experience information when possible.
+- [x] Extract education information when possible.
+- [x] Display extracted information for review.
+- [x] Allow users to edit extracted information.
+- [x] Prevent automatic overwriting of existing profile data. _(`mergeExtractedProfile` fills empty fields only; nothing is saved without the user)_
+- [x] Handle extraction failures gracefully. _(damaged files are rejected and nothing is stored; image-only PDFs are kept with an explanation)_
 
 ## 5.4 Validation
 
-- [ ] Profile CRUD tests pass.
-- [ ] PDF extraction tests pass.
-- [ ] DOCX extraction tests pass.
-- [ ] Unsupported files are handled.
-- [ ] Uploaded files survive reloads.
-- [ ] Extracted data can be edited before saving.
+- [x] Profile CRUD tests pass.
+- [x] PDF extraction tests pass. _(`extract-text.browser.spec.ts`, real Chromium)_
+- [x] DOCX extraction tests pass.
+- [x] Unsupported files are handled.
+- [x] Uploaded files survive reloads. _(`tests/e2e/my-cv.spec.ts`)_
+- [x] Extracted data can be edited before saving.
 
 **Milestone complete when:** Users can manage their profile and upload, review, and manage CV files.
 
@@ -1129,20 +1129,23 @@ Update the status table based on actual implementation progress, not estimates.
 Rulings made where the specification documents disagree or leave a gap. Each one names what was
 chosen and why; tell Claude Code if any should be reversed.
 
-| ID  | Decision                                                                                                                                                                                                                                | Why                                                                                                                                                                                                                |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| D1  | All milestones M1–M14 run in one autonomous execution. Deployment, paid resources, a backend and destructive operations still stop for approval.                                                                                        | `prompt.md` §7/§17 and `AUTONOMOUS_WORKFLOW.md` give up-front approval to continue; `CLAUDE.md` §5.2 asked to stop after every phase.                                                                              |
-| D2  | FSD layers live in `src/lib/<layer>`.                                                                                                                                                                                                   | `COMPONENTS.md` §3–4 and `DEVELOPMENT_GUIDELINES.md` §4.5 place them there; `ARCHITECTURE.md` §3 shows `src/<layer>`. Layer rules are identical in both.                                                           |
-| D3  | Cross-slice imports use Node subpath aliases (`#shared/ui`, `#entities/job`, …) that resolve only to a slice's `index.ts`.                                                                                                              | SvelteKit 3 removed `$lib` and deprecates `kit.alias`, so the `$pages/...` / `$lib/...` examples in the docs cannot be used as written.                                                                            |
-| D4  | Routes: `/`, `/discover`, `/jobs/[id]`, `/recommendations`, `/saved`, `/applications`, `/cv`, `/preferences`, `/sources`, `/sources/history`, `/settings`.                                                                              | `JOB_FINDER_APP_FLOW.md` §6 is the navigation authority; `ARCHITECTURE.md` §4.1 and `COMPONENTS.md` §4 list different paths. Collection History has no sidebar item in `DESIGN.md`, so it is nested under Sources. |
-| D5  | Svelte component files are PascalCase.                                                                                                                                                                                                  | `CLAUDE.md` §7.4, `COMPONENTS.md` and `DEVELOPMENT_GUIDELINES.md` §8; `ARCHITECTURE.md` §13 says kebab-case.                                                                                                       |
-| D6  | Component tests run in Vitest browser mode (`vitest-browser-svelte`, real Chromium), not Testing Library + jsdom.                                                                                                                       | It is the existing project configuration, which `TESTING.md` §3 lets take precedence.                                                                                                                              |
-| D7  | Icons come from `@lucide/svelte`.                                                                                                                                                                                                       | `lucide-svelte` (named in `TECH_STACK.md`) is the Svelte 4 package; `@lucide/svelte` is the same library for Svelte 5.                                                                                             |
-| D8  | Inter is self-hosted through `@fontsource-variable/inter`.                                                                                                                                                                              | `DESIGN.md` requires Inter; a font CDN would send requests to a third party.                                                                                                                                       |
-| D9  | The sidebar omits the "Pro Subscription" card and the logout button. The version badge shows the real package version and the Recommendations badge the real count. The bell links to Collection History and the help icon to Settings. | Payments and authentication are out of scope (`PRD.md` §4.2) and fabricated numbers are forbidden. The "AI Career Engine" subtitle is kept from `DESIGN.md` although the MVP has no AI features.                   |
-| D10 | The UI follows the text of `DESIGN.md`; light theme only.                                                                                                                                                                               | No Stitch/Figma file or link exists in the repository, so pixel-level comparison against the original design was not possible.                                                                                     |
-| D11 | Matching weights are Skills 35, Experience 20, Location 20, Employment type 15, Salary 10.                                                                                                                                              | `MATCHING_RULES.md` is the matching authority; `TECH_STACK.md` §12 and `JOB_FINDER_APP_FLOW.md` §5 list a different table (Education/Language).                                                                    |
-| D12 | All domain data, including source configuration and job preferences, is stored in IndexedDB. localStorage holds only UI and application settings.                                                                                       | `DATA_MODEL.md` §1.2 and `prompt.md` §3; `PRD.md` §8 lists sources and preferences under localStorage.                                                                                                             |
+| ID  | Decision                                                                                                                                                                                                                                | Why                                                                                                                                                                                                                                               |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | All milestones M1–M14 run in one autonomous execution. Deployment, paid resources, a backend and destructive operations still stop for approval.                                                                                        | `prompt.md` §7/§17 and `AUTONOMOUS_WORKFLOW.md` give up-front approval to continue; `CLAUDE.md` §5.2 asked to stop after every phase.                                                                                                             |
+| D2  | FSD layers live in `src/lib/<layer>`.                                                                                                                                                                                                   | `COMPONENTS.md` §3–4 and `DEVELOPMENT_GUIDELINES.md` §4.5 place them there; `ARCHITECTURE.md` §3 shows `src/<layer>`. Layer rules are identical in both.                                                                                          |
+| D3  | Cross-slice imports use Node subpath aliases (`#shared/ui`, `#entities/job`, …) that resolve only to a slice's `index.ts`.                                                                                                              | SvelteKit 3 removed `$lib` and deprecates `kit.alias`, so the `$pages/...` / `$lib/...` examples in the docs cannot be used as written.                                                                                                           |
+| D4  | Routes: `/`, `/discover`, `/jobs/[id]`, `/recommendations`, `/saved`, `/applications`, `/cv`, `/preferences`, `/sources`, `/sources/history`, `/settings`.                                                                              | `JOB_FINDER_APP_FLOW.md` §6 is the navigation authority; `ARCHITECTURE.md` §4.1 and `COMPONENTS.md` §4 list different paths. Collection History has no sidebar item in `DESIGN.md`, so it is nested under Sources.                                |
+| D5  | Svelte component files are PascalCase.                                                                                                                                                                                                  | `CLAUDE.md` §7.4, `COMPONENTS.md` and `DEVELOPMENT_GUIDELINES.md` §8; `ARCHITECTURE.md` §13 says kebab-case.                                                                                                                                      |
+| D6  | Component tests run in Vitest browser mode (`vitest-browser-svelte`, real Chromium), not Testing Library + jsdom.                                                                                                                       | It is the existing project configuration, which `TESTING.md` §3 lets take precedence.                                                                                                                                                             |
+| D7  | Icons come from `@lucide/svelte`.                                                                                                                                                                                                       | `lucide-svelte` (named in `TECH_STACK.md`) is the Svelte 4 package; `@lucide/svelte` is the same library for Svelte 5.                                                                                                                            |
+| D8  | Inter is self-hosted through `@fontsource-variable/inter`.                                                                                                                                                                              | `DESIGN.md` requires Inter; a font CDN would send requests to a third party.                                                                                                                                                                      |
+| D9  | The sidebar omits the "Pro Subscription" card and the logout button. The version badge shows the real package version and the Recommendations badge the real count. The bell links to Collection History and the help icon to Settings. | Payments and authentication are out of scope (`PRD.md` §4.2) and fabricated numbers are forbidden. The "AI Career Engine" subtitle is kept from `DESIGN.md` although the MVP has no AI features.                                                  |
+| D10 | The UI follows the text of `DESIGN.md`; light theme only.                                                                                                                                                                               | No Stitch/Figma file or link exists in the repository, so pixel-level comparison against the original design was not possible.                                                                                                                    |
+| D11 | Matching weights are Skills 35, Experience 20, Location 20, Employment type 15, Salary 10.                                                                                                                                              | `MATCHING_RULES.md` is the matching authority; `TECH_STACK.md` §12 and `JOB_FINDER_APP_FLOW.md` §5 list a different table (Education/Language).                                                                                                   |
+| D12 | All domain data, including source configuration and job preferences, is stored in IndexedDB. localStorage holds only UI and application settings.                                                                                       | `DATA_MODEL.md` §1.2 and `prompt.md` §3; `PRD.md` §8 lists sources and preferences under localStorage.                                                                                                                                            |
+| D13 | CV files are limited to 10 MB and must match the PDF or DOCX file signature, not only the extension and MIME type.                                                                                                                      | No document defines the limit (`ERROR_HANDLING.md` §7 only requires one); 10 MB covers text CVs with images. The signature check follows "never assume a file is safe because of its extension".                                                  |
+| D14 | `CandidateProfile` gained optional `links`, `certifications` and `projects`. Projects are kept apart from work experience.                                                                                                              | `PRD.md` §6.3 and `JOB_FINDER_APP_FLOW.md` require them; `DATA_MODEL.md` did not list them. Optional, non-indexed fields need no database migration. Separate projects keep personal work from counting as employment (`MATCHING_RULES.md` §5.3). |
+| D15 | CV parsing is rule-based (section headings, date ranges, contact patterns and a skill vocabulary in `entities/skill`), for English and Indonesian CVs.                                                                                  | Deterministic and local; no CV data leaves the browser and AI is out of scope. Unrecognised layouts yield fewer suggestions, never invented ones, and every suggestion is reviewed before saving.                                                 |
 
 ## Known Limitations
 
