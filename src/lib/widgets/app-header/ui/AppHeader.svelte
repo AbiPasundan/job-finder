@@ -4,6 +4,7 @@
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import Menu from '@lucide/svelte/icons/menu';
 	import Search from '@lucide/svelte/icons/search';
+	import type { Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -15,9 +16,11 @@
 		profileName?: string;
 		/** Highlights the collection activity link, e.g. after a run with failed sources. */
 		hasCollectionAlert?: boolean;
+		/** Global action shown before the icon buttons. */
+		action?: Snippet;
 	}
 
-	let { onmenuclick, profileName, hasCollectionAlert = false }: Props = $props();
+	let { onmenuclick, profileName, hasCollectionAlert = false, action }: Props = $props();
 
 	let breadcrumbs = $derived(getBreadcrumbs(page.route.id));
 	let query = $state('');
@@ -45,46 +48,48 @@
 		}
 	}
 
-	const ICON_LINK_CLASSES =
-		'relative inline-flex size-9 items-center justify-center rounded-control text-muted hover:bg-subtle hover:text-foreground';
+	const ICON_BUTTON_CLASSES =
+		'relative inline-flex size-8 items-center justify-center rounded-control text-secondary hover:bg-subtle hover:text-foreground';
 </script>
 
 <svelte:window onkeydown={handleShortcut} />
 
 <header
-	class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-surface px-4 sm:px-6"
+	class="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 sm:px-6 lg:px-8"
 >
-	<button
-		type="button"
-		aria-label="Open navigation"
-		onclick={onmenuclick}
-		class="inline-flex size-9 items-center justify-center rounded-control text-muted hover:bg-subtle hover:text-foreground lg:hidden"
-	>
-		<Menu size={20} aria-hidden="true" />
-	</button>
+	<div class="flex min-w-0 items-center gap-2">
+		<button
+			type="button"
+			aria-label="Open navigation"
+			onclick={onmenuclick}
+			class={[ICON_BUTTON_CLASSES, 'lg:hidden']}
+		>
+			<Menu size={20} aria-hidden="true" />
+		</button>
 
-	<nav aria-label="Breadcrumb" class="min-w-0">
-		<ol class="flex items-center gap-1.5 text-sm">
-			{#each breadcrumbs as crumb, index (crumb)}
-				{@const last = index === breadcrumbs.length - 1}
-				<li
-					aria-current={last ? 'page' : undefined}
-					class={[
-						'flex items-center gap-1.5 truncate',
-						last ? 'font-medium text-foreground' : 'hidden text-muted sm:flex'
-					]}
-				>
-					{crumb}
-					{#if !last}<ChevronRight size={14} class="shrink-0" aria-hidden="true" />{/if}
-				</li>
-			{/each}
-		</ol>
-	</nav>
+		<nav aria-label="Breadcrumb" class="min-w-0">
+			<ol class="flex items-center gap-1.5 text-xs leading-4 font-medium">
+				{#each breadcrumbs as crumb, index (crumb)}
+					{@const last = index === breadcrumbs.length - 1}
+					<li
+						aria-current={last ? 'page' : undefined}
+						class={[
+							'flex items-center gap-1.5 truncate',
+							last ? 'font-semibold text-foreground' : 'hidden text-muted sm:flex'
+						]}
+					>
+						{crumb}
+						{#if !last}<ChevronRight size={12} class="shrink-0" aria-hidden="true" />{/if}
+					</li>
+				{/each}
+			</ol>
+		</nav>
+	</div>
 
-	<div class="ml-auto flex items-center gap-1.5">
-		<form role="search" onsubmit={handleSearch} class="relative mr-1.5 hidden md:block">
+	<div class="flex shrink-0 items-center gap-3">
+		<form role="search" onsubmit={handleSearch} class="relative hidden md:block">
 			<Search
-				size={16}
+				size={14}
 				class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
 				aria-hidden="true"
 			/>
@@ -94,37 +99,45 @@
 				type="search"
 				aria-label="Search jobs"
 				placeholder="Search jobs…"
-				class="h-9 w-64 rounded-control border-border bg-background pr-14 pl-9 text-sm text-foreground placeholder:text-muted focus:border-primary focus:ring-1 focus:ring-primary"
+				class="h-8 w-72 rounded-control border-border bg-background py-0 pr-14 pl-9 text-xs text-foreground placeholder:text-muted focus:border-primary focus:ring-1 focus:ring-primary"
 			/>
 			<kbd
-				class="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border border-border bg-surface px-1.5 font-sans text-[10px] font-medium text-muted"
+				class="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded-tag border border-border bg-primary-soft px-1.5 py-0.5 font-mono text-[10px] leading-[15px] text-secondary"
 			>
 				{shortcutLabel}
 			</kbd>
 		</form>
 
-		<Tooltip text="Collection activity">
-			<a
-				href={resolve('/sources/history')}
-				aria-label={hasCollectionAlert
-					? 'Collection activity, the latest run reported problems'
-					: 'Collection activity'}
-				class={ICON_LINK_CLASSES}
-			>
-				<Bell size={18} aria-hidden="true" />
-				{#if hasCollectionAlert}
-					<span class="absolute top-2 right-2 size-2 rounded-full bg-destructive"></span>
-				{/if}
-			</a>
-		</Tooltip>
+		{#if action}{@render action()}{/if}
 
-		<Tooltip text="Help and about">
-			<a href={resolve('/settings')} aria-label="Help and about" class={ICON_LINK_CLASSES}>
-				<CircleHelp size={18} aria-hidden="true" />
-			</a>
-		</Tooltip>
+		<span class="hidden h-5 w-px bg-border md:block" aria-hidden="true"></span>
 
-		<DropdownMenu label="Open user menu" items={userMenu} triggerClass="ml-1 rounded-full">
+		<div class="flex items-center gap-1">
+			<Tooltip text="Collection activity">
+				<a
+					href={resolve('/sources/history')}
+					aria-label={hasCollectionAlert
+						? 'Collection activity, the latest run reported problems'
+						: 'Collection activity'}
+					class={ICON_BUTTON_CLASSES}
+				>
+					<Bell size={16} aria-hidden="true" />
+					{#if hasCollectionAlert}
+						<span
+							class="absolute top-1.5 right-1.5 size-2 rounded-full bg-destructive ring-2 ring-surface"
+						></span>
+					{/if}
+				</a>
+			</Tooltip>
+
+			<Tooltip text="Help and about">
+				<a href={resolve('/settings')} aria-label="Help and about" class={ICON_BUTTON_CLASSES}>
+					<CircleHelp size={16} aria-hidden="true" />
+				</a>
+			</Tooltip>
+		</div>
+
+		<DropdownMenu label="Open user menu" items={userMenu} triggerClass="rounded-full">
 			<Avatar name={profileName ?? ''} size="sm" />
 		</DropdownMenu>
 	</div>

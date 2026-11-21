@@ -24,12 +24,12 @@
 	class={['flex flex-col items-center justify-center px-6 py-12 text-center', className]}
 >
 	<span
-		class="mb-4 inline-flex size-12 items-center justify-center rounded-full bg-destructive-soft text-destructive"
+		class="mb-4 inline-flex size-12 items-center justify-center rounded-full bg-danger-soft text-destructive"
 	>
 		<CircleAlert size={22} aria-hidden="true" />
 	</span>
 	<h2 class="text-base font-semibold text-foreground">{title}</h2>
-	<p class="mt-1 max-w-md text-sm text-muted">{message}</p>
+	<p class="mt-1 max-w-md text-sm text-secondary">{message}</p>
 	{#if onretry}
 		<div class="mt-5">
 			<Button variant="outline" onclick={onretry}>{retryLabel}</Button>

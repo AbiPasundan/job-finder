@@ -2,8 +2,8 @@ import Bookmark from '@lucide/svelte/icons/bookmark';
 import Briefcase from '@lucide/svelte/icons/briefcase';
 import FileText from '@lucide/svelte/icons/file-text';
 import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
-import Rss from '@lucide/svelte/icons/rss';
 import Search from '@lucide/svelte/icons/search';
+import Server from '@lucide/svelte/icons/server';
 import Settings from '@lucide/svelte/icons/settings';
 import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 import Sparkles from '@lucide/svelte/icons/sparkles';
@@ -54,7 +54,7 @@ export const NAV_SECTIONS: NavSection[] = [
 	{
 		label: 'System',
 		items: [
-			{ label: 'Sources', path: '/sources', icon: Rss },
+			{ label: 'Sources', path: '/sources', icon: Server },
 			{ label: 'Settings', path: '/settings', icon: Settings }
 		]
 	}

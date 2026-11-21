@@ -32,7 +32,7 @@
 	<div class="flex flex-col">
 		<label for={id} class="text-sm text-foreground">{label}</label>
 		{#if description}
-			<p id="{id}-description" class="text-xs text-muted">{description}</p>
+			<p id="{id}-description" class="text-xs text-secondary">{description}</p>
 		{/if}
 	</div>
 </div>

@@ -23,13 +23,13 @@
 	<span
 		class={[
 			'mb-4 inline-flex size-12 items-center justify-center rounded-full',
-			notFound ? 'bg-subtle text-muted' : 'bg-destructive-soft text-destructive'
+			notFound ? 'bg-primary-soft text-primary-strong' : 'bg-danger-soft text-destructive'
 		]}
 	>
 		<Icon size={22} aria-hidden="true" />
 	</span>
-	<h1 class="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
-	<p class="mt-2 max-w-md text-sm text-muted">
+	<h1 class="text-2xl leading-8 font-semibold tracking-[-0.6px] text-foreground">{title}</h1>
+	<p class="mt-2 max-w-md text-sm text-secondary">
 		{notFound
 			? 'The page you are looking for does not exist or has been moved.'
 			: 'An unexpected error occurred. Your saved data has not been changed.'}

@@ -49,14 +49,19 @@
 				class={[
 					'-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors',
 					value === tab.id
-						? 'border-primary text-primary'
-						: 'border-transparent text-muted hover:text-foreground'
+						? 'border-primary text-primary-strong'
+						: 'border-transparent text-secondary hover:text-foreground'
 				]}
 			>
 				{tab.label}
 				{#if tab.count !== undefined}
-					<span class="rounded-full bg-subtle px-1.5 text-xs text-muted tabular-nums"
-						>{tab.count}</span
+					<span
+						class={[
+							'rounded-full px-1.5 py-0.5 text-[10px] leading-none font-semibold tabular-nums',
+							value === tab.id
+								? 'bg-primary text-primary-foreground'
+								: 'bg-primary-tint text-secondary'
+						]}>{tab.count}</span
 					>
 				{/if}
 			</button>

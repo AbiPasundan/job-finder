@@ -18,7 +18,7 @@
 	aria-valuemin={0}
 	aria-valuemax={100}
 	aria-valuenow={Math.round(clamped)}
-	class={['h-1.5 w-full overflow-hidden rounded-full bg-subtle', className]}
+	class={['h-1.5 w-full overflow-hidden rounded-full bg-primary-soft', className]}
 >
 	<div class={['h-full rounded-full', barClass]} style:width="{clamped}%"></div>
 </div>

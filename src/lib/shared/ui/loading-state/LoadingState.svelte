@@ -11,7 +11,10 @@
 
 <div
 	role="status"
-	class={['flex flex-col items-center justify-center gap-3 py-12 text-sm text-muted', className]}
+	class={[
+		'flex flex-col items-center justify-center gap-3 py-12 text-sm text-secondary',
+		className
+	]}
 >
 	<Spinner size={22} />
 	<span>{label}</span>

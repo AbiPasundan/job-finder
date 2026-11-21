@@ -68,7 +68,7 @@
 				<div class="min-w-0">
 					<h2 id="{uid}-title" class="text-base font-semibold">{title}</h2>
 					{#if description}
-						<p id="{uid}-description" class="mt-1 text-sm text-muted">{description}</p>
+						<p id="{uid}-description" class="mt-1 text-sm text-secondary">{description}</p>
 					{/if}
 				</div>
 				<button
