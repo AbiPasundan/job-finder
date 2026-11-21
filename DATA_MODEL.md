@@ -184,6 +184,7 @@ export interface Job extends BaseEntity {
 	benefits?: string[];
 
 	applicationUrl: string;
+	canonicalUrl?: string;
 	postedAt?: string;
 	expiresAt?: string;
 
@@ -211,6 +212,7 @@ Ketentuan:
 - `isActive` menunjukkan apakah lowongan masih dianggap aktif oleh sumber.
 - `sourceIds` berisi ID sumber yang menyediakan lowongan.
 - `sourceRecordIds` berisi ID seluruh rekaman sumber yang terhubung ke job tersebut.
+- `canonicalUrl` adalah `applicationUrl` yang dinormalisasi, kunci deduplikasi kedua (§8.1); diindeks di Dexie.
 
 Jangan menghapus job hanya karena sumber tidak lagi menampilkannya. Perbarui `isActive` berdasarkan informasi yang tersedia.
 
@@ -754,6 +756,8 @@ src/
 ```
 
 Sesuaikan struktur ini dengan aturan Feature-Sliced Design pada `ARCHITECTURE.md`.
+
+Implementasi aktual: setiap slice berada di `src/lib/entities/<slice>/` dengan `model/<slice>.schema.ts` (schema Zod; tipe TypeScript diturunkan dengan `z.infer`) dan `api/<slice>.repository.ts`. `JobSourceRecord` berada di slice `job`, dan `CollectionError` di slice `collection-run`.
 
 ---
 

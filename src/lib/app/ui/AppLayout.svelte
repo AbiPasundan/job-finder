@@ -1,7 +1,9 @@
 <script lang="ts">
 	import '../styles/app.css';
-	import type { Snippet } from 'svelte';
-	import { ToastContainer } from '#shared/ui';
+	import { onMount, type Snippet } from 'svelte';
+	import { openDatabase } from '#shared/lib/database';
+	import { getUserMessage } from '#shared/lib/errors';
+	import { ErrorState, ToastContainer } from '#shared/ui';
 	import { AppHeader } from '#widgets/app-header';
 	import { AppSidebar } from '#widgets/app-sidebar';
 
@@ -12,6 +14,15 @@
 	let { children }: Props = $props();
 
 	let sidebarOpen = $state(false);
+	let storageError = $state<string>();
+
+	// Opening once at startup reports blocked or unsupported IndexedDB before any page needs it.
+	onMount(() => {
+		openDatabase().catch((error: unknown) => {
+			console.error('[database] Failed to open', error);
+			storageError = getUserMessage(error);
+		});
+	});
 </script>
 
 <a
@@ -28,9 +39,18 @@
 	<main
 		id="main-content"
 		tabindex="-1"
-		class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8"
+		class="mx-auto w-full max-w-[1184px] flex-1 px-4 py-6 sm:px-6 lg:p-8"
 	>
-		{@render children()}
+		{#if storageError}
+			<ErrorState
+				title="Storage unavailable"
+				message={storageError}
+				retryLabel="Reload"
+				onretry={() => location.reload()}
+			/>
+		{:else}
+			{@render children()}
+		{/if}
 	</main>
 </div>
 

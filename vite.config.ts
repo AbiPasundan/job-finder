@@ -35,7 +35,9 @@ export default defineConfig({
 						provider: playwright(),
 						instances: [{ browser: 'chromium', headless: true }]
 					},
-					include: ['src/**/*.svelte.{test,spec}.{js,ts}'],
+					// `*.svelte.spec.ts` are component tests; `*.browser.spec.ts` are logic tests that
+					// need real browser APIs (DOMParser, File, PDF.js).
+					include: ['src/**/*.{svelte,browser}.{test,spec}.{js,ts}'],
 					exclude: ['src/lib/server/**']
 				}
 			},
@@ -46,7 +48,9 @@ export default defineConfig({
 					name: 'server',
 					environment: 'node',
 					include: ['src/**/*.{test,spec}.{js,ts}'],
-					exclude: ['src/**/*.svelte.{test,spec}.{js,ts}']
+					exclude: ['src/**/*.{svelte,browser}.{test,spec}.{js,ts}'],
+					// Provides IndexedDB for Dexie in Node.
+					setupFiles: ['fake-indexeddb/auto']
 				}
 			}
 		]

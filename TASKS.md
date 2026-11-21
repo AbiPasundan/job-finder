@@ -14,7 +14,7 @@
 
 - [ ] M1 — Project Foundation
 - [x] M2 — Design System and Application Shell
-- [ ] M3 — Database and Persistence
+- [x] M3 — Database and Persistence
 - [ ] M4 — Candidate Profile and CV Management
 - [ ] M5 — Job Source Management
 - [ ] M6 — Job Collection Engine
@@ -56,7 +56,7 @@
 - [x] Create `src/pages`. _(`src/lib/pages`)_
 - [x] Create `src/widgets`. _(`src/lib/widgets`)_
 - [ ] Create `src/features`. _(alias and boundary rule exist; the directory arrives with its first slice in M4 — empty directories are not scaffolded)_
-- [ ] Create `src/entities`. _(alias and boundary rule exist; the directory arrives with its first slice in M3)_
+- [x] Create `src/entities`. _(`src/lib/entities`, created with the M3 slices)_
 - [x] Create `src/shared`. _(`src/lib/shared`)_
 - [x] Create shared type definitions.
 - [x] Establish module naming conventions. _(README "Conventions")_
@@ -163,84 +163,84 @@
 
 ## 4.1 Database Foundation
 
-- [ ] Install Dexie.
-- [ ] Create database initialization module.
-- [ ] Define database name.
-- [ ] Define database schema.
-- [ ] Define database version.
-- [ ] Implement schema versioning.
-- [ ] Implement migration strategy.
-- [ ] Handle database initialization errors.
-- [ ] Handle browser environments where IndexedDB is unavailable.
+- [x] Install Dexie.
+- [x] Create database initialization module.
+- [x] Define database name.
+- [x] Define database schema.
+- [x] Define database version.
+- [x] Implement schema versioning.
+- [x] Implement migration strategy. _(append-only `MIGRATIONS` list with `upgrade` steps, `shared/lib/database/migrations.ts`)_
+- [x] Handle database initialization errors.
+- [x] Handle browser environments where IndexedDB is unavailable. _(`openDatabase()` at startup; `AppLayout` shows an error state)_
 
 ## 4.2 Entity Models
 
-Implement models according to `DATA_MODEL.md`.
+Implement models according to `DATA_MODEL.md`. Types are inferred from the Zod schemas so each model has one definition (`entities/<slice>/model/*.schema.ts`).
 
-- [ ] Job.
-- [ ] JobSourceRecord.
-- [ ] CandidateProfile.
-- [ ] Resume.
-- [ ] JobPreference.
-- [ ] JobSource.
-- [ ] MatchResult.
-- [ ] Application.
-- [ ] CollectionRun.
-- [ ] CollectionError.
+- [x] Job.
+- [x] JobSourceRecord.
+- [x] CandidateProfile.
+- [x] Resume.
+- [x] JobPreference.
+- [x] JobSource.
+- [x] MatchResult.
+- [x] Application.
+- [x] CollectionRun.
+- [x] CollectionError.
 
 ## 4.3 Data Validation
 
-- [ ] Install Zod.
-- [ ] Create Job schema.
-- [ ] Create CandidateProfile schema.
-- [ ] Create Resume schema.
-- [ ] Create JobPreference schema.
-- [ ] Create JobSource schema.
-- [ ] Create MatchResult schema.
-- [ ] Create Application schema.
-- [ ] Create CollectionRun schema.
-- [ ] Create CollectionError schema.
-- [ ] Add validation for imported and externally collected data.
+- [x] Install Zod.
+- [x] Create Job schema.
+- [x] Create CandidateProfile schema.
+- [x] Create Resume schema.
+- [x] Create JobPreference schema.
+- [x] Create JobSource schema.
+- [x] Create MatchResult schema.
+- [x] Create Application schema.
+- [x] Create CollectionRun schema.
+- [x] Create CollectionError schema.
+- [x] Add validation for imported and externally collected data. _(every repository write is validated; reads skip invalid records. The import pipeline itself is M12)_
 
 ## 4.4 Repositories
 
-- [ ] Implement Job repository.
-- [ ] Implement JobSourceRecord repository.
-- [ ] Implement CandidateProfile repository.
-- [ ] Implement Resume repository.
-- [ ] Implement JobPreference repository.
-- [ ] Implement JobSource repository.
-- [ ] Implement MatchResult repository.
-- [ ] Implement Application repository.
-- [ ] Implement CollectionRun repository.
-- [ ] Implement CollectionError repository.
+- [x] Implement Job repository.
+- [x] Implement JobSourceRecord repository.
+- [x] Implement CandidateProfile repository.
+- [x] Implement Resume repository.
+- [x] Implement JobPreference repository.
+- [x] Implement JobSource repository.
+- [x] Implement MatchResult repository.
+- [x] Implement Application repository.
+- [x] Implement CollectionRun repository.
+- [x] Implement CollectionError repository.
 
 ## 4.5 Persistence Utilities
 
-- [ ] Implement database transaction helpers.
-- [ ] Implement bulk insert operations.
-- [ ] Implement bulk update operations.
-- [ ] Implement safe deletion.
-- [ ] Implement data lookup utilities.
-- [ ] Implement repository-level error handling.
-- [ ] Add database migration tests.
+- [x] Implement database transaction helpers.
+- [x] Implement bulk insert operations.
+- [x] Implement bulk update operations.
+- [x] Implement safe deletion. _(`relations.ts`: restrict / cascade / detach per DATA_MODEL.md §13)_
+- [x] Implement data lookup utilities.
+- [x] Implement repository-level error handling.
+- [x] Add database migration tests.
 
 ## 4.6 Local Storage
 
-- [ ] Define lightweight UI preference schema.
-- [ ] Implement localStorage utility.
-- [ ] Implement safe JSON parsing.
-- [ ] Handle unavailable localStorage.
-- [ ] Keep business data out of localStorage.
+- [x] Define lightweight UI preference schema. _(`shared/config/ui-preferences.ts`)_
+- [x] Implement localStorage utility.
+- [x] Implement safe JSON parsing.
+- [x] Handle unavailable localStorage.
+- [x] Keep business data out of localStorage.
 
 ## 4.7 Validation
 
-- [ ] CRUD tests pass.
-- [ ] Data persists after page reload.
-- [ ] Database migrations work.
-- [ ] Invalid data is rejected.
-- [ ] Transactions behave correctly.
-- [ ] Existing user data is not unintentionally overwritten.
+- [x] CRUD tests pass.
+- [x] Data persists after page reload. _(`tests/e2e/persistence.spec.ts`)_
+- [x] Database migrations work.
+- [x] Invalid data is rejected.
+- [x] Transactions behave correctly.
+- [x] Existing user data is not unintentionally overwritten.
 
 **Milestone complete when:** All core entities can be safely persisted and retrieved through repositories.
 

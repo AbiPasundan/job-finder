@@ -7,3 +7,4 @@ export {
 	type NavPath,
 	type NavSection
 } from './navigation';
+export { uiPreferences, uiPreferencesSchema, type UiPreferences } from './ui-preferences';

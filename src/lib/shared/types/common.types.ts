@@ -66,3 +66,16 @@ export const APPLICATION_STATUSES = [
 	'WITHDRAWN'
 ] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+
+export interface GeoLocation {
+	city?: string;
+	region?: string;
+	country?: string;
+}
+
+export interface SalaryRange {
+	min?: number;
+	max?: number;
+	currency?: string;
+	period: SalaryPeriod;
+}
