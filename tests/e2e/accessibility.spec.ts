@@ -27,6 +27,8 @@ async function audit(page: Page) {
 }
 
 test('should have no WCAG A/AA violations on any page with data', async ({ page }) => {
+	// Visits every page with data; slow CI runners need more than the default 30 s.
+	test.slow();
 	// Populate: a profile, a saved job and an application, so lists, badges and tables render.
 	await page.goto('/cv');
 	await page.locator('input[type="file"]').setInputFiles(SAMPLE_PDF);

@@ -25,7 +25,8 @@
 		"test:unit": "vitest",
 		"test": "vitest run --project server && vitest run --project client",
 		"test:run": "vitest run",
-		"test:e2e": "playwright test"
+		"test:e2e": "playwright test",
+		"test:deployed": "playwright test -c playwright.deployed.config.ts"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.14.1",
@@ -64,5 +65,8 @@
 		"mammoth": "^1.13.0",
 		"pdfjs-dist": "^6.5.438",
 		"zod": "^4.6.7"
+	},
+	"engines": {
+		"node": ">=26"
 	}
 }

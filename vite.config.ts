@@ -20,7 +20,30 @@ export default defineConfig({
 
 			// Browser-only, local-first MVP: every route is served through the SPA fallback page.
 			// Netlify serves it for unknown paths via static/_redirects.
-			adapter: adapter({ fallback: '200.html' })
+			adapter: adapter({ fallback: '200.html' }),
+
+			// Content-Security-Policy as a <meta> tag with hashes of SvelteKit's inline bootstrap
+			// script, so no inline script other than SvelteKit's own can run. Directives that a
+			// <meta> tag cannot carry (frame-ancestors) are sent as headers by netlify.toml.
+			csp: {
+				mode: 'hash',
+				directives: {
+					'default-src': ['self'],
+					'script-src': ['self'],
+					// Svelte and the dialog/transition code set inline style attributes.
+					'style-src': ['self', 'unsafe-inline'],
+					'img-src': ['self', 'data:', 'blob:'],
+					'font-src': ['self'],
+					// Supported public job feeds (COLLECTION_STRATEGY.md §2.2).
+					'connect-src': ['self', 'https://remoteok.com', 'https://weworkremotely.com'],
+					// pdf.js runs in a same-origin worker; CV previews are local blob: URLs.
+					'worker-src': ['self', 'blob:'],
+					'frame-src': ['blob:'],
+					'object-src': ['none'],
+					'base-uri': ['self'],
+					'form-action': ['self']
+				}
+			}
 		})
 	],
 	test: {

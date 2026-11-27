@@ -1,0 +1,200 @@
+# CI/CD for Job Finder (TASKS.md M14, Decision Log D17).
+# Every push and pull request runs all checks. Only a build that passed them is deployed:
+# pull requests to a Netlify preview, pushes to `main` to production. Netlify never rebuilds.
+#
+# Required repository secrets: NETLIFY_AUTH_TOKEN, NETLIFY_SITE_ID.
+
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer commit on the same pull request cancels the older run; production runs always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  NETLIFY_CLI_VERSION: 27.20.1
+
+jobs:
+  verify:
+    name: Check, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Type check
+        run: npm run check
+
+      - name: Lint and format check
+        run: npm run lint
+
+      - name: Unit and browser tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: End-to-end tests
+        run: npm run test:e2e
+
+      - name: Keep the tested build
+        uses: actions/upload-artifact@v7
+        with:
+          name: build
+          path: build
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  deploy-preview:
+    name: Deploy preview
+    needs: verify
+    # Secrets are not available to pull requests from forks.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: build
+
+      - name: Check Netlify secrets
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ] || [ -z "$NETLIFY_SITE_ID" ]; then
+            echo "::error::Add the repository secrets NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID (see README, Deployment)."
+            exit 1
+          fi
+
+      - name: Deploy to a Netlify preview
+        id: deploy
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          npx --yes "netlify-cli@${NETLIFY_CLI_VERSION}" deploy --dir build --no-build \
+            --alias "pr-${{ github.event.number }}" \
+            --message "PR #${{ github.event.number }} @ ${{ github.event.pull_request.head.sha }}" \
+            --json > deploy.json
+          echo "url=$(jq -r '.deploy_url' deploy.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Post the preview URL on the pull request
+        uses: actions/github-script@v9
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+        with:
+          script: |
+            const marker = '<!-- netlify-preview -->';
+            const body = `${marker}\nPreview deployed: ${process.env.PREVIEW_URL}\n\nBuilt from ${context.payload.pull_request.head.sha} after all checks passed.`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find((comment) => comment.body?.startsWith(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+      - name: Smoke test the preview
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run test:deployed
+
+  deploy-production:
+    name: Deploy production
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: build
+
+      - name: Check Netlify secrets
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ] || [ -z "$NETLIFY_SITE_ID" ]; then
+            echo "::error::Add the repository secrets NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID (see README, Deployment)."
+            exit 1
+          fi
+
+      - name: Deploy to Netlify production
+        id: deploy
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          npx --yes "netlify-cli@${NETLIFY_CLI_VERSION}" deploy --dir build --no-build --prod \
+            --message "main @ ${{ github.sha }}" \
+            --json > deploy.json
+          echo "url=$(jq -r '.url' deploy.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test production
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run test:deployed

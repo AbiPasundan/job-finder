@@ -34,6 +34,8 @@ async function populate(page: Page): Promise<string> {
 }
 
 test('should load every page without runtime errors', async ({ page }) => {
+	// Visits every page with data; slow CI runners need more than the default 30 s.
+	test.slow();
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(`${page.url()}: ${error.message}`));
 	page.on('console', (message) => {
@@ -56,6 +58,8 @@ for (const viewport of [
 		test.use({ viewport });
 
 		test('should fit every page without horizontal scrolling', async ({ page }) => {
+			// Visits every page with data; slow CI runners need more than the default 30 s.
+			test.slow();
 			const jobPage = await populate(page);
 			const overflowing: string[] = [];
 			for (const path of [...PAGES, jobPage]) {
