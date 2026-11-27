@@ -1,13 +1,15 @@
 <script lang="ts">
 	import Search from '@lucide/svelte/icons/search';
 	import SearchX from '@lucide/svelte/icons/search-x';
+	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { candidateProfileRepository } from '#entities/candidate-profile';
 	import { jobRepository, type Job } from '#entities/job';
 	import { jobSourceRepository, SOURCE_CATALOG } from '#entities/job-source';
-	import { matchResultRepository } from '#entities/match-result';
+	import { matchResultRepository, type MatchResult } from '#entities/match-result';
+	import { matching } from '#features/calculate-job-match';
 	import { collection } from '#features/collect-jobs';
 	import {
 		DEFAULT_JOB_QUERY,
@@ -42,7 +44,14 @@
 	let totalJobs = $state(0);
 	let countries = $state<string[]>([]);
 	let sources = $state<{ id: string; name: string }[]>([]);
-	let scores = $state<Map<string, number>>(new Map());
+	let matches = $state<Map<string, MatchResult>>(new Map());
+	const scores = $derived(
+		new Map(
+			[...matches].flatMap(([jobId, result]) =>
+				result.score === null ? [] : [[jobId, result.score] as const]
+			)
+		)
+	);
 	const sourceNames = $derived(new Map(sources.map((source) => [source.id, source.name])));
 
 	async function loadContext() {
@@ -55,7 +64,7 @@
 			.filter((source) => SOURCE_CATALOG[source.slug].isSupported)
 			.map(({ id, name }) => ({ id, name }));
 		const results = profile ? await matchResultRepository.listByProfile(profile.id) : [];
-		scores = new Map(results.map((result) => [result.jobId, result.score]));
+		matches = new Map(results.map((result) => [result.jobId, result]));
 	}
 
 	// Each search gets a number; a slower, older search never overwrites a newer one.
@@ -110,7 +119,9 @@
 	$effect(() => {
 		// Re-runs when the URL query changes and after every finished collection.
 		void collection.lastRun?.completedAt;
-		search(query);
+		void matching.completedAt;
+		const current = query;
+		untrack(() => search(current));
 	});
 </script>
 
@@ -160,7 +171,7 @@
 		</Card>
 	{:else}
 		<div aria-busy={loading} class={['flex flex-col', loading && 'opacity-60']}>
-			<JobList {jobs} {sourceNames} {scores} onchange={replaceJob} />
+			<JobList {jobs} {sourceNames} {matches} onchange={replaceJob} />
 			<LoadMore
 				shown={jobs.length}
 				total={ids.length}

@@ -29,6 +29,19 @@ describe('database schema', () => {
 });
 
 describe('migrations', () => {
+	it('should clear only the derived match results when upgrading to version 2', async () => {
+		const v1 = createDatabase(NAME, [MIGRATIONS[0]]);
+		await v1.table('matchResults').add({ id: 'm-1', jobId: 'j', profileId: 'p', score: 50 });
+		await v1.table('jobs').add({ id: 'job-1', title: 'Kept' });
+		v1.close();
+
+		const v2 = createDatabase(NAME, MIGRATIONS.slice(0, 2));
+		await v2.open();
+		expect(await v2.table('matchResults').count()).toBe(0);
+		expect(await v2.table('jobs').get('job-1')).toEqual({ id: 'job-1', title: 'Kept' });
+		v2.close();
+	});
+
 	it('should keep existing records and run the upgrade when a new version is added', async () => {
 		const v1 = createDatabase(NAME, [{ version: 1, stores: SCHEMA_V1 }]);
 		await v1.table('jobs').add({ id: 'job-1', title: 'Backend Developer', company: 'Acme' });

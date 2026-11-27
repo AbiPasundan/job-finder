@@ -1156,6 +1156,20 @@ Claude Code wajib mematuhi aturan berikut:
 
 ---
 
+## 20.1 Implementation Notes (M8, version 1.0.0)
+
+Code: `src/lib/features/calculate-job-match/` (configuration in `model/matching-config.ts`, rules in `model/rules.ts`, scoring in `model/calculate-match.ts`, persistence in `lib/recalculate-matches.ts`).
+
+- **Required vs preferred skills:** collected listings only name the skills they mention, so all of them are treated as required. The engine already supports preferred skills (§4.3) once job data separates them.
+- **Candidate skills** include skills listed on personal projects.
+- **Experience:** an explicit "N+ years of experience" in the description wins, then the title's seniority (§5.2 mapping read in reverse). Candidate years come from the stated `yearsOfExperience`, otherwise from dated employment and freelance periods (overlaps counted once). Personal projects never add years. When the gap is large, relevant projects raise the score one step (40 → 75), and never to "meets". A job that asks for _professional_ experience gets a review warning.
+- **Slightly below** means a gap of at most 1 year or 25% of the requirement.
+- **Location:** worldwide → eligible. A country restriction ("US Only") against another candidate country → `NOT_ELIGIBLE`, score 0. A region without a country, or an unknown candidate country → `UNKNOWN`, left out of the score. On-site or hybrid abroad needs relocation: 85 if the country is a target country, otherwise 0. Explicit "must be authorized to work in X" plus "no visa sponsorship" → `NOT_ELIGIBLE`; "visa sponsorship available" → `REQUIRES_SPONSORSHIP`. A mismatched preferred work mode adds a negative reason but does not change the score.
+- **Employment:** preferred types come from the profile plus job preferences. CONTRACT, FREELANCE and TEMPORARY count as compatible.
+- **Salary:** the expectation comes from the profile, otherwise from job preferences. Only MONTH ↔ YEAR are converted; hour and day rates depend on workload and are not compared. Different currencies are not compared (no exchange-rate source).
+- **Hard filters:** excluded countries, excluded keywords and explicit `NOT_ELIGIBLE`. Strict experience and employment-type filters need preference fields that do not exist yet.
+- **Recalculation:** at app start, after every collection run and after the profile is saved. Results whose `inputHash` is unchanged are skipped, and a version bump invalidates every hash.
+
 ## 21. Related Documentation
 
 Gunakan dokumen ini bersama:

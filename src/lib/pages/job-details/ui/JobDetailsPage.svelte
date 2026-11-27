@@ -18,7 +18,8 @@
 		type JobSourceRecord
 	} from '#entities/job';
 	import { jobSourceRepository } from '#entities/job-source';
-	import { matchResultRepository, type MatchResult } from '#entities/match-result';
+	import { MatchAnalysis, matchResultRepository, type MatchResult } from '#entities/match-result';
+	import { matching } from '#features/calculate-job-match';
 	import { SaveJobButton } from '#features/save-job';
 	import { getUserMessage } from '#shared/lib/errors';
 	import {
@@ -43,6 +44,7 @@
 	let job = $state<Job>();
 	let records = $state<(JobSourceRecord & { sourceName: string })[]>([]);
 	let match = $state<MatchResult>();
+	let hasProfile = $state(false);
 
 	const formatDate = (value: string) =>
 		new Date(value).toLocaleDateString(undefined, { dateStyle: 'medium' });
@@ -63,6 +65,7 @@
 				...record,
 				sourceName: names.get(record.sourceId) ?? 'Unknown source'
 			}));
+			hasProfile = Boolean(profile);
 			match = profile
 				? await matchResultRepository.findByJobAndProfile(jobId, profile.id)
 				: undefined;
@@ -75,6 +78,18 @@
 	}
 
 	onMount(load);
+
+	// Picks up a result calculated after the page opened, without reloading the whole page.
+	$effect(() => {
+		if (!matching.completedAt) return;
+		candidateProfileRepository
+			.getActive()
+			.then((profile) =>
+				profile ? matchResultRepository.findByJobAndProfile(jobId, profile.id) : undefined
+			)
+			.then((result) => (match = result))
+			.catch((error: unknown) => console.error('[job-details] Failed to reload the match', error));
+	});
 </script>
 
 <svelte:head>
@@ -205,23 +220,14 @@
 			<Card>
 				<SectionHeader title="Your match" class="mb-3" />
 				{#if match}
-					<p class="mb-3 text-3xl font-semibold text-foreground">{Math.round(match.score)}%</p>
-					{#if match.reasons.length > 0}
-						<ul class="mb-3 list-disc pl-5 text-sm text-foreground">
-							{#each match.reasons as reason (reason)}<li>{reason}</li>{/each}
-						</ul>
-					{/if}
-					{#if match.missingSkills.length > 0}
-						<h3 class="mb-2 text-sm font-medium text-foreground">Not found in your CV</h3>
-						<ul class="flex flex-wrap gap-1.5">
-							{#each match.missingSkills as skill (skill)}<li><Tag>{skill}</Tag></li>{/each}
-						</ul>
-					{/if}
-				{:else}
-					<p class="text-sm text-muted">
-						No match analysis yet. It appears here once your profile has been matched against this
-						job.
+					<MatchAnalysis result={match} />
+				{:else if !hasProfile}
+					<p class="mb-3 text-sm text-muted">
+						Add your profile to see how well you match this job.
 					</p>
+					<Button href={resolve('/cv')} variant="outline" size="sm">Go to My CV</Button>
+				{:else}
+					<p class="text-sm text-muted">The match for this job is being calculated.</p>
 				{/if}
 			</Card>
 

@@ -477,36 +477,46 @@ Ketentuan:
 
 ## 4.7 Match Result
 
-Menyimpan hasil evaluasi kecocokan antara kandidat dan lowongan.
+Menyimpan hasil evaluasi kecocokan antara kandidat dan lowongan. Kontrak ini mengikuti `MATCHING_RULES.md` §13 (diterapkan di M8, database version 2).
 
 ```ts
+export type MatchCategory = 'skills' | 'experience' | 'location' | 'employmentType' | 'salary';
+
 export interface MatchResult extends BaseEntity {
 	jobId: string;
 	profileId: string;
 
-	score: number;
+	/** `null` when no category could be evaluated: no score is invented. */
+	score: number | null;
 
-	categoryScores: {
-		skills: number;
-		experience: number;
-		location: number;
-		employmentType: number;
-		salary: number;
+	/** `null` = UNKNOWN: the category was left out and the weights renormalized. */
+	categoryScores: Record<MatchCategory, number | null>;
+
+	confidence: {
+		score: number; // share of the total weight that was evaluated, 0–100
+		level: 'HIGH' | 'MEDIUM' | 'LOW';
+		evaluatedCategories: MatchCategory[];
+		unknownCategories: MatchCategory[];
 	};
+
+	recommendation: 'EXCELLENT_MATCH' | 'GOOD_MATCH' | 'POTENTIAL_MATCH' | 'LOW_MATCH' | null;
+
+	eligibilityStatus:
+		'ELIGIBLE' | 'NOT_ELIGIBLE' | 'UNKNOWN' | 'REQUIRES_SPONSORSHIP' | 'REQUIRES_RELOCATION';
+
+	/** Hard-filter violations; a non-empty list keeps the job out of best matches. */
+	exclusionReasons: string[];
 
 	matchedSkills: string[];
 	missingSkills: string[];
 
-	matchedRequirements: string[];
-	missingRequirements: string[];
-
-	reasons: string[];
-
+	positiveReasons: string[];
+	negativeReasons: string[];
 	warnings: string[];
 
-	recommendation: 'EXCELLENT_MATCH' | 'GOOD_MATCH' | 'POTENTIAL_MATCH' | 'LOW_MATCH';
-
 	matchingVersion: string;
+	/** Fingerprint of job content, profile, preferences and version; unchanged = no recalculation. */
+	inputHash: string;
 
 	profileUpdatedAt: string;
 	calculatedAt: string;
@@ -515,12 +525,13 @@ export interface MatchResult extends BaseEntity {
 
 Ketentuan:
 
-- `score` dan setiap `categoryScores` menggunakan rentang 0–100.
-- Hasil matching harus dapat dijelaskan melalui `reasons` dan `warnings`.
-- `missingSkills` tidak otomatis berarti kandidat tidak memenuhi syarat.
-- Jangan menganggap informasi yang tidak diketahui sebagai informasi yang cocok.
-- Hasil matching harus dihitung ulang ketika profil, preferensi, atau aturan matching berubah.
+- `score` dan setiap `categoryScores` menggunakan rentang 0–100, atau `null` jika tidak dapat dievaluasi.
+- Hasil matching harus dapat dijelaskan melalui `positiveReasons`, `negativeReasons` dan `warnings`.
+- `missingSkills` berarti "tidak ditemukan di CV", tidak otomatis berarti kandidat tidak memenuhi syarat.
+- Jangan menganggap informasi yang tidak diketahui sebagai informasi yang cocok; `UNKNOWN` eligibility tidak sama dengan eligible.
+- Hasil matching dihitung ulang ketika `inputHash` berubah (profil, preferensi, konten job, atau versi aturan).
 - `matchingVersion` mengidentifikasi versi algoritma yang digunakan.
+- Match results adalah data turunan: migration version 2 mengosongkan tabel ini karena bentuk lamanya tidak kompatibel. Data pengguna lain tidak disentuh.
 
 ## 4.8 Application
 

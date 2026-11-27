@@ -20,13 +20,13 @@
 		href: string;
 		/** Names of the sources that listed the job. */
 		sourceNames: string[];
-		/** Match score 0–100, only when a match result exists. */
-		score?: number;
+		/** Match summary, rendered next to the actions when a match result exists. */
+		match?: Snippet;
 		/** Actions such as saving, rendered at the top right. */
 		actions?: Snippet;
 	}
 
-	let { job, href, sourceNames, score, actions }: Props = $props();
+	let { job, href, sourceNames, match, actions }: Props = $props();
 
 	const salary = $derived(formatSalary(job.salary));
 	const MAX_SKILLS = 5;
@@ -59,11 +59,7 @@
 			</p>
 		</div>
 		<div class="relative z-10 flex shrink-0 items-center gap-2">
-			{#if score !== undefined}
-				<Badge variant={score >= 70 ? 'success' : score >= 50 ? 'info' : 'neutral'}>
-					{Math.round(score)}% match
-				</Badge>
-			{/if}
+			{@render match?.()}
 			{@render actions?.()}
 		</div>
 	</div>

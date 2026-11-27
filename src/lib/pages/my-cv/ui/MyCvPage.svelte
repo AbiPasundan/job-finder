@@ -11,6 +11,7 @@
 		type CandidateProfileInput
 	} from '#entities/candidate-profile';
 	import { resumeRepository, type Resume } from '#entities/resume';
+	import { matching } from '#features/calculate-job-match';
 	import { ProfileForm } from '#features/edit-profile';
 	import { CvList } from '#features/manage-cv';
 	import { CvUploader, type UploadResult } from '#features/upload-cv';
@@ -67,6 +68,7 @@
 		profile = saved;
 		draft = toProfileInput(saved);
 		reviewing = false;
+		void matching.refresh();
 	}
 
 	onMount(load);

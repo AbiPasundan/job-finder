@@ -1,7 +1,8 @@
 <script lang="ts">
 	import '../styles/app.css';
-	import { onMount, type Snippet } from 'svelte';
-	import { startCollectionScheduler } from '#features/collect-jobs';
+	import { onMount, untrack, type Snippet } from 'svelte';
+	import { matching } from '#features/calculate-job-match';
+	import { collection, startCollectionScheduler } from '#features/collect-jobs';
 	import { openDatabase } from '#shared/lib/database';
 	import { getUserMessage } from '#shared/lib/errors';
 	import { ErrorState, ToastContainer } from '#shared/ui';
@@ -21,12 +22,21 @@
 	onMount(() => {
 		let stopScheduler: (() => void) | undefined;
 		openDatabase()
-			.then(() => (stopScheduler = startCollectionScheduler()))
+			.then(() => {
+				stopScheduler = startCollectionScheduler();
+				void matching.refresh();
+			})
 			.catch((error: unknown) => {
 				console.error('[database] Failed to open', error);
 				storageError = getUserMessage(error);
 			});
 		return () => stopScheduler?.();
+	});
+
+	// New or changed jobs need matching; unchanged ones are skipped by their input hash.
+	$effect(() => {
+		// untrack: refresh() reads matching state; tracking it would re-run this effect forever.
+		if (collection.lastRun?.completedAt) untrack(() => void matching.refresh());
 	});
 </script>
 

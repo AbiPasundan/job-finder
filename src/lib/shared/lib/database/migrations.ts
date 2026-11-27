@@ -14,7 +14,17 @@ export interface Migration {
  * Every released database version, oldest first. Never edit a released entry: add a new one
  * with the next version number and an `upgrade` step that preserves existing user data.
  */
-export const MIGRATIONS: Migration[] = [{ version: 1, stores: SCHEMA_V1 }];
+export const MIGRATIONS: Migration[] = [
+	{ version: 1, stores: SCHEMA_V1 },
+	{
+		// M8: MatchResult gained confidence, eligibility and unknown category scores. Match
+		// results are derived data, recalculated from profile, preferences and jobs, so the
+		// old shape is cleared instead of converted. No user-entered data is touched.
+		version: 2,
+		stores: SCHEMA_V1,
+		upgrade: (transaction) => transaction.table('matchResults').clear()
+	}
+];
 
 export function applyMigrations(database: Dexie, migrations: Migration[]): void {
 	for (const migration of migrations) {

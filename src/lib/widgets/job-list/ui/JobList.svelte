@@ -1,18 +1,19 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { JobCard, type Job } from '#entities/job';
+	import { MatchBadge, type MatchResult } from '#entities/match-result';
 	import { SaveJobButton } from '#features/save-job';
 
 	interface Props {
 		jobs: Job[];
 		/** Source entity id → display name. */
 		sourceNames: ReadonlyMap<string, string>;
-		/** Job id → match score, for jobs that have a match result. */
-		scores?: ReadonlyMap<string, number>;
+		/** Job id → match result, for jobs that have one. */
+		matches?: ReadonlyMap<string, MatchResult>;
 		onchange: (job: Job) => void;
 	}
 
-	let { jobs, sourceNames, scores = new Map(), onchange }: Props = $props();
+	let { jobs, sourceNames, matches = new Map(), onchange }: Props = $props();
 </script>
 
 <ul aria-label="Jobs" class="flex flex-col gap-3">
@@ -22,8 +23,11 @@
 				{job}
 				href={resolve('/jobs/[id]', { id: job.id })}
 				sourceNames={job.sourceIds.map((id) => sourceNames.get(id) ?? 'Unknown source')}
-				score={scores.get(job.id)}
 			>
+				{#snippet match()}
+					{@const result = matches.get(job.id)}
+					{#if result}<MatchBadge {result} />{/if}
+				{/snippet}
 				{#snippet actions()}<SaveJobButton {job} {onchange} />{/snippet}
 			</JobCard>
 		</li>

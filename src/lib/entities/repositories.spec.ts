@@ -50,15 +50,23 @@ const matchInput = (jobId: string, profileId: string) => ({
 	jobId,
 	profileId,
 	score: 80,
-	categoryScores: { skills: 90, experience: 70, location: 100, employmentType: 100, salary: 0 },
+	categoryScores: { skills: 90, experience: 70, location: 100, employmentType: 100, salary: null },
+	confidence: {
+		score: 90,
+		level: 'HIGH' as const,
+		evaluatedCategories: ['skills' as const, 'experience' as const],
+		unknownCategories: ['salary' as const]
+	},
+	recommendation: 'GOOD_MATCH' as const,
+	eligibilityStatus: 'UNKNOWN' as const,
+	exclusionReasons: [],
 	matchedSkills: ['svelte'],
 	missingSkills: [],
-	matchedRequirements: [],
-	missingRequirements: [],
-	reasons: [],
+	positiveReasons: [],
+	negativeReasons: [],
 	warnings: [],
-	recommendation: 'GOOD_MATCH' as const,
 	matchingVersion: '1.0.0',
+	inputHash: 'abc',
 	profileUpdatedAt: NOW,
 	calculatedAt: NOW
 });

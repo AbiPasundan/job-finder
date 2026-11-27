@@ -19,7 +19,7 @@
 - [x] M5 — Job Source Management
 - [x] M6 — Job Collection Engine
 - [x] M7 — Job Discovery and Search _(except preferred skills, see §8.2)_
-- [ ] M8 — Job Matching Engine
+- [x] M8 — Job Matching Engine
 - [ ] M9 — Saved Jobs and Application Tracking
 - [ ] M10 — Dashboard and Collection History
 - [ ] M11 — Job Preferences and Settings
@@ -552,98 +552,98 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ## 9.1 Matching Foundation
 
-- [ ] Create matching module.
-- [ ] Define matching configuration.
-- [ ] Define category weights.
-- [ ] Define matching result type.
-- [ ] Define confidence type.
-- [ ] Define eligibility status type.
-- [ ] Define recommendation classification.
-- [ ] Implement matching version management.
+- [x] Create matching module. _(`features/calculate-job-match`)_
+- [x] Define matching configuration.
+- [x] Define category weights.
+- [x] Define matching result type.
+- [x] Define confidence type.
+- [x] Define eligibility status type.
+- [x] Define recommendation classification.
+- [x] Implement matching version management.
 
 ## 9.2 Skill Matching
 
-- [ ] Implement skill normalization.
-- [ ] Implement skill alias dictionary.
-- [ ] Implement required skill matching.
-- [ ] Implement preferred skill matching.
-- [ ] Calculate skill category score.
-- [ ] Generate matched skills list.
-- [ ] Generate missing skills list.
+- [x] Implement skill normalization.
+- [x] Implement skill alias dictionary. _(shared skill vocabulary in `entities/skill`, from M4)_
+- [x] Implement required skill matching.
+- [x] Implement preferred skill matching. _(engine supports it; collected jobs provide no preferred skills, see M7 §8.2)_
+- [x] Calculate skill category score.
+- [x] Generate matched skills list.
+- [x] Generate missing skills list.
 
 ## 9.3 Experience Matching
 
-- [ ] Extract required experience information.
-- [ ] Evaluate candidate experience.
-- [ ] Recognize employment experience.
-- [ ] Recognize freelance experience.
-- [ ] Recognize personal project experience.
-- [ ] Avoid automatically treating personal projects as formal employment.
-- [ ] Calculate experience category score.
+- [x] Extract required experience information. _("N+ years of experience" in the description, else title seniority)_
+- [x] Evaluate candidate experience.
+- [x] Recognize employment experience.
+- [x] Recognize freelance experience.
+- [x] Recognize personal project experience.
+- [x] Avoid automatically treating personal projects as formal employment.
+- [x] Calculate experience category score.
 
 ## 9.4 Location and Eligibility
 
-- [ ] Evaluate location compatibility.
-- [ ] Evaluate remote work compatibility.
-- [ ] Evaluate country restrictions.
-- [ ] Evaluate work authorization requirements.
-- [ ] Evaluate relocation requirements.
-- [ ] Represent unknown eligibility information.
-- [ ] Keep eligibility separate from match score.
+- [x] Evaluate location compatibility.
+- [x] Evaluate remote work compatibility.
+- [x] Evaluate country restrictions.
+- [x] Evaluate work authorization requirements. _(explicit authorization / sponsorship phrases only)_
+- [x] Evaluate relocation requirements.
+- [x] Represent unknown eligibility information.
+- [x] Keep eligibility separate from match score.
 
 ## 9.5 Employment and Salary
 
-- [ ] Evaluate employment type compatibility.
-- [ ] Evaluate salary compatibility.
-- [ ] Handle missing salary information.
-- [ ] Handle currency differences.
-- [ ] Avoid comparing incomparable salary periods.
-- [ ] Calculate employment type score.
-- [ ] Calculate salary score.
+- [x] Evaluate employment type compatibility.
+- [x] Evaluate salary compatibility.
+- [x] Handle missing salary information.
+- [x] Handle currency differences. _(different currencies are not compared: no exchange-rate source)_
+- [x] Avoid comparing incomparable salary periods.
+- [x] Calculate employment type score.
+- [x] Calculate salary score.
 
 ## 9.6 Score Calculation
 
-- [ ] Implement category score calculation.
-- [ ] Implement unknown category exclusion.
-- [ ] Implement weight normalization.
-- [ ] Calculate final matching score.
-- [ ] Calculate matching confidence.
-- [ ] Implement recommendation classification.
-- [ ] Generate positive reasons.
-- [ ] Generate warnings and negative reasons.
-- [ ] Persist matching results.
+- [x] Implement category score calculation.
+- [x] Implement unknown category exclusion.
+- [x] Implement weight normalization.
+- [x] Calculate final matching score.
+- [x] Calculate matching confidence.
+- [x] Implement recommendation classification.
+- [x] Generate positive reasons.
+- [x] Generate warnings and negative reasons.
+- [x] Persist matching results. _(DB version 2 migration: old match results cleared, derived data only)_
 
 ## 9.7 Recalculation
 
-- [ ] Recalculate when candidate profile changes.
-- [ ] Recalculate when job preferences change.
-- [ ] Recalculate when relevant job data changes.
-- [ ] Avoid unnecessary recalculations.
-- [ ] Track matching algorithm version.
+- [x] Recalculate when candidate profile changes.
+- [x] Recalculate when job preferences change. _(picked up by the input hash on the next refresh; an explicit trigger is wired in M11 with the preferences UI)_
+- [x] Recalculate when relevant job data changes.
+- [x] Avoid unnecessary recalculations. _(input hash per result)_
+- [x] Track matching algorithm version.
 
 ## 9.8 UI Integration
 
-- [ ] Display matching score.
-- [ ] Display recommendation classification.
-- [ ] Display confidence.
-- [ ] Display eligibility information.
-- [ ] Display matched skills.
-- [ ] Display missing skills.
-- [ ] Display matching explanations.
-- [ ] Display warnings for uncertain information.
+- [x] Display matching score.
+- [x] Display recommendation classification.
+- [x] Display confidence.
+- [x] Display eligibility information.
+- [x] Display matched skills.
+- [x] Display missing skills.
+- [x] Display matching explanations.
+- [x] Display warnings for uncertain information.
 
 ## 9.9 Validation
 
-- [ ] Skill matching tests pass.
-- [ ] Experience matching tests pass.
-- [ ] Location tests pass.
-- [ ] Eligibility tests pass.
-- [ ] Salary tests pass.
-- [ ] Unknown-data tests pass.
-- [ ] Weight normalization tests pass.
-- [ ] Confidence tests pass.
-- [ ] Recommendation classification tests pass.
-- [ ] Recalculation tests pass.
+- [x] Skill matching tests pass.
+- [x] Experience matching tests pass.
+- [x] Location tests pass.
+- [x] Eligibility tests pass.
+- [x] Salary tests pass.
+- [x] Unknown-data tests pass.
+- [x] Weight normalization tests pass.
+- [x] Confidence tests pass.
+- [x] Recommendation classification tests pass.
+- [x] Recalculation tests pass.
 
 **Milestone complete when:** Every supported job can be evaluated using the matching rules and the result is explainable.
 
