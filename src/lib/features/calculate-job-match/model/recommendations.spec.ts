@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import type { MatchResult } from '#entities/match-result';
+import type { JobStatus } from '#shared/types';
+import { selectRecommendations } from './recommendations';
+
+const result = (jobId: string, score: number | null, extra: Partial<MatchResult> = {}) =>
+	({ jobId, score, exclusionReasons: [], eligibilityStatus: 'UNKNOWN', ...extra }) as MatchResult;
+
+const statuses = new Map<string, JobStatus>([
+	['a', 'NEW'],
+	['b', 'SAVED'],
+	['c', 'NEW'],
+	['d', 'NOT_INTERESTED'],
+	['e', 'NEW'],
+	['f', 'NEW']
+]);
+
+describe('selectRecommendations', () => {
+	const results = [
+		result('a', 72),
+		result('b', 90),
+		result('c', 69),
+		result('d', 95),
+		result('e', 88, { exclusionReasons: ['Excluded keyword'] }),
+		result('f', 99, { eligibilityStatus: 'NOT_ELIGIBLE' }),
+		result('g', 99), // job no longer exists
+		result('a2', null)
+	];
+
+	it('should keep good, eligible, open matches above the default threshold, best first', () => {
+		expect(selectRecommendations(results, statuses).map((r) => r.jobId)).toEqual(['b', 'a']);
+	});
+
+	it('should use the minimum score from the preferences', () => {
+		expect(
+			selectRecommendations(results, statuses, { minimumMatchScore: 80 }).map((r) => r.jobId)
+		).toEqual(['b']);
+	});
+});

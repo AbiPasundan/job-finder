@@ -21,7 +21,7 @@
 - [x] M7 — Job Discovery and Search _(except preferred skills, see §8.2)_
 - [x] M8 — Job Matching Engine
 - [x] M9 — Saved Jobs and Application Tracking
-- [ ] M10 — Dashboard and Collection History
+- [x] M10 — Dashboard and Collection History
 - [ ] M11 — Job Preferences and Settings
 - [ ] M12 — Import, Export, and Data Recovery
 - [ ] M13 — Testing and Stabilization
@@ -715,39 +715,39 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ## 11.1 Dashboard
 
-- [ ] Build dashboard page.
-- [ ] Display total jobs.
-- [ ] Display newly collected jobs.
-- [ ] Display saved jobs.
-- [ ] Display applications.
-- [ ] Display interviews.
-- [ ] Display recommended jobs.
-- [ ] Display recent jobs.
-- [ ] Display recent application activity.
-- [ ] Display source status.
-- [ ] Implement dashboard loading state.
-- [ ] Implement dashboard empty state.
+- [x] Build dashboard page.
+- [x] Display total jobs.
+- [x] Display newly collected jobs. _(first collected in the last 7 days)_
+- [x] Display saved jobs.
+- [x] Display applications. _(active: applied, interview or offer)_
+- [x] Display interviews.
+- [x] Display recommended jobs. _(top 5 by `selectRecommendations`: score ≥ preference minimum or 70, no exclusions, not ineligible or closed)_
+- [x] Display recent jobs.
+- [x] Display recent application activity.
+- [x] Display source status. _(also live in the shell: sidebar source health, header alert after a partial or failed run, sidebar profile)_
+- [x] Implement dashboard loading state.
+- [x] Implement dashboard empty state.
 
 ## 11.2 Collection History
 
-- [ ] Build collection history page.
-- [ ] Display collection runs.
-- [ ] Display collection start and end times.
-- [ ] Display collection duration.
-- [ ] Display number of collected jobs.
-- [ ] Display number of new jobs.
-- [ ] Display number of updated jobs.
-- [ ] Display failed sources.
-- [ ] Display collection errors.
-- [ ] Implement collection run details.
+- [x] Build collection history page.
+- [x] Display collection runs.
+- [x] Display collection start and end times.
+- [x] Display collection duration.
+- [x] Display number of collected jobs.
+- [x] Display number of new jobs.
+- [x] Display number of updated jobs.
+- [x] Display failed sources.
+- [x] Display collection errors.
+- [x] Implement collection run details. _(expandable run with per-source errors, loaded on open)_
 
 ## 11.3 Validation
 
-- [ ] Dashboard statistics are accurate.
-- [ ] Dashboard responds to database changes.
-- [ ] Collection history is accurate.
-- [ ] Collection error details are available.
-- [ ] Empty states work.
+- [x] Dashboard statistics are accurate.
+- [x] Dashboard responds to database changes. _(reloads after collection runs and match recalculations)_
+- [x] Collection history is accurate.
+- [x] Collection error details are available.
+- [x] Empty states work.
 
 **Milestone complete when:** Users can understand their job search progress and collection activity.
 

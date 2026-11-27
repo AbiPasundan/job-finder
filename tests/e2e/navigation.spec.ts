@@ -17,7 +17,8 @@ test('should open every primary page from the sidebar', async ({ page }) => {
 	const navigation = page.getByRole('complementary', { name: 'Main navigation' });
 
 	for (const target of PAGES) {
-		await navigation.getByRole('link', { name: target.link, exact: true }).click();
+		// The Sources link also announces source health, so match the start of the name.
+		await navigation.getByRole('link', { name: new RegExp(`^${target.link}`) }).click();
 
 		await expect(page).toHaveURL(target.path);
 		await expect(page.getByRole('heading', { level: 1, name: target.heading })).toBeVisible();
@@ -43,7 +44,7 @@ test('should load a nested route directly and keep its parent active', async ({ 
 	await expect(
 		page
 			.getByRole('complementary', { name: 'Main navigation' })
-			.getByRole('link', { name: 'Sources', exact: true })
+			.getByRole('link', { name: /^Sources/ })
 	).toHaveAttribute('aria-current', 'page');
 });
 

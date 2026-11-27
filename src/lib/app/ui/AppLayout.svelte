@@ -8,6 +8,7 @@
 	import { ErrorState, ToastContainer } from '#shared/ui';
 	import { AppHeader } from '#widgets/app-header';
 	import { AppSidebar } from '#widgets/app-sidebar';
+	import { loadShellSummary, type ShellSummary } from '../model/shell-summary';
 
 	interface Props {
 		children: Snippet;
@@ -17,6 +18,7 @@
 
 	let sidebarOpen = $state(false);
 	let storageError = $state<string>();
+	let summary = $state<ShellSummary>({ hasCollectionAlert: false });
 
 	// Opening once at startup reports blocked or unsupported IndexedDB before any page needs it.
 	onMount(() => {
@@ -38,6 +40,17 @@
 		// untrack: refresh() reads matching state; tracking it would re-run this effect forever.
 		if (collection.lastRun?.completedAt) untrack(() => void matching.refresh());
 	});
+
+	// The sidebar and header show live counts; they follow every recalculation and collection.
+	$effect(() => {
+		void matching.completedAt;
+		void collection.lastRun?.completedAt;
+		untrack(() =>
+			loadShellSummary()
+				.then((loaded) => (summary = loaded))
+				.catch((error: unknown) => console.error('[app] Failed to load the summary', error))
+		);
+	});
 </script>
 
 <a
@@ -47,10 +60,20 @@
 	Skip to main content
 </a>
 
-<AppSidebar bind:open={sidebarOpen} />
+<!-- No recommendation badge yet: /recommendations is still a placeholder page, and a count
+     leading to an empty page would mislead. -->
+<AppSidebar
+	bind:open={sidebarOpen}
+	sourcesStatus={summary.sourcesStatus}
+	profile={summary.profile}
+/>
 
 <div class="flex min-h-dvh flex-col lg:pl-64">
-	<AppHeader onmenuclick={() => (sidebarOpen = true)} />
+	<AppHeader
+		onmenuclick={() => (sidebarOpen = true)}
+		profileName={summary.profile?.name}
+		hasCollectionAlert={summary.hasCollectionAlert}
+	/>
 	<main
 		id="main-content"
 		tabindex="-1"
