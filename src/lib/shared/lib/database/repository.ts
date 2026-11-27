@@ -15,6 +15,10 @@ export type EntityChanges<T extends BaseEntity> = Partial<EntityInput<T>>;
 export interface Repository<T extends BaseEntity> {
 	getById(id: string): Promise<T | undefined>;
 	getAll(): Promise<T[]>;
+	/** The valid entities with these ids, in the same order; missing or invalid ones are left out. */
+	getMany(ids: string[]): Promise<T[]>;
+	/** Streams every valid entity through `visit` without loading the whole table into memory. */
+	each(visit: (entity: T) => void): Promise<void>;
 	count(): Promise<number>;
 	/** Stores a new entity with a generated id and timestamps. */
 	create(input: EntityInput<T>): Promise<T>;
@@ -113,6 +117,24 @@ export function createRepository<T extends BaseEntity>(
 			}),
 
 		getAll: () => guard(async () => keepValid(await table().toArray())),
+
+		getMany: (ids) =>
+			guard(async () =>
+				keepValid((await table().bulkGet(ids)).filter((record) => record !== undefined))
+			),
+
+		each: (visit) =>
+			guard(async () => {
+				let skipped = 0;
+				await table().each((record) => {
+					const result = schema.safeParse(record);
+					if (result.success) visit(result.data);
+					else skipped += 1;
+				});
+				if (skipped > 0) {
+					console.warn(`[database] Skipped ${skipped} invalid record(s) in "${tableName}".`);
+				}
+			}),
 
 		count: () => guard(() => table().count()),
 

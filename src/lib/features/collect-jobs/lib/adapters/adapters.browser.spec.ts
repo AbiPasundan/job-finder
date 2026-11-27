@@ -18,7 +18,7 @@ describe('htmlToText', () => {
 		const text = htmlToText(
 			'<h2>Role</h2><p>Use <b>Svelte</b> &amp; Go.</p><script>window.x=1</script>'
 		);
-		expect(text).toContain('Role\nUse Svelte & Go.');
+		expect(text).toBe('Role\nUse Svelte & Go.');
 		expect((window as unknown as { x?: number }).x).toBeUndefined();
 	});
 });

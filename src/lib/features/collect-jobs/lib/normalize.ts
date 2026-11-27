@@ -13,7 +13,10 @@ export function normalizeText(value: string | undefined | null): string {
  */
 export function htmlToText(html: string): string {
 	const withBreaks = html.replace(/<(br|\/p|\/li|\/h[1-6]|\/div|\/tr)\b[^>]*>/gi, '$&\n');
-	const text = new DOMParser().parseFromString(withBreaks, 'text/html').body.textContent ?? '';
+	const body = new DOMParser().parseFromString(withBreaks, 'text/html').body;
+	// Script and style contents are code, not description text.
+	body.querySelectorAll('script, style, noscript, template').forEach((element) => element.remove());
+	const text = body.textContent ?? '';
 	return text
 		.split('\n')
 		.map((line) => normalizeText(line))

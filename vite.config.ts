@@ -38,6 +38,8 @@ export default defineConfig({
 					// `*.svelte.spec.ts` are component tests; `*.browser.spec.ts` are logic tests that
 					// need real browser APIs (DOMParser, File, PDF.js).
 					include: ['src/**/*.{svelte,browser}.{test,spec}.{js,ts}'],
+					// One file at a time: parallel Chromium tests time out on a busy machine.
+					fileParallelism: false,
 					exclude: ['src/lib/server/**']
 				}
 			},

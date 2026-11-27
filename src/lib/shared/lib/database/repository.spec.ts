@@ -39,6 +39,22 @@ describe('createRepository', () => {
 		expect(await repository.getById(created.id)).toEqual(created);
 	});
 
+	it('should get several entities in order and stream valid ones, skipping damaged records', async () => {
+		const first = await repository.create(input);
+		const second = await repository.create({ ...input, message: 'Second' });
+		await db.table('collectionErrors').add({ id: 'broken', message: '' });
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+		expect(await repository.getMany([second.id, 'missing', first.id, 'broken'])).toEqual([
+			second,
+			first
+		]);
+		const seen: string[] = [];
+		await repository.each((note) => seen.push(note.message));
+		expect(seen.sort()).toEqual(['Request timed out', 'Second']);
+		vi.restoreAllMocks();
+	});
+
 	it('should return undefined for an unknown id', async () => {
 		expect(await repository.getById('0b6f7c1e-1c1c-4f4e-8a55-0c5b5a9f1aff')).toBeUndefined();
 	});

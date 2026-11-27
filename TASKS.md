@@ -18,7 +18,7 @@
 - [x] M4 — Candidate Profile and CV Management
 - [x] M5 — Job Source Management
 - [x] M6 — Job Collection Engine
-- [ ] M7 — Job Discovery and Search
+- [x] M7 — Job Discovery and Search _(except preferred skills, see §8.2)_
 - [ ] M8 — Job Matching Engine
 - [ ] M9 — Saved Jobs and Application Tracking
 - [ ] M10 — Dashboard and Collection History
@@ -472,73 +472,73 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ## 8.1 Job Listing
 
-- [ ] Build Discover Jobs page.
-- [ ] Implement job list.
-- [ ] Implement job card.
-- [ ] Display job title.
-- [ ] Display company.
-- [ ] Display location.
-- [ ] Display work mode.
-- [ ] Display employment type.
-- [ ] Display salary when available.
-- [ ] Display source attribution.
-- [ ] Display published date.
-- [ ] Display matching score when available.
+- [x] Build Discover Jobs page.
+- [x] Implement job list.
+- [x] Implement job card.
+- [x] Display job title.
+- [x] Display company.
+- [x] Display location.
+- [x] Display work mode.
+- [x] Display employment type.
+- [x] Display salary when available.
+- [x] Display source attribution.
+- [x] Display published date.
+- [x] Display matching score when available. _(shown when a MatchResult exists for the active profile; none until M8)_
 
 ## 8.2 Job Details
 
-- [ ] Build job detail page or panel.
-- [ ] Display full job description.
-- [ ] Display required skills.
-- [ ] Display preferred skills.
-- [ ] Display company information when available.
-- [ ] Display original source.
-- [ ] Display original job URL.
-- [ ] Implement external application link.
-- [ ] Implement save job action.
-- [ ] Display matching explanation when available.
+- [x] Build job detail page or panel. _(`/jobs/[id]`, `pages/job-details`)_
+- [x] Display full job description. _(plain text only; source HTML is never rendered)_
+- [x] Display required skills.
+- [ ] Display preferred skills. _(blocked: `Job.requirements` has no preferred-skills field (DATA_MODEL.md §4.1) and neither source provides one; needs a data-model decision)_
+- [x] Display company information when available. _(sources provide only the company name)_
+- [x] Display original source.
+- [x] Display original job URL.
+- [x] Implement external application link.
+- [x] Implement save job action. _(`features/save-job`: NEW/NOT_INTERESTED ↔ SAVED; later application stages are never reset)_
+- [x] Display matching explanation when available.
 
 ## 8.3 Search
 
-- [ ] Implement keyword search.
-- [ ] Search job titles.
-- [ ] Search company names.
-- [ ] Search descriptions.
-- [ ] Search skills.
-- [ ] Implement search state management.
-- [ ] Implement clear search action.
+- [x] Implement keyword search.
+- [x] Search job titles.
+- [x] Search company names.
+- [x] Search descriptions.
+- [x] Search skills.
+- [x] Implement search state management. _(query kept in the URL: reload, back button and header search work)_
+- [x] Implement clear search action.
 
 ## 8.4 Filters
 
-- [ ] Filter by source.
-- [ ] Filter by location.
-- [ ] Filter by country.
-- [ ] Filter by work mode.
-- [ ] Filter by employment type.
-- [ ] Filter by salary.
-- [ ] Filter by publication date.
-- [ ] Filter by job status.
-- [ ] Combine multiple filters.
-- [ ] Implement clear filters action.
+- [x] Filter by source.
+- [x] Filter by location.
+- [x] Filter by country.
+- [x] Filter by work mode.
+- [x] Filter by employment type.
+- [x] Filter by salary. _(minimum yearly USD; other currencies are not comparable yet)_
+- [x] Filter by publication date.
+- [x] Filter by job status.
+- [x] Combine multiple filters.
+- [x] Implement clear filters action.
 
 ## 8.5 Sorting and Loading
 
-- [ ] Sort by newest.
-- [ ] Sort by oldest if required.
-- [ ] Sort by matching score.
-- [ ] Sort by salary when comparable.
-- [ ] Implement incremental loading or pagination according to the PRD.
-- [ ] Handle empty search results.
-- [ ] Handle loading states.
+- [x] Sort by newest.
+- [x] Sort by oldest if required.
+- [x] Sort by matching score.
+- [x] Sort by salary when comparable.
+- [x] Implement incremental loading or pagination according to the PRD. _("Load more", page size from UI preferences; search streams jobs and keeps only matching ids)_
+- [x] Handle empty search results.
+- [x] Handle loading states.
 
 ## 8.6 Validation
 
-- [ ] Search tests pass.
-- [ ] Filter tests pass.
-- [ ] Sorting tests pass.
-- [ ] Job details render correctly.
-- [ ] External links work.
-- [ ] Search and filter combinations return correct results.
+- [x] Search tests pass.
+- [x] Filter tests pass.
+- [x] Sorting tests pass.
+- [x] Job details render correctly.
+- [x] External links work.
+- [x] Search and filter combinations return correct results.
 
 **Milestone complete when:** Users can discover, search, filter, and inspect collected jobs.
 
