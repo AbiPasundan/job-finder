@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { SOURCE_CATALOG, type JobSource } from '#entities/job-source';
+	import { collection, CollectionPanel } from '#features/collect-jobs';
 	import { loadSources, SourceCard } from '#features/manage-job-sources';
 	import { getUserMessage } from '#shared/lib/errors';
 	import { Card, ErrorState, LoadingState, PageHeader, SectionHeader } from '#shared/ui';
@@ -30,6 +31,15 @@
 	}
 
 	onMount(load);
+
+	// A finished run changes source status, last collection time and errors.
+	$effect(() => {
+		if (collection.lastRun?.completedAt) {
+			loadSources()
+				.then((fresh) => (sources = fresh))
+				.catch((error: unknown) => console.error('[job-sources] Failed to reload', error));
+		}
+	});
 </script>
 
 <svelte:head>
@@ -44,6 +54,7 @@
 	<Card><ErrorState message={loadError} onretry={load} /></Card>
 {:else}
 	<div class="flex flex-col gap-8">
+		<CollectionPanel {sources} />
 		<section class="flex flex-col gap-4">
 			<SectionHeader
 				title="Automatic collection"

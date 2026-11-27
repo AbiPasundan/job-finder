@@ -29,6 +29,17 @@ export const jobSourceRecordRepository = {
 				table.where('[sourceId+externalId]').equals([sourceId, externalId]).toArray()
 			)
 		)[0],
+	/** Fallback identity for sources without external IDs. */
+	findBySourceAndUrl: async (sourceId: string, originalUrl: string) =>
+		(
+			await jobSourceRecords.query((table) =>
+				table
+					.where('originalUrl')
+					.equals(originalUrl)
+					.filter((record) => record.sourceId === sourceId)
+					.toArray()
+			)
+		)[0],
 	listByJob: (jobId: string) =>
 		jobSourceRecords.query((table) => table.where('jobId').equals(jobId).toArray())
 };

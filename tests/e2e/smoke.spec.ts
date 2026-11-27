@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('should render the dashboard when the application starts', async ({ page }) => {
 	await page.goto('/');

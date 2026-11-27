@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /** Runs `operation` against the app's IndexedDB database, opened at its current version. */
 function withDatabase<R>(page: Page, operation: 'tables' | 'write' | 'read'): Promise<R> {

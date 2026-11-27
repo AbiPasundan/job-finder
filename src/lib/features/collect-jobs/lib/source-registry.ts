@@ -1,5 +1,6 @@
 import type { JobSourceSlug } from '#entities/job-source';
 import { AppError, getUserMessage } from '#shared/lib/errors';
+import { CollectionFailure } from './http';
 import {
 	failedResult,
 	type CollectionOptions,
@@ -61,13 +62,13 @@ export async function runAdapter(
 	try {
 		return await adapter.collect(options);
 	} catch (error) {
-		console.error(`[collect-jobs] Adapter "${adapter.sourceId}" failed`, error);
-		const code = error instanceof AppError ? error.code : 'COLLECTION_ERROR';
-		const aborted = error instanceof DOMException && error.name === 'AbortError';
+		if (error instanceof CollectionFailure)
+			return failedResult(adapter.sourceId, error.toErrorInput());
+		console.error(`[collect-jobs] Adapter "${adapter.sourceId}" failed unexpectedly`, error);
 		return failedResult(adapter.sourceId, {
-			code,
-			message: aborted ? 'Collection was cancelled.' : getUserMessage(error),
-			recoverable: code !== 'SOURCE_UNAVAILABLE'
+			code: 'UNKNOWN_ERROR',
+			message: getUserMessage(error),
+			recoverable: true
 		});
 	}
 }

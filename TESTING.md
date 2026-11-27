@@ -474,6 +474,10 @@ Add or maintain the following scripts in `package.json` as appropriate:
 }
 ```
 
+Actual `npm test` runs the Node project and then the browser project (`vitest run --project server && vitest run --project client`). Running them in parallel starved the Chromium tests on an 8-core machine, so random click-based tests hung until they timed out.
+
+E2E tests import `test` from `tests/e2e/fixtures.ts`, which serves fixture responses for Remote OK and We Work Remotely: the app collects jobs automatically at startup, and tests must never contact the live job boards.
+
 These are expected script names, not permission to overwrite existing scripts blindly.
 
 Preserve existing scripts and adapt them when necessary.

@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { jobSchema } from '#entities/job';
 import type { JobSourceSlug, SourceCapabilities, SourceConfiguration } from '#entities/job-source';
-import type { AppErrorCode } from '#shared/lib/errors';
 import { httpUrlSchema } from '#shared/lib/validation';
 import type { SourceStatus } from '#shared/types';
 
@@ -19,6 +18,7 @@ export const normalizedJobInputSchema = jobSchema
 		title: true,
 		company: true,
 		description: true,
+		descriptionText: true,
 		location: true,
 		workMode: true,
 		employmentType: true,
@@ -26,7 +26,8 @@ export const normalizedJobInputSchema = jobSchema
 		salary: true,
 		requirements: true,
 		applicationUrl: true,
-		postedAt: true
+		postedAt: true,
+		expiresAt: true
 	})
 	.extend({
 		externalId: z.string().min(1).optional(),
@@ -35,9 +36,22 @@ export const normalizedJobInputSchema = jobSchema
 	});
 export type NormalizedJobInput = z.infer<typeof normalizedJobInputSchema>;
 
+/** Error categories of one source (COLLECTION_STRATEGY.md §11). */
+export type CollectionErrorCode =
+	| 'NETWORK_ERROR'
+	| 'TIMEOUT'
+	| 'HTTP_ERROR'
+	| 'RATE_LIMITED'
+	| 'INVALID_RESPONSE'
+	| 'VALIDATION_ERROR'
+	| 'SOURCE_UNAVAILABLE'
+	| 'PERMISSION_DENIED'
+	| 'CANCELLED'
+	| 'UNKNOWN_ERROR';
+
 /** One source-level problem; the manager stores it as a `CollectionError`. */
 export interface CollectionErrorInput {
-	code?: AppErrorCode;
+	code: CollectionErrorCode;
 	message: string;
 	/** True when retrying later can succeed (network, timeout); false for configuration or policy. */
 	recoverable: boolean;

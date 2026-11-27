@@ -17,7 +17,7 @@
 - [x] M3 — Database and Persistence
 - [x] M4 — Candidate Profile and CV Management
 - [x] M5 — Job Source Management
-- [ ] M6 — Job Collection Engine
+- [x] M6 — Job Collection Engine
 - [ ] M7 — Job Discovery and Search
 - [ ] M8 — Job Matching Engine
 - [ ] M9 — Saved Jobs and Application Tracking
@@ -369,96 +369,96 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ## 7.1 Collection Manager
 
-- [ ] Implement collection manager.
-- [ ] Implement collection run creation.
-- [ ] Implement collection run completion.
-- [ ] Implement per-source execution.
-- [ ] Implement source failure isolation.
-- [ ] Implement collection cancellation where practical.
-- [ ] Prevent overlapping collection runs.
-- [ ] Implement collection result aggregation.
+- [x] Implement collection manager.
+- [x] Implement collection run creation.
+- [x] Implement collection run completion.
+- [x] Implement per-source execution.
+- [x] Implement source failure isolation.
+- [x] Implement collection cancellation where practical. _(AbortSignal; cancelled sources are not recorded as failures)_
+- [x] Prevent overlapping collection runs. _(in-tab flag + Web Locks across tabs)_
+- [x] Implement collection result aggregation.
 
 ## 7.2 Remote OK Integration
 
-- [ ] Verify official JSON endpoint accessibility.
-- [ ] Verify browser CORS behavior.
-- [ ] Implement JSON response parsing.
-- [ ] Map Remote OK fields.
-- [ ] Normalize Remote OK jobs.
-- [ ] Validate Remote OK job data.
-- [ ] Handle missing fields.
-- [ ] Handle malformed responses.
-- [ ] Add adapter tests using fixtures.
+- [x] Verify official JSON endpoint accessibility. _(live, 2026-11-27)_
+- [x] Verify browser CORS behavior. _(`Access-Control-Allow-Origin: *`; collected from real Chromium)_
+- [x] Implement JSON response parsing.
+- [x] Map Remote OK fields.
+- [x] Normalize Remote OK jobs.
+- [x] Validate Remote OK job data.
+- [x] Handle missing fields.
+- [x] Handle malformed responses.
+- [x] Add adapter tests using fixtures.
 
 ## 7.3 We Work Remotely Integration
 
-- [ ] Verify official RSS feed accessibility.
-- [ ] Verify browser CORS behavior.
-- [ ] Implement RSS parser.
-- [ ] Map We Work Remotely fields.
-- [ ] Normalize We Work Remotely jobs.
-- [ ] Validate collected jobs.
-- [ ] Handle malformed RSS.
-- [ ] Add adapter tests using fixtures.
+- [x] Verify official RSS feed accessibility.
+- [x] Verify browser CORS behavior.
+- [x] Implement RSS parser.
+- [x] Map We Work Remotely fields.
+- [x] Normalize We Work Remotely jobs.
+- [x] Validate collected jobs.
+- [x] Handle malformed RSS.
+- [x] Add adapter tests using fixtures.
 
 ## 7.4 Job Normalization
 
-- [ ] Normalize job title.
-- [ ] Normalize company name.
-- [ ] Normalize description.
-- [ ] Normalize location.
-- [ ] Normalize work mode.
-- [ ] Normalize employment type.
-- [ ] Normalize salary.
-- [ ] Normalize skills.
-- [ ] Normalize published date.
-- [ ] Normalize application URL.
-- [ ] Preserve original source data where required.
+- [x] Normalize job title.
+- [x] Normalize company name.
+- [x] Normalize description.
+- [x] Normalize location.
+- [x] Normalize work mode.
+- [x] Normalize employment type.
+- [x] Normalize salary.
+- [x] Normalize skills.
+- [x] Normalize published date.
+- [x] Normalize application URL.
+- [x] Preserve original source data where required.
 
 ## 7.5 Deduplication
 
-- [ ] Define canonical job identity rules.
-- [ ] Implement source URL normalization.
-- [ ] Implement duplicate detection.
-- [ ] Implement cross-source duplicate detection where confidence is sufficient.
-- [ ] Link multiple source records to one canonical job.
-- [ ] Preserve source attribution.
-- [ ] Prevent uncertain matches from automatically merging unrelated jobs.
+- [x] Define canonical job identity rules.
+- [x] Implement source URL normalization.
+- [x] Implement duplicate detection.
+- [x] Implement cross-source duplicate detection where confidence is sufficient. _(company+title+location, different sources, location required)_
+- [x] Link multiple source records to one canonical job.
+- [x] Preserve source attribution.
+- [x] Prevent uncertain matches from automatically merging unrelated jobs.
 
 ## 7.6 Persistence and Error Handling
 
-- [ ] Persist new jobs.
-- [ ] Persist source records.
-- [ ] Update eligible existing job fields.
-- [ ] Preserve user-managed fields.
-- [ ] Persist collection history.
-- [ ] Persist collection errors.
-- [ ] Implement retry behavior for transient errors.
-- [ ] Implement request timeout handling.
-- [ ] Implement network error handling.
+- [x] Persist new jobs.
+- [x] Persist source records.
+- [x] Update eligible existing job fields.
+- [x] Preserve user-managed fields.
+- [x] Persist collection history.
+- [x] Persist collection errors.
+- [x] Implement retry behavior for transient errors. _(2 in-run retries, backoff + jitter, Retry-After ≤ 30 s)_
+- [x] Implement request timeout handling.
+- [x] Implement network error handling.
 
 ## 7.7 Collection Scheduling
 
-- [ ] Implement manual collection trigger.
-- [ ] Implement automatic collection scheduler.
-- [ ] Add configurable collection interval.
-- [ ] Prevent duplicate scheduled runs.
-- [ ] Handle offline state.
-- [ ] Handle browser tab visibility.
-- [ ] Pause or reduce unnecessary work when the app is inactive.
-- [ ] Ensure collection does not depend on the browser remaining open in the background indefinitely.
+- [x] Implement manual collection trigger.
+- [x] Implement automatic collection scheduler.
+- [x] Add configurable collection interval. _(Sources page; localStorage `job-finder:collection-settings`)_
+- [x] Prevent duplicate scheduled runs.
+- [x] Handle offline state.
+- [x] Handle browser tab visibility.
+- [x] Pause or reduce unnecessary work when the app is inactive.
+- [x] Ensure collection does not depend on the browser remaining open in the background indefinitely. _(due runs catch up at startup / visibility / focus / online)_
 
 ## 7.8 Validation
 
-- [ ] Remote OK adapter works when accessible.
-- [ ] We Work Remotely adapter works when accessible.
-- [ ] Normalization tests pass.
-- [ ] Deduplication tests pass.
-- [ ] Collection manager tests pass.
-- [ ] Collection history is persisted.
-- [ ] Collection errors are recorded.
-- [ ] A failed source does not block other sources.
-- [ ] UI reflects actual collection results.
+- [x] Remote OK adapter works when accessible.
+- [x] We Work Remotely adapter works when accessible.
+- [x] Normalization tests pass.
+- [x] Deduplication tests pass.
+- [x] Collection manager tests pass.
+- [x] Collection history is persisted.
+- [x] Collection errors are recorded.
+- [x] A failed source does not block other sources.
+- [x] UI reflects actual collection results.
 
 **Milestone complete when:** Supported sources can collect and persist normalized jobs reliably.
 

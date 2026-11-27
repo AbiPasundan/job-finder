@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('should configure a supported source and keep it after a reload', async ({ page }) => {
 	await page.goto('/sources');

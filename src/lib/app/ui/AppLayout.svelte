@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../styles/app.css';
 	import { onMount, type Snippet } from 'svelte';
+	import { startCollectionScheduler } from '#features/collect-jobs';
 	import { openDatabase } from '#shared/lib/database';
 	import { getUserMessage } from '#shared/lib/errors';
 	import { ErrorState, ToastContainer } from '#shared/ui';
@@ -18,10 +19,14 @@
 
 	// Opening once at startup reports blocked or unsupported IndexedDB before any page needs it.
 	onMount(() => {
-		openDatabase().catch((error: unknown) => {
-			console.error('[database] Failed to open', error);
-			storageError = getUserMessage(error);
-		});
+		let stopScheduler: (() => void) | undefined;
+		openDatabase()
+			.then(() => (stopScheduler = startCollectionScheduler()))
+			.catch((error: unknown) => {
+				console.error('[database] Failed to open', error);
+				storageError = getUserMessage(error);
+			});
+		return () => stopScheduler?.();
 	});
 </script>
 

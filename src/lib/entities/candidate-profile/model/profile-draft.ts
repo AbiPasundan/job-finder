@@ -49,7 +49,6 @@ export function createEmptyProfile(): CandidateProfileInput {
 
 /** The editable part of a stored profile, with every list present. */
 export function toProfileInput(profile: CandidateProfile): CandidateProfileInput {
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const { id, createdAt, updatedAt, ...input } = profile;
 	return {
 		...input,

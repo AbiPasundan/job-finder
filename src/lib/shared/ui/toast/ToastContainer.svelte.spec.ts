@@ -38,7 +38,8 @@ describe('ToastContainer', () => {
 
 	it('should remove a message when it is dismissed', async () => {
 		const screen = render(ToastContainer);
-		toast.info('Collection started.');
+		// Added directly, without the 5-second auto-dismiss timer that could race a slow click.
+		toasts.push({ id: -1, variant: 'info', message: 'Collection started.' });
 
 		await screen.getByRole('button', { name: 'Dismiss notification' }).click();
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { JOB_SOURCE_SLUGS, SOURCE_CATALOG } from '#entities/job-source';
 import { AppError } from '#shared/lib/errors';
 import type { JobSourceAdapter } from '../model/collection.types';
+import { CollectionFailure } from './http';
 import { createSourceRegistry, runAdapter, sourceRegistry } from './source-registry';
 
 const OPTIONS = { searchKeywords: [], locations: [] };
@@ -45,23 +46,42 @@ describe('sourceRegistry', () => {
 	});
 
 	it('should report supported feeds as active', async () => {
+		// Status only; collecting is covered by the adapter tests.
 		expect(await sourceRegistry.get('remoteok')!.getStatus()).toBe('ACTIVE');
 		expect(await sourceRegistry.get('weworkremotely')!.getStatus()).toBe('ACTIVE');
 	});
 });
 
 describe('runAdapter', () => {
-	it('should turn a thrown error into a failed result for that source only', async () => {
+	it('should turn a known failure into a failed result for that source only', async () => {
 		const result = await runAdapter(
 			fakeAdapter(async () => {
-				throw new AppError('NETWORK_ERROR', 'fetch failed');
+				throw new CollectionFailure('NETWORK_ERROR', 'Remote OK could not be reached.', {
+					recoverable: true
+				});
 			}),
 			OPTIONS
 		);
 
 		expect(result).toMatchObject({ sourceId: 'remoteok', status: 'FAILED', jobs: [] });
 		expect(result.errors).toEqual([
-			expect.objectContaining({ code: 'NETWORK_ERROR', recoverable: true })
+			{ code: 'NETWORK_ERROR', message: 'Remote OK could not be reached.', recoverable: true }
+		]);
+	});
+
+	it('should hide the details of an unexpected error', async () => {
+		const result = await runAdapter(
+			fakeAdapter(async () => {
+				throw new TypeError('x is undefined');
+			}),
+			OPTIONS
+		);
+		expect(result.errors).toEqual([
+			{
+				code: 'UNKNOWN_ERROR',
+				message: 'Something went wrong. Please try again.',
+				recoverable: true
+			}
 		]);
 	});
 
