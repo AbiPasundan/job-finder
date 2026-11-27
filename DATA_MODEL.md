@@ -1221,6 +1221,20 @@ MVP menggunakan strategi merge:
 - Relasi yang tidak valid harus ditolak atau dilaporkan.
 - Pengguna harus diberi pilihan backup sebelum operasi restore yang berpotensi mengganti data.
 
+### 12.5 Implementation (M12)
+
+Code: `src/lib/features/manage-data/`.
+
+- **Formats:** `job-finder-backup-<date>.zip` contains `backup.json` and `cv/<resumeId>.<pdf|docx>` (the original files, uncompressed). `job-finder-data-<date>.json` has the same data without CV files. `metadata.includesCvFiles` says which is which, and the import preview warns when CV files are missing.
+- **Validation:** the file is checked for size and ZIP structure; only `backup.json` and `cv/*` entries of at most 10 MB are extracted. Then `appName` and `formatVersion` are checked (a newer version is refused), and every record is validated with its entity's Zod schema, plus duplicate ids and relations.
+- **Merge rules:**
+  - New ids are added. For an id already stored, the newer `updatedAt` wins, and the stored record is kept when it is newer ("kept yours").
+  - Sources are matched by platform, because every install seeds its own ids, and references are rewritten.
+  - A posting stored again under another id (same source + external ID or original URL) is merged into the stored job: the newer collected data wins, the backup's user status is restored where the stored job is still `NEW`, and sources are combined.
+  - An existing profile, preference set, application per job or match per job and profile is never replaced by a different record.
+  - References to a CV that is not restored are cleared.
+- **Writing:** the plan is made again at apply time, while holding the data lock that collection also uses, and written in one transaction, so a failure writes nothing.
+
 ---
 
 ## 13. Data Integrity Rules

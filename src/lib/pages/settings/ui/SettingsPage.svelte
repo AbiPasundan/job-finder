@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { CollectionSettings } from '#features/collect-jobs';
+	import { matching } from '#features/calculate-job-match';
 	import { DataManagement } from '#features/manage-data';
 	import { SourceToggles } from '#features/manage-job-sources';
 	import { APP_NAME, APP_VERSION, uiPreferences } from '#shared/config';
@@ -69,7 +70,8 @@
 
 	<Card>
 		<SectionHeader title="Data" class="mb-4" />
-		<DataManagement />
+		<!-- Imported jobs or profile data need matching. -->
+		<DataManagement onimported={() => void matching.refresh()} />
 	</Card>
 
 	<Card>

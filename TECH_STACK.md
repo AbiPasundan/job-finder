@@ -42,6 +42,7 @@ MVP constraints:
 | Validation      | Zod                        | Runtime validation               |
 | PDF parsing     | `pdfjs-dist`               | PDF CV text extraction           |
 | DOCX parsing    | `mammoth`                  | DOCX CV text extraction          |
+| ZIP backups     | `fflate`                   | Backup and restore with CV files |
 | Date utilities  | `date-fns`                 | Date formatting/calculation      |
 | Icons           | `lucide-svelte`            | Icons                            |
 | Unit tests      | Vitest                     | Domain and service tests         |

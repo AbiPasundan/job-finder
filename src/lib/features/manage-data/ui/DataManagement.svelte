@@ -9,12 +9,21 @@
 		resetAllData,
 		type StorageInfo
 	} from '../model/manage-data';
+	import BackupPanel from './BackupPanel.svelte';
+
+	interface Props {
+		/** Called after a backup import wrote data. */
+		onimported?: () => void;
+	}
+
+	let { onimported }: Props = $props();
 
 	let info = $state<StorageInfo>();
 	let infoError = $state<string>();
 	let confirmOpen = $state(false);
 	let understood = $state(false);
 	let resetting = $state(false);
+	let backup = $state<BackupPanel>();
 
 	const DELETED = [
 		'All collected jobs and their source records',
@@ -38,11 +47,13 @@
 		}
 	}
 
-	onMount(() => {
+	function refreshInfo() {
 		getStorageInfo()
 			.then((loaded) => (info = loaded))
 			.catch((error: unknown) => (infoError = getUserMessage(error)));
-	});
+	}
+
+	onMount(refreshInfo);
 </script>
 
 <div class="flex flex-col gap-6 text-sm">
@@ -86,6 +97,16 @@
 		{/if}
 	</section>
 
+	<section aria-label="Backup and restore">
+		<BackupPanel
+			bind:this={backup}
+			onimported={() => {
+				refreshInfo();
+				onimported?.();
+			}}
+		/>
+	</section>
+
 	<section aria-labelledby="reset-title" class="rounded-control border border-danger-line p-4">
 		<h3 id="reset-title" class="mb-1 font-medium text-foreground">Reset application data</h3>
 		<p class="mb-3 text-secondary">Delete everything Job Finder has stored in this browser.</p>
@@ -111,8 +132,13 @@
 		</ul>
 		<p class="flex gap-2 text-danger">
 			<TriangleAlert size={16} class="mt-0.5 shrink-0" aria-hidden="true" />
-			This cannot be undone. Nothing is kept anywhere else, so the data cannot be recovered.
+			This cannot be undone. Without a backup, the data cannot be recovered.
 		</p>
+		<div>
+			<Button variant="outline" size="sm" onclick={() => backup?.exportBackup('zip')}>
+				Download a backup first
+			</Button>
+		</div>
 		<Checkbox label="I understand that all my data will be deleted" bind:checked={understood} />
 	</div>
 	{#snippet footer()}

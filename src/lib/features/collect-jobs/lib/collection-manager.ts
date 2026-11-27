@@ -4,6 +4,7 @@ import {
 	type CollectionRun
 } from '#entities/collection-run';
 import { jobSourceRepository, SOURCE_CATALOG, type JobSource } from '#entities/job-source';
+import { DATA_LOCK_NAME } from '#shared/lib/database';
 import { getCurrentTimestamp } from '#shared/lib/date';
 import { AppError, getUserMessage } from '#shared/lib/errors';
 import type { CollectionResult } from '../model/collection.types';
@@ -130,10 +131,10 @@ export async function collectJobs(options: CollectOptions = {}): Promise<Collect
 	try {
 		const locks = globalThis.navigator?.locks;
 		if (!locks) return await run(options);
-		return await locks.request('job-finder:collection', { ifAvailable: true }, (lock) => {
+		return await locks.request(DATA_LOCK_NAME, { ifAvailable: true }, (lock) => {
 			if (!lock) {
-				throw new AppError('CONFLICT', 'A collection is running in another tab', {
-					userMessage: 'A job collection is already running in another tab.'
+				throw new AppError('CONFLICT', 'The data lock is held by another writer', {
+					userMessage: 'A job collection or data import is already in progress.'
 				});
 			}
 			return run(options);

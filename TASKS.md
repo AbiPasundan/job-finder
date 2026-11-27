@@ -23,7 +23,7 @@
 - [x] M9 — Saved Jobs and Application Tracking
 - [x] M10 — Dashboard and Collection History
 - [x] M11 — Job Preferences and Settings
-- [ ] M12 — Import, Export, and Data Recovery
+- [x] M12 — Import, Export, and Data Recovery
 - [ ] M13 — Testing and Stabilization
 - [ ] M14 — Deployment
 
@@ -805,53 +805,53 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ## 13.1 JSON Export
 
-- [ ] Define export format.
-- [ ] Define export version.
-- [ ] Implement database export.
-- [ ] Export jobs.
-- [ ] Export source records.
-- [ ] Export candidate profile.
-- [ ] Export CV metadata.
-- [ ] Export job preferences.
-- [ ] Export source configurations.
-- [ ] Export matching results.
-- [ ] Export applications.
-- [ ] Export collection history where appropriate.
-- [ ] Generate downloadable JSON file.
+- [x] Define export format. _(DATA_MODEL.md §12.1 plus `metadata.includesCvFiles`)_
+- [x] Define export version.
+- [x] Implement database export.
+- [x] Export jobs.
+- [x] Export source records.
+- [x] Export candidate profile.
+- [x] Export CV metadata. _(JSON: metadata only; ZIP: metadata + original files)_
+- [x] Export job preferences.
+- [x] Export source configurations.
+- [x] Export matching results.
+- [x] Export applications.
+- [x] Export collection history where appropriate. _(runs and errors)_
+- [x] Generate downloadable JSON file.
 
 ## 13.2 JSON Import
 
-- [ ] Implement JSON file upload.
-- [ ] Validate file structure.
-- [ ] Validate export version.
-- [ ] Validate imported entities with Zod.
-- [ ] Implement import preview.
-- [ ] Show records to be added.
-- [ ] Show records that may be updated.
-- [ ] Implement duplicate handling.
-- [ ] Implement import confirmation.
-- [ ] Implement transaction-safe import.
-- [ ] Report import failures.
+- [x] Implement JSON file upload.
+- [x] Validate file structure.
+- [x] Validate export version.
+- [x] Validate imported entities with Zod.
+- [x] Implement import preview. _(per data type: new, updated, unchanged, kept yours, skipped, with reasons)_
+- [x] Show records to be added.
+- [x] Show records that may be updated.
+- [x] Implement duplicate handling. _(same id: newer wins, newer local data is kept; sources matched by platform; the same posting collected again is merged by source + external ID, restoring the user status; one profile and one preference set)_
+- [x] Implement import confirmation.
+- [x] Implement transaction-safe import. _(re-planned at apply time under the data lock shared with collection, written in one transaction)_
+- [x] Report import failures.
 
 ## 13.3 Complete Backup
 
-- [ ] Evaluate ZIP backup implementation.
-- [ ] Include JSON database export.
-- [ ] Include binary CV files.
-- [ ] Include backup metadata.
-- [ ] Implement ZIP restore.
-- [ ] Validate ZIP contents.
-- [ ] Prevent partial restore corruption.
+- [x] Evaluate ZIP backup implementation. _(Decision Log D16: `fflate`)_
+- [x] Include JSON database export.
+- [x] Include binary CV files.
+- [x] Include backup metadata.
+- [x] Implement ZIP restore.
+- [x] Validate ZIP contents.
+- [x] Prevent partial restore corruption. _(everything validated before writing; single transaction)_
 
 ## 13.4 Validation
 
-- [ ] JSON export works.
-- [ ] JSON import works.
-- [ ] Invalid imports are rejected.
-- [ ] Duplicate handling works.
-- [ ] Existing data is protected.
-- [ ] Failed imports do not leave partial data.
-- [ ] CV file backup works if ZIP support is implemented.
+- [x] JSON export works.
+- [x] JSON import works.
+- [x] Invalid imports are rejected.
+- [x] Duplicate handling works.
+- [x] Existing data is protected. _(merge only, newer local records kept)_
+- [x] Failed imports do not leave partial data.
+- [x] CV file backup works if ZIP support is implemented.
 
 **Milestone complete when:** Users can export and restore their data without accidental data loss.
 
@@ -1146,6 +1146,7 @@ chosen and why; tell Claude Code if any should be reversed.
 | D13 | CV files are limited to 10 MB and must match the PDF or DOCX file signature, not only the extension and MIME type.                                                                                                                      | No document defines the limit (`ERROR_HANDLING.md` §7 only requires one); 10 MB covers text CVs with images. The signature check follows "never assume a file is safe because of its extension".                                                  |
 | D14 | `CandidateProfile` gained optional `links`, `certifications` and `projects`. Projects are kept apart from work experience.                                                                                                              | `PRD.md` §6.3 and `JOB_FINDER_APP_FLOW.md` require them; `DATA_MODEL.md` did not list them. Optional, non-indexed fields need no database migration. Separate projects keep personal work from counting as employment (`MATCHING_RULES.md` §5.3). |
 | D15 | CV parsing is rule-based (section headings, date ranges, contact patterns and a skill vocabulary in `entities/skill`), for English and Indonesian CVs.                                                                                  | Deterministic and local; no CV data leaves the browser and AI is out of scope. Unrecognised layouts yield fewer suggestions, never invented ones, and every suggestion is reviewed before saving.                                                 |
+| D16 | Backups are ZIP files made with `fflate` (backup.json + original CV files, stored uncompressed). A JSON-only export exists and is labelled as excluding CV files. Import merges and never deletes.                                      | DATA_MODEL.md §12.2 asks for ZIP to include CV files; ZIP reading and writing is not trivial to hand-roll safely, and `fflate` is small, dependency-free and browser-ready (TECH_STACK.md: dependencies only for a concrete requirement).         |
 
 ## Known Limitations
 
