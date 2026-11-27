@@ -30,3 +30,6 @@ export const jobSourceSchema = baseEntitySchema.extend({
 	})
 });
 export type JobSource = z.infer<typeof jobSourceSchema>;
+
+/** The user-editable collection settings of one source (COLLECTION_STRATEGY.md §5). */
+export type SourceConfiguration = JobSource['configuration'];

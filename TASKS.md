@@ -16,7 +16,7 @@
 - [x] M2 — Design System and Application Shell
 - [x] M3 — Database and Persistence
 - [x] M4 — Candidate Profile and CV Management
-- [ ] M5 — Job Source Management
+- [x] M5 — Job Source Management
 - [ ] M6 — Job Collection Engine
 - [ ] M7 — Job Discovery and Search
 - [ ] M8 — Job Matching Engine
@@ -318,44 +318,44 @@ Implement models according to `DATA_MODEL.md`. Types are inferred from the Zod s
 
 ## 6.1 Adapter Foundation
 
-- [ ] Define `JobSourceAdapter` interface.
-- [ ] Define source configuration type.
-- [ ] Define adapter result type.
-- [ ] Define collection error type.
-- [ ] Define normalized job input type.
-- [ ] Define source registry.
-- [ ] Define adapter registration mechanism.
-- [ ] Define adapter health status.
-- [ ] Define source capabilities.
+- [x] Define `JobSourceAdapter` interface. _(`features/collect-jobs/model/collection.types.ts`)_
+- [x] Define source configuration type.
+- [x] Define adapter result type.
+- [x] Define collection error type.
+- [x] Define normalized job input type. _(Zod `normalizedJobInputSchema`, derived from `jobSchema`)_
+- [x] Define source registry. _(`features/collect-jobs/lib/source-registry.ts`; static facts in `entities/job-source` `SOURCE_CATALOG`)_
+- [x] Define adapter registration mechanism.
+- [x] Define adapter health status. _(`getStatus()` + `SourceHealth` type; computing health from runs is M6/M10)_
+- [x] Define source capabilities.
 
 ## 6.2 Source Configuration
 
-- [ ] Implement source configuration repository integration.
-- [ ] Implement source enable/disable.
-- [ ] Implement source status management.
-- [ ] Implement source-specific settings.
-- [ ] Implement source validation.
-- [ ] Implement source configuration UI.
+- [x] Implement source configuration repository integration. _(`jobSourceRepository.ensureDefaults()` seeds missing sources, never overwrites)_
+- [x] Implement source enable/disable.
+- [x] Implement source status management.
+- [x] Implement source-specific settings.
+- [x] Implement source validation.
+- [x] Implement source configuration UI.
 
 ## 6.3 Source Adapters
 
-- [ ] Create Remote OK adapter.
-- [ ] Create We Work Remotely adapter.
-- [ ] Create LinkedIn source placeholder.
-- [ ] Create Glints source placeholder.
-- [ ] Create Indeed source placeholder.
-- [ ] Create Wellfound source placeholder.
+- [x] Create Remote OK adapter. _(registered shell, status ACTIVE; `collect()` reports "not implemented" until M6 §7.2)_
+- [x] Create We Work Remotely adapter. _(registered shell, status ACTIVE; `collect()` reports "not implemented" until M6 §7.3)_
+- [x] Create LinkedIn source placeholder.
+- [x] Create Glints source placeholder.
+- [x] Create Indeed source placeholder.
+- [x] Create Wellfound source placeholder.
 
 Restricted sources must remain clearly marked as unsupported until a permitted integration method is available.
 
 ## 6.4 Validation
 
-- [ ] Adapter interface tests pass.
-- [ ] Source registry tests pass.
-- [ ] Source configuration persists.
-- [ ] Sources can be enabled and disabled.
-- [ ] Adapter errors are isolated.
-- [ ] Unsupported sources are not presented as working integrations.
+- [x] Adapter interface tests pass.
+- [x] Source registry tests pass.
+- [x] Source configuration persists.
+- [x] Sources can be enabled and disabled.
+- [x] Adapter errors are isolated. _(`runAdapter` turns a thrown error into a FAILED result for that source)_
+- [x] Unsupported sources are not presented as working integrations.
 
 **Milestone complete when:** Source adapters can be registered, configured, and tested independently.
 
