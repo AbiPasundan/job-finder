@@ -22,7 +22,7 @@
 - [x] M8 — Job Matching Engine
 - [x] M9 — Saved Jobs and Application Tracking
 - [x] M10 — Dashboard and Collection History
-- [ ] M11 — Job Preferences and Settings
+- [x] M11 — Job Preferences and Settings
 - [ ] M12 — Import, Export, and Data Recovery
 - [ ] M13 — Testing and Stabilization
 - [ ] M14 — Deployment
@@ -761,37 +761,37 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ## 12.1 Job Preferences
 
-- [ ] Build Job Preferences page.
-- [ ] Implement preferred job titles.
-- [ ] Implement preferred roles.
-- [ ] Implement preferred countries.
-- [ ] Implement preferred locations.
-- [ ] Implement preferred work modes.
-- [ ] Implement preferred employment types.
-- [ ] Implement minimum salary.
-- [ ] Implement preferred salary currency.
-- [ ] Implement excluded keywords.
-- [ ] Implement excluded companies if included in the PRD.
-- [ ] Validate preference values.
-- [ ] Persist preference changes.
+- [x] Build Job Preferences page.
+- [x] Implement preferred job titles. _(`targetRoles`; stored, not scored yet)_
+- [x] Implement preferred roles. _(same field as job titles)_
+- [x] Implement preferred countries.
+- [x] Implement preferred locations. _(new optional `preferredLocations`, no migration needed)_
+- [x] Implement preferred work modes.
+- [x] Implement preferred employment types.
+- [x] Implement minimum salary.
+- [x] Implement preferred salary currency.
+- [x] Implement excluded keywords.
+- [x] Implement excluded companies if included in the PRD. _(not in the PRD: not implemented)_
+- [x] Validate preference values.
+- [x] Persist preference changes.
 
 ## 12.2 Settings
 
-- [ ] Build Settings page.
-- [ ] Implement collection interval configuration.
-- [ ] Implement source configuration management.
-- [ ] Implement UI preferences.
-- [ ] Implement theme preference if applicable.
-- [ ] Implement data management section.
-- [ ] Implement storage information where practical.
+- [x] Build Settings page.
+- [x] Implement collection interval configuration. _(shared `CollectionSettings` control, also on Sources)_
+- [x] Implement source configuration management. _(enable/disable here; keywords, locations and limits stay on Sources)_
+- [x] Implement UI preferences. _(jobs per page)_
+- [x] Implement theme preference if applicable. _(not applicable: DESIGN.md §481 allows themes only if in the approved design scope, which is light only)_
+- [x] Implement data management section. _(reset with explicit confirmation listing what is deleted; export/import is M12)_
+- [x] Implement storage information where practical. _(record counts + `navigator.storage.estimate()` when available)_
 
 ## 12.3 Validation
 
-- [ ] Preferences can be created and updated.
-- [ ] Preferences persist.
-- [ ] Matching uses current preferences.
-- [ ] Source configuration works.
-- [ ] UI preferences persist.
+- [x] Preferences can be created and updated.
+- [x] Preferences persist.
+- [x] Matching uses current preferences. _(saving triggers recalculation; e2e checks an excluded keyword)_
+- [x] Source configuration works.
+- [x] UI preferences persist.
 
 **Milestone complete when:** Users can control job matching preferences and application behavior.
 

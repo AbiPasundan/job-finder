@@ -11,6 +11,8 @@ import {
 export const jobPreferenceSchema = baseEntitySchema.extend({
 	targetRoles: z.array(z.string()),
 	targetCountries: z.array(z.string()),
+	/** Cities or regions the user would like to work in; optional so older records stay valid. */
+	preferredLocations: z.array(z.string()).optional(),
 	excludedCountries: z.array(z.string()),
 	workModes: z.array(workModeSchema),
 	employmentTypes: z.array(employmentTypeSchema),

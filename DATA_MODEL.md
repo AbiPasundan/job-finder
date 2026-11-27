@@ -405,6 +405,9 @@ export interface JobPreference extends BaseEntity {
 
 	targetCountries: string[];
 
+	/** Cities or regions; optional, added in M11 without a migration. */
+	preferredLocations?: string[];
+
 	excludedCountries: string[];
 
 	workModes: WorkMode[];

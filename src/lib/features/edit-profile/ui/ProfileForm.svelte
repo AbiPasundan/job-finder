@@ -62,7 +62,8 @@
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
-		const years = yearsText.trim();
+		// A number input binds a number once the user types, so normalise before trimming.
+		const years = String(yearsText ?? '').trim();
 		draft.yearsOfExperience = years === '' ? undefined : Number(years);
 		saving = true;
 		try {

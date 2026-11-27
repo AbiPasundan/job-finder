@@ -3,10 +3,9 @@
 	import { onMount } from 'svelte';
 	import { collectionRunRepository } from '#entities/collection-run';
 	import type { JobSource } from '#entities/job-source';
-	import { getUserMessage } from '#shared/lib/errors';
-	import { Badge, Button, Card, Select, SectionHeader, Switch, toast } from '#shared/ui';
+	import { Badge, Button, Card, SectionHeader, toast } from '#shared/ui';
 	import { collection } from '../model/collection.svelte';
-	import { COLLECTION_INTERVALS, collectionSettings } from '../model/collection-settings';
+	import CollectionSettings from './CollectionSettings.svelte';
 
 	interface Props {
 		/** Current source configurations, used to offer a retry for failed sources. */
@@ -15,7 +14,6 @@
 
 	let { sources }: Props = $props();
 
-	let settings = $state(collectionSettings.read());
 	const failedSources = $derived(
 		sources.filter((source) => source.isEnabled && source.status === 'ERROR')
 	);
@@ -36,11 +34,6 @@
 		CANCELLED: 'Cancelled'
 	} as const;
 
-	const INTERVAL_OPTIONS = COLLECTION_INTERVALS.map((minutes) => ({
-		value: String(minutes),
-		label: minutes < 60 ? `Every ${minutes} minutes` : `Every ${minutes / 60} hour(s)`
-	}));
-
 	const formatDate = (value: string) =>
 		new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -50,15 +43,6 @@
 		else if (run?.status === 'COMPLETED') toast.success('Job collection completed.');
 		else if (run?.status === 'PARTIAL') toast.info('Job collection completed with problems.');
 		else if (run?.status === 'FAILED') toast.error('Job collection failed.');
-	}
-
-	function saveSettings(changes: Partial<typeof settings>) {
-		try {
-			collectionSettings.write({ ...settings, ...changes });
-			settings = collectionSettings.read();
-		} catch (error) {
-			toast.error(getUserMessage(error));
-		}
 	}
 
 	onMount(() => {
@@ -87,22 +71,7 @@
 			{/if}
 		</div>
 
-		<div class="flex flex-wrap items-end gap-4">
-			<Switch
-				label="Collect automatically"
-				checked={settings.autoCollect}
-				onchange={(autoCollect) => saveSettings({ autoCollect })}
-			/>
-			<Select
-				label="Interval"
-				hideLabel
-				value={String(settings.intervalMinutes)}
-				options={INTERVAL_OPTIONS}
-				disabled={!settings.autoCollect}
-				onchange={(event) => saveSettings({ intervalMinutes: Number(event.currentTarget.value) })}
-				class="w-48"
-			/>
-		</div>
+		<CollectionSettings />
 
 		{#if collection.progress.length > 0}
 			<ul aria-label="Collection progress" aria-live="polite" class="flex flex-col gap-1 text-sm">

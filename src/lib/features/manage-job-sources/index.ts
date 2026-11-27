@@ -1,4 +1,5 @@
 export { default as SourceCard } from './ui/SourceCard.svelte';
+export { default as SourceToggles } from './ui/SourceToggles.svelte';
 export {
 	loadSources,
 	saveSourceConfiguration,

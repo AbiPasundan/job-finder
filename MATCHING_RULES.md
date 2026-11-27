@@ -1168,7 +1168,8 @@ Code: `src/lib/features/calculate-job-match/` (configuration in `model/matching-
 - **Employment:** preferred types come from the profile plus job preferences. CONTRACT, FREELANCE and TEMPORARY count as compatible.
 - **Salary:** the expectation comes from the profile, otherwise from job preferences. Only MONTH ↔ YEAR are converted; hour and day rates depend on workload and are not compared. Different currencies are not compared (no exchange-rate source).
 - **Hard filters:** excluded countries, excluded keywords and explicit `NOT_ELIGIBLE`. Strict experience and employment-type filters need preference fields that do not exist yet.
-- **Recalculation:** at app start, after every collection run and after the profile is saved. Results whose `inputHash` is unchanged are skipped, and a version bump invalidates every hash.
+- **Recommendations (best matches):** a result is recommended when its score is at or above `minimumMatchScore` (70 when the user has no preferences), it has no exclusion reasons, it is not `NOT_ELIGIBLE`, and the job is not Not interested or Rejected. With `includeUnknownInformation` off, `UNKNOWN` eligibility and LOW confidence are left out too. Preferred experience levels and target roles are stored but not scored yet.
+- **Recalculation:** at app start, after every collection run, and after the profile or preferences are saved. Results whose `inputHash` is unchanged are skipped, and a version bump invalidates every hash.
 
 ## 21. Related Documentation
 

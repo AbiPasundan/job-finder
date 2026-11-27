@@ -4,7 +4,14 @@ import type { JobStatus } from '#shared/types';
 import { selectRecommendations } from './recommendations';
 
 const result = (jobId: string, score: number | null, extra: Partial<MatchResult> = {}) =>
-	({ jobId, score, exclusionReasons: [], eligibilityStatus: 'UNKNOWN', ...extra }) as MatchResult;
+	({
+		jobId,
+		score,
+		exclusionReasons: [],
+		eligibilityStatus: 'UNKNOWN',
+		confidence: { level: 'MEDIUM' },
+		...extra
+	}) as MatchResult;
 
 const statuses = new Map<string, JobStatus>([
 	['a', 'NEW'],
@@ -33,7 +40,31 @@ describe('selectRecommendations', () => {
 
 	it('should use the minimum score from the preferences', () => {
 		expect(
-			selectRecommendations(results, statuses, { minimumMatchScore: 80 }).map((r) => r.jobId)
+			selectRecommendations(results, statuses, {
+				minimumMatchScore: 80,
+				includeUnknownInformation: true
+			}).map((r) => r.jobId)
 		).toEqual(['b']);
+		// 0 is a real choice: every open, scored, eligible match.
+		expect(
+			selectRecommendations(results, statuses, {
+				minimumMatchScore: 0,
+				includeUnknownInformation: true
+			}).map((r) => r.jobId)
+		).toEqual(['b', 'a', 'c']);
+	});
+
+	it('should leave out unknown eligibility and low confidence when the user asks', () => {
+		const strict = [
+			result('a', 80, { eligibilityStatus: 'ELIGIBLE' }),
+			result('b', 90),
+			result('c', 85, { eligibilityStatus: 'ELIGIBLE', confidence: { level: 'LOW' } as never })
+		];
+		expect(
+			selectRecommendations(strict, statuses, {
+				minimumMatchScore: 70,
+				includeUnknownInformation: false
+			}).map((r) => r.jobId)
+		).toEqual(['a']);
 	});
 });

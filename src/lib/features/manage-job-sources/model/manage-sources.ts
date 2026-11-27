@@ -6,6 +6,7 @@ import {
 	type SourceConfiguration
 } from '#entities/job-source';
 import { AppError } from '#shared/lib/errors';
+import { splitList } from '#shared/lib/text';
 
 export const MAX_TERMS = 20;
 export const MAX_RESULTS_LIMIT = 500;
@@ -34,20 +35,6 @@ const configurationSchema = z.object({
 		.optional()
 });
 
-/** Splits on commas, trims, drops blanks and case-insensitive duplicates. */
-function splitTerms(text: string): string[] {
-	const seen = new Set<string>();
-	return text
-		.split(',')
-		.map((term) => term.trim())
-		.filter((term) => {
-			const key = term.toLowerCase();
-			if (!term || seen.has(key)) return false;
-			seen.add(key);
-			return true;
-		});
-}
-
 export function toConfigurationDraft(configuration: SourceConfiguration): SourceConfigurationDraft {
 	return {
 		searchKeywords: configuration.searchKeywords.join(', '),
@@ -61,8 +48,8 @@ export function validateSourceConfiguration(
 ): { ok: true; data: SourceConfiguration } | { ok: false; errors: SourceConfigurationErrors } {
 	const limit = draft.maxResults.trim();
 	const result = configurationSchema.safeParse({
-		searchKeywords: splitTerms(draft.searchKeywords),
-		locations: splitTerms(draft.locations),
+		searchKeywords: splitList(draft.searchKeywords),
+		locations: splitList(draft.locations),
 		maxResults: limit ? Number(limit) : undefined
 	});
 	if (result.success) return { ok: true, data: result.data };
