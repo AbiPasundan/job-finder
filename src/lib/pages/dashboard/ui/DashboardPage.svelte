@@ -138,7 +138,9 @@
 						</ul>
 					{:else if !data.hasProfile}
 						<p class="text-sm text-muted">
-							<a href={resolve('/cv')} class="text-primary-strong hover:underline"
+							<a
+								href={resolve('/cv')}
+								class="text-primary-strong underline underline-offset-2 hover:no-underline"
 								>Add your profile</a
 							>
 							to see which jobs match you.
@@ -237,7 +239,9 @@
 					<p class="mt-3 text-xs text-muted">
 						{data.sources.filter((source) => !SOURCE_CATALOG[source.slug].isSupported).length}
 						platforms have no permitted automatic collection.
-						<a href={resolve('/sources')} class="text-primary-strong hover:underline"
+						<a
+							href={resolve('/sources')}
+							class="text-primary-strong underline underline-offset-2 hover:no-underline"
 							>Manage sources</a
 						>
 					</p>

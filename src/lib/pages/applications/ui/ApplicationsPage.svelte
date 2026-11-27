@@ -215,7 +215,7 @@
 			{#if visible.length === 0}
 				<p class="py-8 text-center text-sm text-muted">No applications match these filters.</p>
 			{:else}
-				<div class="overflow-x-auto">
+				<div class="relative overflow-x-auto">
 					<table class="w-full text-left text-sm">
 						<thead class="border-b border-border text-xs text-muted uppercase">
 							<tr>

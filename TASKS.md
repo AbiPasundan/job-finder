@@ -24,7 +24,7 @@
 - [x] M10 — Dashboard and Collection History
 - [x] M11 — Job Preferences and Settings
 - [x] M12 — Import, Export, and Data Recovery
-- [ ] M13 — Testing and Stabilization
+- [x] M13 — Testing and Stabilization
 - [ ] M14 — Deployment
 
 ---
@@ -325,7 +325,7 @@ Implement models according to `DATA_MODEL.md`. Types are inferred from the Zod s
 - [x] Define normalized job input type. _(Zod `normalizedJobInputSchema`, derived from `jobSchema`)_
 - [x] Define source registry. _(`features/collect-jobs/lib/source-registry.ts`; static facts in `entities/job-source` `SOURCE_CATALOG`)_
 - [x] Define adapter registration mechanism.
-- [x] Define adapter health status. _(`getStatus()` + `SourceHealth` type; computing health from runs is M6/M10)_
+- [x] Define adapter health status. _(`getStatus()`; per-source health is the stored status and last error, shown on Sources, the dashboard and Collection History. The unused `SourceHealth` type was removed in M13)_
 - [x] Define source capabilities.
 
 ## 6.2 Source Configuration
@@ -865,79 +865,79 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ## 14.1 Unit Tests
 
-- [ ] Shared utilities.
-- [ ] Data validation.
-- [ ] Repositories.
-- [ ] Job normalization.
-- [ ] Deduplication.
-- [ ] Matching engine.
-- [ ] Salary comparison.
-- [ ] Date handling.
-- [ ] Import/export validation.
+- [x] Shared utilities. _(id, date, errors, storage, file, text, hash, validation specs)_
+- [x] Data validation.
+- [x] Repositories.
+- [x] Job normalization.
+- [x] Deduplication.
+- [x] Matching engine.
+- [x] Salary comparison. _(matching salary rules, search yearly-USD filter)_
+- [x] Date handling.
+- [x] Import/export validation. _(`backup.spec.ts`)_
 
 ## 14.2 Integration Tests
 
-- [ ] Database initialization.
-- [ ] Database migrations.
-- [ ] Repository operations.
-- [ ] Source adapter execution.
-- [ ] Collection manager.
-- [ ] Job persistence.
-- [ ] Matching persistence.
-- [ ] Application tracking.
-- [ ] Import/export.
+- [x] Database initialization.
+- [x] Database migrations. _(v1 → v2 keeps user data, clears derived match results)_
+- [x] Repository operations.
+- [x] Source adapter execution. _(Remote OK and We Work Remotely in real Chromium with fixtures)_
+- [x] Collection manager.
+- [x] Job persistence.
+- [x] Matching persistence.
+- [x] Application tracking.
+- [x] Import/export. _(round trip, merge rules, rollback, restore after re-collection)_
 
 ## 14.3 End-to-End Tests
 
-- [ ] Application starts.
-- [ ] Main navigation works.
-- [ ] User can create candidate profile.
-- [ ] User can upload CV.
-- [ ] User can trigger collection.
-- [ ] Collected jobs appear in discovery.
-- [ ] User can search and filter jobs.
-- [ ] Matching scores are displayed.
-- [ ] User can save jobs.
-- [ ] User can track applications.
-- [ ] Dashboard displays activity.
-- [ ] User can export data.
-- [ ] User can import data.
+- [x] Application starts.
+- [x] Main navigation works.
+- [x] User can create candidate profile.
+- [x] User can upload CV.
+- [x] User can trigger collection. _(`collection.spec.ts`)_
+- [x] Collected jobs appear in discovery.
+- [x] User can search and filter jobs.
+- [x] Matching scores are displayed.
+- [x] User can save jobs.
+- [x] User can track applications.
+- [x] Dashboard displays activity.
+- [x] User can export data. _(`backup.spec.ts`)_
+- [x] User can import data.
 
 ## 14.4 Responsive and Accessibility Testing
 
-- [ ] Desktop layout.
-- [ ] Tablet layout.
-- [ ] Mobile layout.
-- [ ] Keyboard navigation.
-- [ ] Form labels and validation.
-- [ ] Dialog accessibility.
-- [ ] Color contrast.
-- [ ] Loading and error announcements where appropriate.
+- [x] Desktop layout. _(axe scan and screenshots at 1360 px)_
+- [x] Tablet layout. _(every page at 820 px, no horizontal scroll)_
+- [x] Mobile layout. _(every page at 390 px; fixed a 12 px overflow on Applications)_
+- [x] Keyboard navigation. _(skip link, Ctrl+K search, job open and save, dialog focus and Escape)_
+- [x] Form labels and validation. _(axe WCAG 2.1 A/AA on every page with data: 0 violations)_
+- [x] Dialog accessibility. _(axe scan of an open dialog; native `<dialog>` focus handling)_
+- [x] Color contrast. _(axe; fixed inline links that were marked only by colour, and the avatar menu name)_
+- [x] Loading and error announcements where appropriate.
 
 ## 14.5 Performance and Reliability
 
-- [ ] Review unnecessary database queries.
-- [ ] Review large list rendering.
-- [ ] Review CV file handling.
-- [ ] Review memory usage.
-- [ ] Review collection request frequency.
-- [ ] Review duplicate collection prevention.
-- [ ] Review application startup performance.
-- [ ] Remove unused dependencies.
-- [ ] Remove dead code.
-- [ ] Fix critical and high-priority bugs.
+- [x] Review unnecessary database queries. _(no change needed: search keeps only matching ids, recalculation skips unchanged inputs by hash)_
+- [x] Review large list rendering. _("Load more" paging; tables are small at personal scale)_
+- [x] Review CV file handling. _(10 MB limit; pdf.js and mammoth load only on the CV page)_
+- [x] Review memory usage. _(streaming scans; import planning holds the dataset, marked `shortcut:`)_
+- [x] Review collection request frequency. _(15 min minimum interval; backoff; hidden or offline tabs skip)_
+- [x] Review duplicate collection prevention. _(in-tab flag + shared Web Lock with imports)_
+- [x] Review application startup performance.
+- [x] Remove unused dependencies. _(removed `@tailwindcss/typography`; added dev-only `@axe-core/playwright`)_
+- [x] Remove dead code. _(removed the unused `SourceHealth` type; other single-file exports are used internally or by tests)_
+- [x] Fix critical and high-priority bugs. _(no open critical bugs; M13 fixes: mobile overflow and two accessibility issues)_
 
 ## 14.6 Final Validation
 
-- [ ] TypeScript check passes.
-- [ ] ESLint passes.
-- [ ] Prettier check passes.
-- [ ] Unit tests pass.
-- [ ] Integration tests pass.
-- [ ] Critical E2E tests pass.
-- [ ] Production build succeeds.
-- [ ] No critical runtime errors remain.
-- [ ] No known critical data-loss issues remain.
+- [x] TypeScript check passes.
+- [x] ESLint passes.
+- [x] Prettier check passes.
+- [x] Unit tests pass.
+- [x] Integration tests pass.
+- [x] Critical E2E tests pass.
+- [x] Production build succeeds.
+- [x] No critical runtime errors remain. _(every page loads without console or page errors)_
+- [x] No known critical data-loss issues remain.
 
 **Milestone complete when:** All critical MVP workflows pass the agreed validation criteria.
 

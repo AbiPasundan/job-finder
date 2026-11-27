@@ -1,3 +1,15 @@
+<script lang="ts" module>
+	/** Up to two upper-case initials, e.g. "Jane Doe" → "JD"; empty for a blank name. */
+	export function getInitials(name: string): string {
+		return name
+			.trim()
+			.split(/\s+/)
+			.slice(0, 2)
+			.map((part) => part.charAt(0).toUpperCase())
+			.join('');
+	}
+</script>
+
 <script lang="ts">
 	import User from '@lucide/svelte/icons/user';
 
@@ -13,14 +25,7 @@
 
 	const SIZE_CLASSES = { sm: 'size-8 text-xs', md: 'size-10 text-sm', lg: 'size-14 text-lg' };
 
-	let initials = $derived(
-		name
-			.trim()
-			.split(/\s+/)
-			.slice(0, 2)
-			.map((part) => part.charAt(0).toUpperCase())
-			.join('')
-	);
+	let initials = $derived(getInitials(name));
 </script>
 
 <span

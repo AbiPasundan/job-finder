@@ -47,9 +47,12 @@
 	<p class="mb-6 text-sm text-secondary">
 		Your skills and experience come from <a
 			href={resolve('/cv')}
-			class="text-primary-strong hover:underline">My CV</a
+			class="text-primary-strong underline underline-offset-2 hover:no-underline">My CV</a
 		>. Which platforms are searched is set in
-		<a href={resolve('/sources')} class="text-primary-strong hover:underline">Sources</a>.
+		<a
+			href={resolve('/sources')}
+			class="text-primary-strong underline underline-offset-2 hover:no-underline">Sources</a
+		>.
 		{#if !preference}No preferences saved yet: matching uses your CV profile only.{/if}
 	</p>
 	{#key preference?.id}

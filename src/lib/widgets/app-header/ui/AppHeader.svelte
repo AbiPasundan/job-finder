@@ -9,7 +9,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { getBreadcrumbs } from '#shared/config';
-	import { Avatar, DropdownMenu, Tooltip } from '#shared/ui';
+	import { Avatar, DropdownMenu, Tooltip, getInitials } from '#shared/ui';
 
 	interface Props {
 		onmenuclick: () => void;
@@ -137,7 +137,12 @@
 			</Tooltip>
 		</div>
 
-		<DropdownMenu label="Open user menu" items={userMenu} triggerClass="rounded-full">
+		<!-- The visible initials are part of the name, so voice control can use them (WCAG 2.5.3). -->
+		<DropdownMenu
+			label={profileName ? `${getInitials(profileName)}, open user menu` : 'Open user menu'}
+			items={userMenu}
+			triggerClass="rounded-full"
+		>
 			<Avatar name={profileName ?? ''} size="sm" />
 		</DropdownMenu>
 	</div>

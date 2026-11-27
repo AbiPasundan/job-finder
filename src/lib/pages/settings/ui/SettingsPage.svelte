@@ -44,7 +44,10 @@
 			<SourceToggles />
 			<p class="text-sm text-muted">
 				Keywords, locations and result limits per source are set on
-				<a href={resolve('/sources')} class="text-primary-strong hover:underline">Sources</a>.
+				<a
+					href={resolve('/sources')}
+					class="text-primary-strong underline underline-offset-2 hover:no-underline">Sources</a
+				>.
 			</p>
 		</div>
 	</Card>
@@ -53,7 +56,10 @@
 		<SectionHeader title="Matching" class="mb-2" />
 		<p class="text-sm text-secondary">
 			The minimum match score, excluded keywords and other matching options are part of your
-			<a href={resolve('/preferences')} class="text-primary-strong hover:underline">Preferences</a>.
+			<a
+				href={resolve('/preferences')}
+				class="text-primary-strong underline underline-offset-2 hover:no-underline">Preferences</a
+			>.
 		</p>
 	</Card>
 

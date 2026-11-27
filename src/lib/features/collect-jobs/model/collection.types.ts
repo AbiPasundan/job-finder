@@ -77,17 +77,6 @@ export interface JobSourceAdapter {
 	collect(options: CollectionOptions): Promise<CollectionResult>;
 }
 
-/** Health of one source across runs (COLLECTION_STRATEGY.md §14). */
-export interface SourceHealth {
-	sourceId: JobSourceSlug;
-	status: SourceStatus;
-	lastSuccessfulRun?: string;
-	lastFailedRun?: string;
-	consecutiveFailures: number;
-	lastError?: string;
-	averageDurationMs?: number;
-}
-
 export function failedResult(
 	sourceId: JobSourceSlug,
 	...errors: CollectionErrorInput[]

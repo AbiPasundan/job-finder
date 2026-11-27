@@ -153,7 +153,7 @@
 					This is a data export without CV files: your CV documents cannot be restored from it.
 				</p>
 			{/if}
-			<div class="overflow-x-auto">
+			<div class="relative overflow-x-auto">
 				<table class="w-full text-left" aria-label="Import summary">
 					<thead class="border-b border-border text-xs text-muted uppercase">
 						<tr>

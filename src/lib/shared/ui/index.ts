@@ -1,4 +1,4 @@
-export { default as Avatar } from './avatar/Avatar.svelte';
+export { default as Avatar, getInitials } from './avatar/Avatar.svelte';
 export { default as Badge, type BadgeVariant } from './badge/Badge.svelte';
 export { default as Button } from './button/Button.svelte';
 export { default as Card } from './card/Card.svelte';
