@@ -1063,7 +1063,7 @@ Request hanya dapat dibaca JavaScript browser jika server mengizinkan origin apl
 Jika kebutuhan collection berkembang, pertimbangkan:
 
 ```text
-Cloudflare Pages
+Netlify (static)
       |
       v
 Frontend Application

@@ -5,7 +5,7 @@
 **Language:** TypeScript  
 **Styling:** Tailwind CSS 4  
 **Architecture:** Local-first frontend application  
-**Deployment:** Cloudflare Pages
+**Deployment:** Netlify (CI/CD with GitHub Actions)
 
 ## 1. Product scope
 
@@ -48,7 +48,8 @@ MVP constraints:
 | Unit tests      | Vitest                     | Domain and service tests         |
 | Component tests | Testing Library for Svelte | Component behavior               |
 | E2E tests       | Playwright                 | Critical workflows               |
-| Hosting         | Cloudflare Pages           | Static deployment                |
+| Hosting         | Netlify                    | Static deployment                |
+| CI/CD           | GitHub Actions             | Checks, previews and deploys     |
 
 Not included in MVP: backend framework, PostgreSQL, Redis, auth provider, TanStack Query, Redux/Zustand, UI component library, and AI matching service. Add dependencies only when a concrete requirement justifies them.
 
@@ -193,7 +194,7 @@ body {
 {@render children()}
 ```
 
-### `static/_redirects` (Cloudflare Pages)
+### `static/_redirects` (Netlify)
 
 ```text
 /* /200.html 200
@@ -476,7 +477,7 @@ Use synthetic CV fixtures only; never commit real personal CVs.
 
 ## 14. Deployment
 
-Target Cloudflare Pages. Before deployment:
+Target Netlify, deployed by GitHub Actions after every check passes (Decision Log D17). The pipeline runs:
 
 ```bash
 npm run check
@@ -527,4 +528,5 @@ Stabilize manual import and the normalized job model before implementing multipl
 - Vitest: https://vitest.dev/guide/
 - Testing Library for Svelte: https://testing-library.com/docs/svelte-testing-library/intro/
 - Playwright: https://playwright.dev/docs/intro
-- Cloudflare Pages: https://developers.cloudflare.com/pages/
+- Netlify: https://docs.netlify.com/
+- GitHub Actions: https://docs.github.com/actions

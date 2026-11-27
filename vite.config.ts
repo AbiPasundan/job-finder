@@ -19,7 +19,7 @@ export default defineConfig({
 			},
 
 			// Browser-only, local-first MVP: every route is served through the SPA fallback page.
-			// Cloudflare Pages serves it for unknown paths via static/_redirects.
+			// Netlify serves it for unknown paths via static/_redirects.
 			adapter: adapter({ fallback: '200.html' })
 		})
 	],

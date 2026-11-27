@@ -943,45 +943,68 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ---
 
-# 15. M14 — Deployment
+# 15. M14 — Deployment (Netlify + CI/CD)
 
-**Goal:** Deploy the application to production.
+**Goal:** Deploy the application to Netlify through a CI/CD pipeline that only ships verified builds.
 
 **Dependencies:** M13.
 
-## 15.1 Production Configuration
+**Approach (Decision Log D17):** GitHub repository; GitHub Actions runs every check on each push and pull request; Actions deploys to Netlify with the Netlify CLI only after all checks pass. Pull requests get a Netlify preview deploy; pushes to `main` deploy to production.
 
-- [ ] Configure SvelteKit production adapter.
-- [ ] Configure Cloudflare Pages.
-- [ ] Configure build command.
-- [ ] Configure deployment output.
-- [ ] Configure required environment variables.
-- [ ] Review client-side environment variable exposure.
+## 15.1 Repository
+
+- [ ] Create the GitHub repository and push the existing history.
+- [ ] Confirm no secrets, credentials or real CVs are committed.
+- [ ] Protect `main`: changes through pull requests with required checks.
+
+## 15.2 Netlify Configuration
+
+- [ ] Create the Netlify site (manual deploys only; no Netlify Git builds, to avoid double builds).
+- [ ] Add `netlify.toml`: publish directory `build`, Node version, SPA fallback to `200.html`.
+- [ ] Add security headers (Content-Security-Policy that allows the supported job-source origins, X-Content-Type-Options, Referrer-Policy, Permissions-Policy).
+- [ ] Add cache headers: long-lived immutable for `/_app/immutable/*`, revalidation for HTML.
+- [ ] Review client-side environment variable exposure (none are needed for the MVP).
 - [ ] Configure production error handling.
 
-## 15.2 Deployment
+## 15.3 CI Pipeline (GitHub Actions)
 
-- [ ] Build production version locally.
-- [ ] Verify production build.
-- [ ] Deploy to Cloudflare Pages.
-- [ ] Verify production URL.
-- [ ] Verify static assets.
-- [ ] Verify application routes.
+- [ ] Workflow on push and pull request: install with `npm ci` and cached dependencies.
+- [ ] Run TypeScript check, ESLint and Prettier.
+- [ ] Run unit and browser tests (`npm test`) with Playwright Chromium installed.
+- [ ] Run the production build.
+- [ ] Run the E2E suite against the build.
+- [ ] Upload the Playwright report on failure.
+- [ ] Cancel superseded runs on the same branch.
+
+## 15.4 CD Pipeline
+
+- [ ] Store `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` as repository secrets.
+- [ ] Deploy a preview for each pull request after the checks pass, and post the preview URL on the pull request.
+- [ ] Deploy to production on pushes to `main` after the checks pass.
+- [ ] Deploy the exact build artifact that was tested.
+- [ ] Use a GitHub `production` environment so production deploys are visible and can require approval.
+
+## 15.5 Production Verification
+
+- [ ] Verify the production URL and static assets.
+- [ ] Verify direct navigation and refresh on nested routes.
 - [ ] Verify IndexedDB persistence.
-- [ ] Verify supported source integrations.
+- [ ] Verify supported source integrations (CORS from the Netlify origin, CSP allows them).
+- [ ] Verify CV upload and parsing (PDF worker loads under the CSP).
+- [ ] Verify backup export and import.
 - [ ] Verify production error handling.
 
-## 15.3 Documentation
+## 15.6 Documentation
 
 - [ ] Document local development setup.
 - [ ] Document build process.
-- [ ] Document deployment process.
+- [ ] Document the CI/CD pipeline, required secrets and how to roll back.
 - [ ] Document supported job sources.
 - [ ] Document collection limitations.
 - [ ] Document local data backup limitations.
 - [ ] Document known issues.
 
-**Milestone complete when:** The MVP is deployed and its primary workflows are verified in production.
+**Milestone complete when:** Every change to `main` is checked and deployed automatically, pull requests get previews, and the primary workflows are verified in production.
 
 ---
 
@@ -1147,6 +1170,7 @@ chosen and why; tell Claude Code if any should be reversed.
 | D14 | `CandidateProfile` gained optional `links`, `certifications` and `projects`. Projects are kept apart from work experience.                                                                                                              | `PRD.md` §6.3 and `JOB_FINDER_APP_FLOW.md` require them; `DATA_MODEL.md` did not list them. Optional, non-indexed fields need no database migration. Separate projects keep personal work from counting as employment (`MATCHING_RULES.md` §5.3). |
 | D15 | CV parsing is rule-based (section headings, date ranges, contact patterns and a skill vocabulary in `entities/skill`), for English and Indonesian CVs.                                                                                  | Deterministic and local; no CV data leaves the browser and AI is out of scope. Unrecognised layouts yield fewer suggestions, never invented ones, and every suggestion is reviewed before saving.                                                 |
 | D16 | Backups are ZIP files made with `fflate` (backup.json + original CV files, stored uncompressed). A JSON-only export exists and is labelled as excluding CV files. Import merges and never deletes.                                      | DATA_MODEL.md §12.2 asks for ZIP to include CV files; ZIP reading and writing is not trivial to hand-roll safely, and `fflate` is small, dependency-free and browser-ready (TECH_STACK.md: dependencies only for a concrete requirement).         |
+| D17 | Hosting moved from Cloudflare Pages to Netlify. GitHub Actions runs all checks and deploys with the Netlify CLI: previews for pull requests, production for `main`, only after checks pass.                                             | Requested by the user on 2026-11-27. Deploying from Actions guarantees that only the tested build ships; Netlify Git builds stay off to avoid a second, unchecked build.                                                                          |
 
 ## Known Limitations
 
