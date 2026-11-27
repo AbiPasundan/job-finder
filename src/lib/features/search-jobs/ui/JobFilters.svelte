@@ -16,11 +16,13 @@
 		query: JobQuery;
 		sources: { id: string; name: string }[];
 		countries: string[];
+		/** Hides the status filter when the list is already limited to one status. */
+		hideStatuses?: boolean;
 		/** Called with the complete new query whenever the user changes something. */
 		onchange: (query: JobQuery) => void;
 	}
 
-	let { query, sources, countries, onchange }: Props = $props();
+	let { query, sources, countries, hideStatuses = false, onchange }: Props = $props();
 
 	// The search box keeps its own text and applies it on submit, not on every keystroke.
 	let searchText = $derived(query.q);
@@ -167,17 +169,19 @@
 					/>
 				{/each}
 			</fieldset>
-			<fieldset class="flex flex-col gap-2">
-				<legend class="mb-2 text-sm font-medium text-foreground">Status</legend>
-				{#each JOB_STATUSES as status (status)}
-					<Checkbox
-						label={JOB_STATUS_LABELS[status]}
-						checked={query.statuses.includes(status)}
-						onchange={(event) =>
-							update({ statuses: toggle(query.statuses, status, event.currentTarget.checked) })}
-					/>
-				{/each}
-			</fieldset>
+			{#if !hideStatuses}
+				<fieldset class="flex flex-col gap-2">
+					<legend class="mb-2 text-sm font-medium text-foreground">Status</legend>
+					{#each JOB_STATUSES as status (status)}
+						<Checkbox
+							label={JOB_STATUS_LABELS[status]}
+							checked={query.statuses.includes(status)}
+							onchange={(event) =>
+								update({ statuses: toggle(query.statuses, status, event.currentTarget.checked) })}
+						/>
+					{/each}
+				</fieldset>
+			{/if}
 		</div>
 		{#if isFiltered({ ...query, q: '' })}
 			<div class="border-t border-border px-4 py-3">

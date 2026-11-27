@@ -20,7 +20,7 @@
 - [x] M6 — Job Collection Engine
 - [x] M7 — Job Discovery and Search _(except preferred skills, see §8.2)_
 - [x] M8 — Job Matching Engine
-- [ ] M9 — Saved Jobs and Application Tracking
+- [x] M9 — Saved Jobs and Application Tracking
 - [ ] M10 — Dashboard and Collection History
 - [ ] M11 — Job Preferences and Settings
 - [ ] M12 — Import, Export, and Data Recovery
@@ -657,51 +657,51 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ## 10.1 Saved Jobs
 
-- [ ] Implement save job feature.
-- [ ] Implement unsave job feature.
-- [ ] Build Saved Jobs page.
-- [ ] Display saved job information.
-- [ ] Filter saved jobs.
-- [ ] Sort saved jobs.
-- [ ] Navigate to job details.
-- [ ] Persist saved state.
+- [x] Implement save job feature. _(M7 `features/save-job`)_
+- [x] Implement unsave job feature.
+- [x] Build Saved Jobs page. _(shares the `job-browser` widget with Discover, limited to SAVED)_
+- [x] Display saved job information.
+- [x] Filter saved jobs.
+- [x] Sort saved jobs.
+- [x] Navigate to job details.
+- [x] Persist saved state.
 
 ## 10.2 Application Tracking
 
-- [ ] Implement application repository integration.
-- [ ] Build Applications page.
-- [ ] Implement application creation.
-- [ ] Implement application status updates.
-- [ ] Implement application notes.
-- [ ] Implement application date.
-- [ ] Implement company and job references.
-- [ ] Implement application filtering.
-- [ ] Implement application sorting.
-- [ ] Implement application detail view.
+- [x] Implement application repository integration.
+- [x] Build Applications page. _(statistics, pipeline, table per DESIGN.md; "Screening" and "Next step" are left out because the data model has no such fields)_
+- [x] Implement application creation. _(user-confirmed "I applied" on the job page; opening a link never records one)_
+- [x] Implement application status updates.
+- [x] Implement application notes.
+- [x] Implement application date.
+- [x] Implement company and job references.
+- [x] Implement application filtering.
+- [x] Implement application sorting.
+- [x] Implement application detail view. _(slide-over panel with status changes, notes, date and history)_
 
 ## 10.3 Status Management
 
-- [ ] NEW.
-- [ ] SAVED.
-- [ ] INTERESTED.
-- [ ] APPLIED.
-- [ ] INTERVIEW.
-- [ ] REJECTED.
-- [ ] NOT_INTERESTED.
+- [x] NEW.
+- [x] SAVED.
+- [x] INTERESTED.
+- [x] APPLIED.
+- [x] INTERVIEW.
+- [x] REJECTED.
+- [x] NOT_INTERESTED.
 
-- [ ] Validate allowed status transitions if defined by the PRD.
-- [ ] Preserve application notes.
-- [ ] Preserve user-managed status.
-- [ ] Provide external application links.
+- [x] Validate allowed status transitions if defined by the PRD. _(PRD defines no transition rules; enforced: job status follows the application per DATA_MODEL.md §4.8, and pre-application statuses are locked once an application exists)_
+- [x] Preserve application notes.
+- [x] Preserve user-managed status.
+- [x] Provide external application links.
 
 ## 10.4 Validation
 
-- [ ] Saved job tests pass.
-- [ ] Application CRUD tests pass.
-- [ ] Status update tests pass.
-- [ ] Application filtering works.
-- [ ] Application data persists.
-- [ ] External application links work.
+- [x] Saved job tests pass.
+- [x] Application CRUD tests pass.
+- [x] Status update tests pass.
+- [x] Application filtering works.
+- [x] Application data persists.
+- [x] External application links work.
 
 **Milestone complete when:** Users can save jobs and maintain their application pipeline.
 

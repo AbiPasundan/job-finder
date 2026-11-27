@@ -16,6 +16,8 @@ export const jobRepository = {
 	...jobs,
 	findByDeduplicationKey: (key: string) =>
 		jobs.query((table) => table.where('deduplicationKey').equals(key).toArray()),
+	countByStatus: async (statuses: Job['status'][]) =>
+		(await jobs.query((table) => table.where('status').anyOf(statuses).toArray())).length,
 	findByCanonicalUrl: (url: string) =>
 		jobs.query((table) => table.where('canonicalUrl').equals(url).toArray())
 };

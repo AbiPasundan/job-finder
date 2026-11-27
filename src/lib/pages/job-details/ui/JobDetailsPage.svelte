@@ -21,6 +21,7 @@
 	import { MatchAnalysis, matchResultRepository, type MatchResult } from '#entities/match-result';
 	import { matching } from '#features/calculate-job-match';
 	import { SaveJobButton } from '#features/save-job';
+	import { TrackApplication } from '#features/track-application';
 	import { getUserMessage } from '#shared/lib/errors';
 	import {
 		Badge,
@@ -217,6 +218,11 @@
 		</div>
 
 		<div class="flex flex-col gap-6">
+			<Card>
+				<SectionHeader title="Application" class="mb-3" />
+				<TrackApplication {job} onchange={(updated) => (job = updated)} />
+			</Card>
+
 			<Card>
 				<SectionHeader title="Your match" class="mb-3" />
 				{#if match}
