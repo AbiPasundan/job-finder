@@ -894,7 +894,7 @@ Collect jobs from Jobicy, Arbeitnow and Remotive through their public JSON APIs,
 - [ ] A failing new source does not stop the other sources.
 - [ ] Attribution and link-back requirements are met.
 - [ ] Expired jobs are marked and not recommended.
-- [ ] All checks pass and documentation matches the implementation.
+- [x] All checks pass and documentation matches the implementation.
 
 ---
 
@@ -922,7 +922,7 @@ Collect jobs from Himalayas through a stateless Netlify Function, because their 
 ### Acceptance Criteria
 
 - [x] Backend component approved (D22).
-- [ ] Himalayas jobs are collected on Netlify through the relay and cached for 30 minutes.
+- [x] Himalayas jobs are collected on Netlify through the relay and cached for 30 minutes.
 - [x] Unknown sources are rejected; no user data reaches the function.
 - [x] Local development, preview and E2E work without the Netlify CLI.
 - [ ] All checks pass and documentation matches the implementation.

@@ -1126,7 +1126,7 @@ Himalayas and Working Nomads were evaluated and are **out of scope**: their APIs
 - [x] `netlify.toml`: functions directory and Node version for functions.
 - [x] CI deploy steps pass `--functions netlify/functions` (deploys currently upload only `build` with `--no-build`); verify the function is bundled. _(`netlify functions:build` with the CI's CLI 27.20.1: one function, `job-feed`, route `/api/feeds/:source`, Node.js 24; the spec moved out of the folder because every file there is deployed)_
 - [x] Type-check and lint the function in CI.
-- [ ] Verify on the deploy preview: `/api/feeds/himalayas` returns jobs, the second request is served from the CDN cache, unknown sources return 404, the SPA fallback does not shadow `/api/feeds/*`.
+- [x] Verify on the deploy preview: `/api/feeds/himalayas` returns jobs, the second request is served from the CDN cache, unknown sources return 404, the SPA fallback does not shadow `/api/feeds/*`. _(PR #2 preview, 2026-12-01: 100 jobs; `"Netlify Durable"; hit` then `"Netlify Edge"; hit`, ttl ≈ 30 min; `workingnomads` 404; client `?url=` ignored; CI smoke test passed)_
 
 ## 17.4 Himalayas Adapter
 
@@ -1153,7 +1153,7 @@ Not integrated: rejected by the user on 2026-12-01 (D25).
 ## 17.8 Validation
 
 - [x] Himalayas collects jobs in Chromium from the local production preview through the relay. _(2026-12-01: relay returned 100 unique jobs; full run found 415 jobs; the browser never contacted himalayas.app; no console errors)_
-- [ ] Himalayas collects jobs on the Netlify deploy preview.
+- [x] Himalayas collects jobs on the Netlify deploy preview. _(416 jobs found in one run; browser contacted only the preview origin and the CORS-enabled feeds; Apply uses `applicationLink`; no app console errors)_
 - [x] Function failures, 404s and 429s show as a source error and never stop other sources.
 - [x] All checks pass; production build and function bundle succeed.
 
