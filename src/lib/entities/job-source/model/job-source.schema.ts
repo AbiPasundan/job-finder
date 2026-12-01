@@ -7,7 +7,10 @@ export const JOB_SOURCE_SLUGS = [
 	'indeed',
 	'remoteok',
 	'weworkremotely',
-	'wellfound'
+	'wellfound',
+	'jobicy',
+	'arbeitnow',
+	'remotive'
 ] as const;
 export type JobSourceSlug = (typeof JOB_SOURCE_SLUGS)[number];
 

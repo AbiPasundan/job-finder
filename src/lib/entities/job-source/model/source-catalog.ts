@@ -19,6 +19,8 @@ export interface SourceDefinition {
 	capabilities: SourceCapabilities;
 	/** Where the user can search manually; restricted sources offer only this. */
 	websiteUrl: string;
+	/** Shortest time between two requests, from the source's published limits (TASKS.md D19). */
+	minIntervalMinutes?: number;
 }
 
 const NO_CAPABILITIES: SourceCapabilities = {
@@ -26,7 +28,7 @@ const NO_CAPABILITIES: SourceCapabilities = {
 	locations: false,
 	maxResults: false
 };
-// Both public feeds return the full listing; keywords, locations and limits are applied locally.
+// The public feeds return the full listing; keywords, locations and limits are applied locally.
 const FEED_CAPABILITIES: SourceCapabilities = { keywords: true, locations: true, maxResults: true };
 
 function restricted(slug: JobSourceSlug, name: string, websiteUrl: string): SourceDefinition {
@@ -60,6 +62,39 @@ export const SOURCE_CATALOG: Record<JobSourceSlug, SourceDefinition> = {
 		enabledByDefault: true,
 		capabilities: FEED_CAPABILITIES,
 		websiteUrl: 'https://weworkremotely.com'
+	},
+	jobicy: {
+		slug: 'jobicy',
+		name: 'Jobicy',
+		method: 'JSON_API',
+		isSupported: true,
+		enabledByDefault: true,
+		capabilities: FEED_CAPABILITIES,
+		websiteUrl: 'https://jobicy.com',
+		// Jobicy: "Start a new automated pass no more than once per hour."
+		minIntervalMinutes: 60
+	},
+	arbeitnow: {
+		slug: 'arbeitnow',
+		name: 'Arbeitnow',
+		method: 'JSON_API',
+		isSupported: true,
+		// Mostly on-site jobs in Germany, often in German (TASKS.md D20).
+		enabledByDefault: false,
+		capabilities: FEED_CAPABILITIES,
+		websiteUrl: 'https://www.arbeitnow.com',
+		minIntervalMinutes: 60
+	},
+	remotive: {
+		slug: 'remotive',
+		name: 'Remotive',
+		method: 'JSON_API',
+		isSupported: true,
+		enabledByDefault: true,
+		capabilities: FEED_CAPABILITIES,
+		websiteUrl: 'https://remotive.com',
+		// Remotive advises at most 4 requests a day.
+		minIntervalMinutes: 360
 	},
 	linkedin: restricted('linkedin', 'LinkedIn', 'https://www.linkedin.com/jobs/search/'),
 	glints: restricted('glints', 'Glints', 'https://glints.com/'),

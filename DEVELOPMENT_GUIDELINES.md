@@ -239,7 +239,15 @@ export interface SalaryRange {
 export type EmploymentType = 'full-time' | 'part-time' | 'contract' | 'internship' | 'freelance';
 
 export type JobSource =
-	'linkedin' | 'glints' | 'indeed' | 'remoteok' | 'weworkremotely' | 'wellfound';
+	| 'linkedin'
+	| 'glints'
+	| 'indeed'
+	| 'remoteok'
+	| 'weworkremotely'
+	| 'wellfound'
+	| 'jobicy'
+	| 'arbeitnow'
+	| 'remotive';
 ```
 
 The example above is illustrative. The actual canonical data contract must follow `DATA_MODEL.md`.

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { applicationRepository } from '#entities/application';
 import { candidateProfileRepository } from '#entities/candidate-profile';
 import { jobRepository, type Job } from '#entities/job';
+import { JOB_SOURCE_SLUGS } from '#entities/job-source';
 import { matchResultRepository } from '#entities/match-result';
 import type { EntityInput } from '#shared/lib/database';
 import { db } from '#shared/lib/database';
@@ -51,7 +52,7 @@ describe('loadDashboard', () => {
 			recentActivity: []
 		});
 		// Sources are seeded so their status can be shown.
-		expect(data.sources).toHaveLength(6);
+		expect(data.sources).toHaveLength(JOB_SOURCE_SLUGS.length);
 		expect(data.lastRun).toBeUndefined();
 	});
 

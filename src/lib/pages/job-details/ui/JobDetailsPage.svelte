@@ -9,6 +9,7 @@
 		EMPLOYMENT_TYPE_LABELS,
 		EXPERIENCE_LEVEL_LABELS,
 		JOB_STATUS_LABELS,
+		isJobExpired,
 		WORK_MODE_LABELS,
 		formatLocation,
 		formatSalary,
@@ -128,6 +129,7 @@
 							<p class="text-secondary">{job.company}</p>
 						</div>
 						<div class="flex flex-wrap items-center gap-2">
+							{#if isJobExpired(job)}<Badge variant="warning">Expired</Badge>{/if}
 							{#if job.status !== 'NEW' && job.status !== 'SAVED'}
 								<Badge variant="info">{JOB_STATUS_LABELS[job.status]}</Badge>
 							{/if}

@@ -10,7 +10,8 @@
 		formatLocation,
 		formatRelativeDate,
 		formatSalary,
-		getPublishedAt
+		getPublishedAt,
+		isJobExpired
 	} from '../model/job-format';
 	import type { Job } from '../model/job.schema';
 
@@ -68,6 +69,7 @@
 		<Badge>{WORK_MODE_LABELS[job.workMode]}</Badge>
 		<Badge>{EMPLOYMENT_TYPE_LABELS[job.employmentType]}</Badge>
 		{#if salary}<Badge variant="primary">{salary}</Badge>{/if}
+		{#if isJobExpired(job)}<Badge variant="warning">Expired</Badge>{/if}
 		{#if job.status !== 'NEW'}<Badge variant="info">{JOB_STATUS_LABELS[job.status]}</Badge>{/if}
 	</div>
 

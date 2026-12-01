@@ -8,10 +8,13 @@ import {
 	type JobSourceAdapter
 } from '../model/collection.types';
 import {
+	arbeitnowAdapter,
 	glintsAdapter,
 	indeedAdapter,
+	jobicyAdapter,
 	linkedInAdapter,
 	remoteOkAdapter,
+	remotiveAdapter,
 	wellfoundAdapter,
 	weWorkRemotelyAdapter
 } from './adapters';
@@ -48,7 +51,10 @@ export const sourceRegistry = createSourceRegistry([
 	linkedInAdapter,
 	glintsAdapter,
 	indeedAdapter,
-	wellfoundAdapter
+	wellfoundAdapter,
+	jobicyAdapter,
+	arbeitnowAdapter,
+	remotiveAdapter
 ]);
 
 /**

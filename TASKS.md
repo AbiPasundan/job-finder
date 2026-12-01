@@ -1027,67 +1027,68 @@ Himalayas and Working Nomads were evaluated and are **out of scope**: their APIs
 
 ## 16.1 Source Registration
 
-- [ ] Add `jobicy`, `arbeitnow` and `remotive` to `JOB_SOURCE_SLUGS` (append only; existing values unchanged).
-- [ ] Add catalog entries in `source-catalog.ts` (name, `JSON_API`, website URL, capabilities, default enabled state per D20).
-- [ ] Confirm `ensureDefaults` seeds the new sources for existing databases without touching existing source settings.
-- [ ] Confirm backups made before M15 still import, and backups made after M15 contain the new sources.
-- [ ] Register the three adapters in `source-registry.ts`.
-- [ ] Add the three origins to the CSP `connect-src` in `vite.config.ts`.
+- [x] Add `jobicy`, `arbeitnow` and `remotive` to `JOB_SOURCE_SLUGS` (append only; existing values unchanged).
+- [x] Add catalog entries in `source-catalog.ts` (name, `JSON_API`, website URL, capabilities, default enabled state per D20).
+- [x] Confirm `ensureDefaults` seeds the new sources for existing databases without touching existing source settings.
+- [x] Confirm backups made before M15 still import, and backups made after M15 contain the new sources. _(test in `backup.spec.ts`)_
+- [x] Register the three adapters in `source-registry.ts`.
+- [x] Add the three origins to the CSP `connect-src` in `vite.config.ts`.
 
 ## 16.2 Per-Source Minimum Interval (D19)
 
-- [ ] Add `minIntervalMinutes` to `SourceDefinition`: Jobicy 60, Arbeitnow 60, Remotive 360; Remote OK and We Work Remotely unchanged (none).
-- [ ] The collection manager skips a source whose `lastCollectedAt` is newer than its minimum interval, for automatic and manual runs.
-- [ ] A skipped source is reported as skipped (with the time it can run again), not as a failure, and does not change its health status.
-- [ ] Tests: skip inside the interval, collect after it, other sources unaffected.
+- [x] Add `minIntervalMinutes` to `SourceDefinition`: Jobicy 60, Arbeitnow 60, Remotive 360; Remote OK and We Work Remotely unchanged (none).
+- [x] The collection manager skips a source whose `lastCollectedAt` is newer than its minimum interval, for automatic and manual runs.
+- [x] A skipped source is reported as skipped (with the time it can run again), not as a failure, and does not change its health status.
+- [x] Tests: skip inside the interval, collect after it, other sources unaffected.
 
 ## 16.3 Jobicy Adapter
 
-- [ ] One request per run: `GET /api/jobs?count=100` (the feed returns only the last 7 days; no cursor paging in M15).
-- [ ] Map `jobTitle`, `companyName`, `jobDescription` (sanitized HTML), `jobGeo` (location; "Anywhere" means worldwide), `jobType` (employment type), `jobLevel` (experience level, "Any" means unknown), `pubDate`, `expiryDate` → `expiresAt`, `salaryMin`/`salaryMax`/`salaryCurrency`/`salaryPeriod` when present.
-- [ ] `applicationUrl` is the Jobicy `url` (link-back requirement). External ID is `id`.
-- [ ] Skills detected with the shared skill vocabulary from `jobIndustry`, title and description.
-- [ ] Recorded fixture and adapter tests (valid feed, missing fields, invalid items rejected, HTTP errors).
+- [x] One request per run: `GET /api/jobs?count=100` (the feed returns only the last 7 days; no cursor paging in M15).
+- [x] Map `jobTitle`, `companyName`, `jobDescription` (sanitized HTML), `jobGeo` (location; "Anywhere" means worldwide), `jobType` (employment type), `jobLevel` (experience level, "Any" means unknown), `pubDate`, `expiryDate` → `expiresAt`, `salaryMin`/`salaryMax`/`salaryCurrency`/`salaryPeriod` when present.
+- [x] `applicationUrl` is the Jobicy `url` (link-back requirement). External ID is `id`.
+- [x] Skills detected with the shared skill vocabulary from `jobIndustry`, title and description.
+- [x] Recorded fixture and adapter tests (valid feed, missing fields, invalid items rejected, HTTP errors).
 
 ## 16.4 Arbeitnow Adapter
 
-- [ ] One request per run: page 1 of `/api/job-board-api` (rate limit 50; no paging in M15).
-- [ ] Map `title`, `company_name`, `description` (sanitized HTML), `location` (city only; country left unknown, not inferred), `remote` → work mode, `job_types`, `tags`, `created_at` (Unix seconds) → published date.
-- [ ] `applicationUrl` is the Arbeitnow `url`. External ID is `slug`.
-- [ ] Unrecognised `job_types` (often German, e.g. "Unbefristeter arbeitsvertrag") map to `UNKNOWN`, never guessed.
-- [ ] Recorded fixture and adapter tests.
+- [x] One request per run: page 1 of `/api/job-board-api` (rate limit 50; no paging in M15).
+- [x] Map `title`, `company_name`, `description` (sanitized HTML), `location` (city only; country left unknown, not inferred), `remote` → work mode, `job_types`, `tags`, `created_at` (Unix seconds) → published date.
+- [x] `applicationUrl` is the Arbeitnow `url`. External ID is `slug`.
+- [x] Unrecognised `job_types` (often German, e.g. "Unbefristeter arbeitsvertrag") map to `UNKNOWN`, never guessed.
+- [x] Recorded fixture and adapter tests.
 
 ## 16.5 Remotive Adapter
 
-- [ ] One request per run: `GET /api/remote-jobs` (no `limit`, the free feed is small).
-- [ ] Map `title`, `company_name`, `description` (sanitized HTML), `candidate_required_location`, `job_type` (`full_time`, `contract`, …), `publication_date`, `category`.
-- [ ] `tags` are used as skills after normalization with the shared vocabulary.
-- [ ] `salary` is free text: parse only an unambiguous range or amount with a currency; otherwise keep it in raw data only.
-- [ ] `applicationUrl` is the Remotive `url`; the job page and cards name Remotive as the source (already shown for every source; verify).
-- [ ] Recorded fixture and adapter tests.
+- [x] One request per run: `GET /api/remote-jobs` (no `limit`, the free feed is small).
+- [x] Map `title`, `company_name`, `description` (sanitized HTML), `candidate_required_location`, `job_type` (`full_time`, `contract`, …), `publication_date`, `category`.
+- [x] `tags` are used as skills after normalization with the shared vocabulary.
+- [x] `salary` is free text: parse only an unambiguous range or amount with a currency; otherwise keep it in raw data only.
+- [x] `applicationUrl` is the Remotive `url`; the job page and cards name Remotive as the source (already shown for every source; verify).
+- [x] Recorded fixture and adapter tests.
 
 ## 16.6 Expired Jobs (Jobicy terms; applies to every source)
 
-- [ ] Jobs whose `expiresAt` is in the past show an "Expired" badge on cards and the job page.
-- [ ] Expired jobs are left out of recommendations.
-- [ ] Expired jobs are never deleted; user-managed fields stay unchanged.
-- [ ] Tests for the expiry rule.
+- [x] Jobs whose `expiresAt` is in the past show an "Expired" badge on cards and the job page.
+- [x] Expired jobs are left out of recommendations.
+- [x] Expired jobs are never deleted; user-managed fields stay unchanged.
+- [x] Tests for the expiry rule.
 
 ## 16.7 Documentation
 
-- [ ] `COLLECTION_STRATEGY.md`: move the three sources from "Planned" to verified implementation status, with mapping decisions.
-- [ ] `DATA_MODEL.md` and `DEVELOPMENT_GUIDELINES.md`: update the `slug` union.
-- [ ] `ARCHITECTURE.md`: list the new adapter files.
-- [ ] `README.md`: supported sources.
+- [x] `COLLECTION_STRATEGY.md`: move the three sources from "Planned" to verified implementation status, with mapping decisions.
+- [x] `DATA_MODEL.md` and `DEVELOPMENT_GUIDELINES.md`: update the `slug` union.
+- [x] `ARCHITECTURE.md`: list the new adapter files.
+- [x] `README.md`: supported sources.
 
 ## 16.8 Validation
 
-- [ ] Each new source collects jobs in a real Chromium browser from the local preview and from the Netlify deploy (CORS and CSP).
-- [ ] A failing new source does not stop the other sources.
-- [ ] Remotive is requested at most once per 6 hours across automatic and manual runs.
-- [ ] TypeScript, ESLint, Prettier, unit, browser and E2E tests pass; production build succeeds.
+- [x] Each new source collects jobs in a real Chromium browser from the local production preview (CORS and CSP). _(2026-12-01: all five sources HTTP 200, 500 jobs found, no console errors)_
+- [ ] Each new source collects jobs on the Netlify deploy. _(blocked: the `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` repository secrets are not set, so no deploy exists yet)_
+- [x] A failing new source does not stop the other sources.
+- [x] Remotive is requested at most once per 6 hours across automatic and manual runs.
+- [x] TypeScript, ESLint, Prettier, unit, browser and E2E tests pass; production build succeeds.
 
-**Milestone complete when:** The three sources collect real jobs in production, respect their rate limits and attribution terms, and expired jobs are marked.
+**Milestone complete when:** The three sources collect real jobs in production (pending the Netlify secrets), respect their rate limits and attribution terms, and expired jobs are marked.
 
 ---
 

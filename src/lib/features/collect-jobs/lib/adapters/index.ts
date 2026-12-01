@@ -1,6 +1,9 @@
 import { createUnavailableAdapter } from './unavailable.adapter';
 
+export { arbeitnowAdapter } from './arbeitnow.adapter';
+export { jobicyAdapter } from './jobicy.adapter';
 export { remoteOkAdapter } from './remoteok.adapter';
+export { remotiveAdapter } from './remotive.adapter';
 export { weWorkRemotelyAdapter } from './weworkremotely.adapter';
 export const linkedInAdapter = createUnavailableAdapter('linkedin');
 export const glintsAdapter = createUnavailableAdapter('glints');

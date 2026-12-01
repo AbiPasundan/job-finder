@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatLocation, formatRelativeDate, formatSalary } from './job-format';
+import { formatLocation, formatRelativeDate, formatSalary, isJobExpired } from './job-format';
 
 describe('job formatting', () => {
 	it('should format salary ranges, single values and missing salaries', () => {
@@ -25,5 +25,12 @@ describe('job formatting', () => {
 		expect(formatRelativeDate('2026-11-27T08:00:00.000Z', now)).toBe('Today');
 		expect(formatRelativeDate('2026-11-26T08:00:00.000Z', now)).toBe('Yesterday');
 		expect(formatRelativeDate('2026-11-20T12:00:00.000Z', now)).toBe('7 days ago');
+	});
+
+	it('should treat a job as expired only after its closing date', () => {
+		const now = Date.parse('2026-12-01T12:00:00.000Z');
+		expect(isJobExpired({ expiresAt: '2026-12-01T11:59:59.000Z' }, now)).toBe(true);
+		expect(isJobExpired({ expiresAt: '2026-12-02T00:00:00.000Z' }, now)).toBe(false);
+		expect(isJobExpired({}, now)).toBe(false);
 	});
 });

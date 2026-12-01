@@ -301,6 +301,9 @@ collect-jobs/
 │   └── adapters/
 │       ├── remoteok.adapter.ts
 │       ├── weworkremotely.adapter.ts
+│       ├── jobicy.adapter.ts
+│       ├── arbeitnow.adapter.ts
+│       ├── remotive.adapter.ts
 │       ├── linkedin.adapter.ts
 │       ├── indeed.adapter.ts
 │       ├── glints.adapter.ts

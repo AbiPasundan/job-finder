@@ -1,0 +1,37 @@
+{
+	"0-legal-notice": "Please link back to the URL found on Remotive AND mention Remotive as a source.",
+	"job-count": 3,
+	"jobs": [
+		{
+			"id": 300001,
+			"url": "https://remotive.com/remote-jobs/software-dev/frontend-engineer-300001",
+			"title": "Frontend Engineer",
+			"company_name": "Acme Corp",
+			"category": "Software Development",
+			"tags": ["react", "typescript", "css"],
+			"job_type": "full_time",
+			"publication_date": "2026-11-25T11:26:35",
+			"candidate_required_location": "Worldwide",
+			"salary": "$57K - $67K",
+			"description": "<p>Ship <b>React</b> features.</p>"
+		},
+		{
+			"id": 300002,
+			"url": "https://remotive.com/remote-jobs/sales/account-executive-300002",
+			"title": "Account Executive",
+			"company_name": "Globex",
+			"category": "Sales / Business",
+			"tags": [],
+			"job_type": "contract",
+			"publication_date": "2026-11-24T08:00:00",
+			"candidate_required_location": "USA",
+			"salary": "OTE $25k - $35k",
+			"description": "<p>Close deals.</p>"
+		},
+		{
+			"id": 300003,
+			"title": "No URL",
+			"company_name": "Hooli"
+		}
+	]
+}

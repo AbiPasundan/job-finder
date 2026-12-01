@@ -134,6 +134,11 @@ deploys the previous code again.
 | ---------------- | --------------- | --------------------------------------------------------------------- |
 | Remote OK        | Public JSON API | Supported (verified from the browser, CORS allowed)                   |
 | We Work Remotely | Public RSS feed | Supported (verified from the browser, CORS allowed)                   |
+| Jobicy           | Public JSON API | Supported; requested at most once an hour                             |
+| Remotive         | Public JSON API | Supported; requested at most every 6 hours, small free feed           |
+| Arbeitnow        | Public JSON API | Supported, off by default (mostly on-site jobs in Europe)             |
+| Himalayas        | —               | Not supported: the API blocks browser requests (no CORS)              |
+| Working Nomads   | —               | Not supported: as above                                               |
 | LinkedIn         | —               | Not supported: no permitted automated method; manual search link only |
 | Glints           | —               | Not supported: as above                                               |
 | Indeed           | —               | Not supported: as above                                               |

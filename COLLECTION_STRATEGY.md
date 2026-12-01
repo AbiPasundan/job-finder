@@ -85,9 +85,9 @@ Gunakan assessment berikut sebagai baseline implementasi MVP.
 | Indeed           | Approved API or authorized integration    | Restricted    |
 | Glints           | Approved public integration, if available | Restricted    |
 | Wellfound        | Authorized integration, if available      | Restricted    |
-| Jobicy           | Public JSON API                           | Planned (M15) |
-| Arbeitnow        | Public JSON API                           | Planned (M15) |
-| Remotive         | Public JSON API                           | Planned (M15) |
+| Jobicy           | Public JSON API                           | Supported     |
+| Arbeitnow        | Public JSON API                           | Supported     |
+| Remotive         | Public JSON API                           | Supported     |
 | Himalayas        | Public JSON API, no CORS                  | Not supported |
 | Working Nomads   | Public JSON API, no CORS                  | Not supported |
 
@@ -116,10 +116,13 @@ Status integrasi harus dibedakan dari status proses collection.
 
 Verified against the live endpoints from a real Chromium browser (no proxy):
 
-| Source           | Endpoint                                     | CORS                             | Result               |
-| ---------------- | -------------------------------------------- | -------------------------------- | -------------------- |
-| Remote OK        | `https://remoteok.com/api`                   | `Access-Control-Allow-Origin: *` | Collected, no errors |
-| We Work Remotely | `https://weworkremotely.com/remote-jobs.rss` | `Access-Control-Allow-Origin: *` | Collected, no errors |
+| Source           | Endpoint                                      | CORS                             | Result                            |
+| ---------------- | --------------------------------------------- | -------------------------------- | --------------------------------- |
+| Remote OK        | `https://remoteok.com/api`                    | `Access-Control-Allow-Origin: *` | Collected, no errors              |
+| We Work Remotely | `https://weworkremotely.com/remote-jobs.rss`  | `Access-Control-Allow-Origin: *` | Collected, no errors              |
+| Jobicy           | `https://jobicy.com/api/jobs?count=100`       | `Access-Control-Allow-Origin: *` | Collected, no errors (2026-12-01) |
+| Arbeitnow        | `https://www.arbeitnow.com/api/job-board-api` | `Access-Control-Allow-Origin: *` | Collected, no errors (2026-12-01) |
+| Remotive         | `https://remotive.com/api/remote-jobs`        | `Access-Control-Allow-Origin: *` | Collected, no errors (2026-12-01) |
 
 Implementation decisions (code: `src/lib/features/collect-jobs/`):
 
@@ -631,16 +634,18 @@ Jika tidak tersedia, tandai sumber sebagai `UNAVAILABLE`.
 
 ---
 
-## 4.7 Planned Public APIs (M15)
+## 4.7 Jobicy, Arbeitnow and Remotive (M15)
 
-Checked on 2026-12-01 with `curl` and an `Origin` header; re-verify in Chromium before marking them supported in §2.2. Decisions: `TASKS.md` D18–D21.
+Verified on 2026-12-01 from Chromium against the production build and its CSP (§2.2). Decisions: `TASKS.md` D18–D21. Code: `src/lib/features/collect-jobs/lib/adapters/`.
+
+**Minimum interval per source (D19):** `SourceDefinition.minIntervalMinutes`. After every attempt, failed ones included, the collection manager sets `nextCollectionAt`; until then the source is skipped (reported as "Skipped: collected recently", health unchanged). When every requested source is waiting, a manual run explains when it can run again and the scheduler does not start a run.
 
 ### Jobicy
 
 - Endpoint: `https://jobicy.com/api/jobs` (the older `/api/v2/remote-jobs` is legacy). CORS: `Access-Control-Allow-Origin: *`.
 - Parameters: `count` (1–100), `cursor`, `geo`, `industry`, `tag`, `level`, `type`. Only the last 7 days are returned.
 - Terms: credit Jobicy as the source, send apply links to the Jobicy job page, mark closed jobs unavailable, start an automated pass at most once per hour. Storing and caching is allowed with credit.
-- Plan: one request per run with `count=100`; minimum interval 60 minutes; `expiryDate` becomes `expiresAt`.
+- Implementation: one request per run with `count=100`; minimum interval 60 minutes; `expiryDate` becomes `expiresAt`; `jobLevel` gives the experience level ("Any" falls back to the title); structured salary with `yearly`/`monthly`/`hourly`/`daily` periods; a reversed range drops the salary, not the listing.
 
 ### Arbeitnow
 
@@ -648,7 +653,7 @@ Checked on 2026-12-01 with `curl` and an `Origin` header; re-verify in Chromium 
 - Documented parameter: `visa_sponsorship`. Pagination via `links.next`.
 - Terms: commercial use of the API needs a paid agreement; a personal, non-commercial app may use the free API. No attribution rule is published; the listing URL is still used for applying.
 - Content: mostly on-site jobs in Germany, often in German; `location` is a city only. Disabled by default; the country is not inferred.
-- Plan: page 1 only per run; minimum interval 60 minutes.
+- Implementation: page 1 only per run; minimum interval 60 minutes; `remote: false` maps to work mode `UNKNOWN` (it covers hybrid too); job types in English, German and French have their own mapping, e.g. "unbefristeter arbeitsvertrag" (permanent) is not read as a contract. Listings also come from the Netherlands, France, Switzerland and the UK.
 
 ### Remotive
 
@@ -656,7 +661,7 @@ Checked on 2026-12-01 with `curl` and an `Origin` header; re-verify in Chromium 
 - Parameters: `category`, `company_name`, `search`, `limit`.
 - Terms: link back to the Remotive URL and name Remotive as the source; about 4 requests a day, more than 2 per minute are blocked; jobs are delayed 24 hours; do not resubmit jobs to other job sites.
 - Content: the free feed returned 15 jobs on 2026-12-01.
-- Plan: one request per run; minimum interval 6 hours; `tags` used as skills; free-text `salary` parsed only when unambiguous.
+- Implementation: one request per run without retries (more than 2 requests a minute are blocked); minimum interval 6 hours; `tags` used as skills; `publication_date` has no time zone and is read as UTC; free-text `salary` parsed only for plain dollar amounts (`$57K - $67K`, `$14/hour`), with period `UNKNOWN` when none is stated.
 
 ### Not supported: Himalayas and Working Nomads
 

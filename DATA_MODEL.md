@@ -451,7 +451,16 @@ Menyimpan konfigurasi setiap platform sumber lowongan.
 export interface JobSource extends BaseEntity {
 	name: string;
 
-	slug: 'linkedin' | 'glints' | 'indeed' | 'remoteok' | 'weworkremotely' | 'wellfound';
+	slug:
+		| 'linkedin'
+		| 'glints'
+		| 'indeed'
+		| 'remoteok'
+		| 'weworkremotely'
+		| 'wellfound'
+		| 'jobicy'
+		| 'arbeitnow'
+		| 'remotive';
 
 	status: SourceStatus;
 

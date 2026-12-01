@@ -35,7 +35,14 @@ export default defineConfig({
 					'img-src': ['self', 'data:', 'blob:'],
 					'font-src': ['self'],
 					// Supported public job feeds (COLLECTION_STRATEGY.md §2.2).
-					'connect-src': ['self', 'https://remoteok.com', 'https://weworkremotely.com'],
+					'connect-src': [
+						'self',
+						'https://remoteok.com',
+						'https://weworkremotely.com',
+						'https://jobicy.com',
+						'https://www.arbeitnow.com',
+						'https://remotive.com'
+					],
 					// pdf.js runs in a same-origin worker; CV previews are local blob: URLs.
 					'worker-src': ['self', 'blob:'],
 					'frame-src': ['blob:'],
