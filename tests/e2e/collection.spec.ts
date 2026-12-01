@@ -1,4 +1,11 @@
-import { ARBEITNOW_BODY, expect, JOBICY_BODY, REMOTIVE_BODY, test } from './fixtures';
+import {
+	ARBEITNOW_BODY,
+	expect,
+	HIMALAYAS_BODY,
+	JOBICY_BODY,
+	REMOTIVE_BODY,
+	test
+} from './fixtures';
 
 test('should collect automatically at startup and show the actual results', async ({ page }) => {
 	await page.goto('/sources');
@@ -93,4 +100,43 @@ test('should collect from Jobicy, Remotive and Arbeitnow and credit each source'
 		'href',
 		'https://jobicy.com/jobs/200001-senior-svelte-engineer'
 	);
+});
+
+test('should collect Himalayas through the relay and hide expired jobs until asked', async ({
+	page
+}) => {
+	await page.route('**/api/feeds/himalayas', (route) =>
+		route.fulfill({ body: HIMALAYAS_BODY, contentType: 'application/json' })
+	);
+	await page.goto('/sources');
+	await expect(page.getByRole('article', { name: 'Himalayas' })).not.toContainText('Never', {
+		timeout: 30_000
+	});
+
+	await page.goto('/discover');
+	const current = page.getByRole('article', { name: 'Svelte Platform Engineer' });
+	await expect(current).toContainText('Himalayas');
+	// The analyst listing expired on 2026-11-30: hidden by default.
+	const expired = page.getByRole('article', { name: 'Contract Data Analyst' });
+	await expect(expired).toHaveCount(0);
+
+	await page.getByText('Filters', { exact: true }).click();
+	await page.getByRole('checkbox', { name: 'Show expired jobs' }).check();
+	await expect(expired).toContainText('Expired');
+	await page.getByRole('button', { name: 'Save: Contract Data Analyst' }).click();
+	await expect(page.getByText('Job saved.')).toBeVisible();
+
+	// Saved jobs stay accessible after they expire.
+	await page.goto('/saved');
+	await expect(expired).toBeVisible();
+
+	await page.goto('/discover');
+	await page.getByRole('link', { name: 'Svelte Platform Engineer' }).click();
+	await expect(page.getByRole('link', { name: /Apply on original site/ })).toHaveAttribute(
+		'href',
+		'https://himalayas.app/companies/acme/jobs/svelte-platform-engineer?utm_source=himalayas&utm_medium=api'
+	);
+	await expect(
+		page.getByRole('link', { name: /View original listing on Himalayas/ })
+	).toHaveAttribute('href', 'https://himalayas.app/companies/acme/jobs/svelte-platform-engineer');
 });

@@ -2,9 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { htmlToText } from '../normalize';
 import { ARBEITNOW_API_URL, arbeitnowAdapter, mapArbeitnowEmployment } from './arbeitnow.adapter';
 import arbeitnowFixture from './fixtures/arbeitnow.json?raw';
+import himalayasFixture from './fixtures/himalayas.json?raw';
 import jobicyFixture from './fixtures/jobicy.json?raw';
 import remoteOkFixture from './fixtures/remoteok.json?raw';
 import remotiveFixture from './fixtures/remotive.json?raw';
+import { HIMALAYAS_RELAY_URL, himalayasAdapter } from './himalayas.adapter';
 import { JOBICY_API_URL, jobicyAdapter } from './jobicy.adapter';
 import wwrFixture from './fixtures/weworkremotely.rss?raw';
 import { REMOTE_OK_API_URL, remoteOkAdapter } from './remoteok.adapter';
@@ -286,5 +288,51 @@ describe('remotiveAdapter', () => {
 		for (const text of ['', '$35,3k- $52k', 'OTE $25k - $35k', '€50k', '$90k - $60k']) {
 			expect(parseRemotiveSalary(text)).toBeUndefined();
 		}
+	});
+});
+
+describe('himalayasAdapter', () => {
+	it('should read the relay, keep the apply link unchanged and link the Himalayas page', async () => {
+		const fetchSpy = respond(himalayasFixture);
+		const result = await himalayasAdapter.collect(OPTIONS);
+
+		// Same origin: the relay, never himalayas.app directly.
+		expect(fetchSpy).toHaveBeenCalledWith(HIMALAYAS_RELAY_URL, expect.anything());
+		expect(result.status).toBe('PARTIAL');
+		expect(result.statistics).toEqual({ jobsFound: 3, jobsAccepted: 2, duplicatesDetected: 0 });
+
+		const [svelte, analyst] = result.jobs;
+		expect(svelte).toMatchObject({
+			externalId: 'https://himalayas.app/companies/acme/jobs/svelte-platform-engineer',
+			title: 'Svelte Platform Engineer',
+			company: 'Acme Corp',
+			location: { raw: 'Worldwide', isWorldwide: true },
+			workMode: 'REMOTE',
+			employmentType: 'FULL_TIME',
+			experienceLevel: 'MID_LEVEL',
+			salary: { min: 120000, max: 150000, currency: 'USD', period: 'YEAR' },
+			applicationUrl:
+				'https://himalayas.app/companies/acme/jobs/svelte-platform-engineer?utm_source=himalayas&utm_medium=api',
+			sourceUrl: 'https://himalayas.app/companies/acme/jobs/svelte-platform-engineer',
+			postedAt: new Date(1796086654 * 1000).toISOString(),
+			expiresAt: new Date(1801270653 * 1000).toISOString()
+		});
+		expect(svelte.requirements.skills).toEqual(expect.arrayContaining(['Svelte', 'TypeScript']));
+		expect(svelte.rawData).not.toHaveProperty('description');
+
+		expect(analyst).toMatchObject({
+			location: { raw: 'Germany', country: 'Germany', isWorldwide: false },
+			employmentType: 'CONTRACT',
+			// "Manager" is not a seniority word; the title has none either.
+			experienceLevel: 'UNKNOWN',
+			salary: undefined
+		});
+	});
+
+	it('should report relay errors as source failures', async () => {
+		respond('{"error":"Himalayas is rate limiting requests."}', { status: 429 });
+		await expect(himalayasAdapter.collect(OPTIONS)).rejects.toMatchObject({
+			code: 'RATE_LIMITED'
+		});
 	});
 });

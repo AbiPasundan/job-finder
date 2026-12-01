@@ -294,14 +294,14 @@ describe('backup and restore', () => {
 		expect((await jobRepository.getById(recollected.id))?.status).toBe('APPLIED');
 	});
 
-	it('should restore a backup made before M15 and seed the new sources (D18)', async () => {
+	it('should restore a backup made before M15 and seed the newer sources (D18, D22)', async () => {
 		await seed();
 		const exported = JSON.parse(await (await createJsonExport()).text());
 		const sources = exported.data.jobSources as { slug: string }[];
 		expect(sources.map((source) => source.slug)).toEqual(expect.arrayContaining(['jobicy']));
 		// A pre-M15 backup holds only the six original sources.
 		exported.data.jobSources = sources.filter(
-			(source) => !['jobicy', 'arbeitnow', 'remotive'].includes(source.slug)
+			(source) => !['jobicy', 'arbeitnow', 'remotive', 'himalayas'].includes(source.slug)
 		);
 		await reset();
 

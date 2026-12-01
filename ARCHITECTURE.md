@@ -21,18 +21,18 @@ The main architectural goals are:
 
 ### Architecture decisions
 
-| Concern           | Decision                           |
-| ----------------- | ---------------------------------- |
-| Framework         | SvelteKit                          |
-| Language          | TypeScript                         |
-| Architecture      | Feature-Sliced Design              |
-| Styling           | Tailwind CSS                       |
-| Application model | Client-side, local-first           |
-| Backend           | No dedicated backend for MVP       |
-| Persistence       | Browser storage                    |
-| Job collection    | Source-specific adapters           |
-| Matching          | Rule-based + AI-ready architecture |
-| Application scope | Personal / single user             |
+| Concern           | Decision                                                            |
+| ----------------- | ------------------------------------------------------------------- |
+| Framework         | SvelteKit                                                           |
+| Language          | TypeScript                                                          |
+| Architecture      | Feature-Sliced Design                                               |
+| Styling           | Tailwind CSS                                                        |
+| Application model | Client-side, local-first                                            |
+| Backend           | No application backend; one stateless job feed relay function (D22) |
+| Persistence       | Browser storage                                                     |
+| Job collection    | Source-specific adapters                                            |
+| Matching          | Rule-based + AI-ready architecture                                  |
+| Application scope | Personal / single user                                              |
 
 Refer to `TECH_STACK.md` for technology-specific configuration and dependencies.
 
@@ -304,6 +304,7 @@ collect-jobs/
 │       ├── jobicy.adapter.ts
 │       ├── arbeitnow.adapter.ts
 │       ├── remotive.adapter.ts
+│       ├── himalayas.adapter.ts   (reads /api/feeds/himalayas)
 │       ├── linkedin.adapter.ts
 │       ├── indeed.adapter.ts
 │       ├── glints.adapter.ts

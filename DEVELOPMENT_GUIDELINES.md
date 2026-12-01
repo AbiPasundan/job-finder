@@ -247,7 +247,8 @@ export type JobSource =
 	| 'wellfound'
 	| 'jobicy'
 	| 'arbeitnow'
-	| 'remotive';
+	| 'remotive'
+	| 'himalayas';
 ```
 
 The example above is illustrative. The actual canonical data contract must follow `DATA_MODEL.md`.

@@ -15,7 +15,13 @@ describe('jobSourceRepository.ensureDefaults', () => {
 		expect(sources.map((source) => source.slug)).toEqual([...JOB_SOURCE_SLUGS]);
 		const enabled = sources.filter((source) => source.isEnabled).map((source) => source.slug);
 		// Arbeitnow is supported but off by default (TASKS.md D20).
-		expect(enabled.sort()).toEqual(['jobicy', 'remoteok', 'remotive', 'weworkremotely']);
+		expect(enabled.sort()).toEqual([
+			'himalayas',
+			'jobicy',
+			'remoteok',
+			'remotive',
+			'weworkremotely'
+		]);
 		expect(sources.find((source) => source.slug === 'arbeitnow')?.status).toBe('PAUSED');
 		expect(sources.find((source) => source.slug === 'linkedin')?.status).toBe('UNAVAILABLE');
 

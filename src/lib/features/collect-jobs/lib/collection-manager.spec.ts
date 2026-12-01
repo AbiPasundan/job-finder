@@ -12,9 +12,9 @@ import { makeJobInput } from './test-jobs';
 beforeEach(async () => {
 	await db.delete();
 	await db.open();
-	// Most tests cover the two original feeds; the M15 sources are enabled only where tested.
+	// Most tests cover the two original feeds; newer sources are enabled only where tested.
 	for (const source of await jobSourceRepository.ensureDefaults()) {
-		if (source.slug === 'jobicy' || source.slug === 'remotive') {
+		if (['jobicy', 'remotive', 'himalayas'].includes(source.slug)) {
 			await jobSourceRepository.update(source.id, { isEnabled: false, status: 'PAUSED' });
 		}
 	}

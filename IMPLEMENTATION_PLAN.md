@@ -902,14 +902,14 @@ Collect jobs from Jobicy, Arbeitnow and Remotive through their public JSON APIs,
 
 ### Objective
 
-Collect jobs from Himalayas (and Working Nomads, if approved) through a stateless Netlify Function, because their APIs block browser requests (`TASKS.md` M16, Decision Log D22–D25).
+Collect jobs from Himalayas through a stateless Netlify Function, because their APIs block browser requests (`TASKS.md` M16, Decision Log D22–D25).
 
 ### Tasks
 
 - Add a same-origin relay function with a fixed source allowlist and one-hour CDN caching.
 - Serve the same handler from Vite in development and preview.
 - Deploy the function with the existing GitHub Actions pipeline.
-- Implement the Himalayas adapter (and the Working Nomads adapter if approved).
+- Implement the Himalayas adapter. Working Nomads was rejected (D25).
 - Hide expired jobs from Discover by default.
 
 ### Important Considerations
@@ -917,14 +917,14 @@ Collect jobs from Himalayas (and Working Nomads, if approved) through a stateles
 - This is the first server component. It must stay stateless, store nothing, hold no secrets and receive no user data; the app remains local-first.
 - The relay must not become an open proxy: upstream URLs are hard-coded.
 - Himalayas allows a page size of 20 and asks for caching, attribution, unchanged apply links and removal of expired jobs.
-- Working Nomads has no documented API or API terms; it is included only after an explicit decision.
+- Working Nomads has no documented API or API terms and was rejected (D25).
 
 ### Acceptance Criteria
 
-- [ ] Backend component approved (D22).
-- [ ] Himalayas jobs are collected in production through the relay and cached for an hour.
-- [ ] Unknown sources are rejected; no user data reaches the function.
-- [ ] Local development, preview and E2E work without the Netlify CLI.
+- [x] Backend component approved (D22).
+- [ ] Himalayas jobs are collected on Netlify through the relay and cached for 30 minutes.
+- [x] Unknown sources are rejected; no user data reaches the function.
+- [x] Local development, preview and E2E work without the Netlify CLI.
 - [ ] All checks pass and documentation matches the implementation.
 
 ---

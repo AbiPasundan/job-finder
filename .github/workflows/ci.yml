@@ -1,6 +1,7 @@
 # CI/CD for Job Finder (TASKS.md M14, Decision Log D17).
 # Every push and pull request runs all checks. Only a build that passed them is deployed:
 # pull requests to a Netlify preview, pushes to `main` to production. Netlify never rebuilds.
+# The job feed relay (netlify/functions) is bundled and uploaded by the Netlify CLI with it.
 #
 # Required repository secrets: NETLIFY_AUTH_TOKEN, NETLIFY_SITE_ID.
 
@@ -116,7 +117,7 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
         run: |
-          npx --yes "netlify-cli@${NETLIFY_CLI_VERSION}" deploy --dir build --no-build \
+          npx --yes "netlify-cli@${NETLIFY_CLI_VERSION}" deploy --dir build --functions netlify/functions --no-build \
             --alias "pr-${{ github.event.number }}" \
             --message "PR #${{ github.event.number }} @ ${{ github.event.pull_request.head.sha }}" \
             --json > deploy.json
@@ -186,7 +187,7 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
         run: |
-          npx --yes "netlify-cli@${NETLIFY_CLI_VERSION}" deploy --dir build --no-build --prod \
+          npx --yes "netlify-cli@${NETLIFY_CLI_VERSION}" deploy --dir build --functions netlify/functions --no-build --prod \
             --message "main @ ${{ github.sha }}" \
             --json > deploy.json
           echo "url=$(jq -r '.url' deploy.json)" >> "$GITHUB_OUTPUT"

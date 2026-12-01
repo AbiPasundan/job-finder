@@ -10,6 +10,7 @@ import {
 import {
 	arbeitnowAdapter,
 	glintsAdapter,
+	himalayasAdapter,
 	indeedAdapter,
 	jobicyAdapter,
 	linkedInAdapter,
@@ -54,7 +55,8 @@ export const sourceRegistry = createSourceRegistry([
 	wellfoundAdapter,
 	jobicyAdapter,
 	arbeitnowAdapter,
-	remotiveAdapter
+	remotiveAdapter,
+	himalayasAdapter
 ]);
 
 /**

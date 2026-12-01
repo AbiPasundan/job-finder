@@ -60,6 +60,7 @@ describe('URL state', () => {
 			statuses: ['SAVED'],
 			minSalary: 50000,
 			postedWithin: '7',
+			showExpired: true,
 			sort: 'salary'
 		});
 		expect(parseJobQuery(serializeJobQuery(full))).toEqual(full);
@@ -122,6 +123,16 @@ describe('matchesJobQuery', () => {
 		expect(
 			matches({ postedAt: undefined, firstCollectedAt: daysAgo(0.5) }, { postedWithin: '1' })
 		).toBe(true);
+	});
+
+	it('should hide expired jobs unless asked, but never ones the user acted on', () => {
+		const expired = { expiresAt: daysAgo(1) };
+		expect(matches(expired, {})).toBe(false);
+		expect(matches(expired, { showExpired: true })).toBe(true);
+		expect(matches({ expiresAt: daysAgo(-1) }, {})).toBe(true);
+		for (const status of ['SAVED', 'APPLIED', 'INTERVIEW', 'NOT_INTERESTED'] as const) {
+			expect(matches({ ...expired, status }, {})).toBe(true);
+		}
 	});
 
 	it('should combine filters', () => {

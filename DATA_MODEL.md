@@ -460,7 +460,8 @@ export interface JobSource extends BaseEntity {
 		| 'wellfound'
 		| 'jobicy'
 		| 'arbeitnow'
-		| 'remotive';
+		| 'remotive'
+		| 'himalayas';
 
 	status: SourceStatus;
 

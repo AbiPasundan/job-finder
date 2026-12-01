@@ -22,7 +22,7 @@ Job Finder is a personal job discovery and CV-matching application. The MVP work
 
 MVP constraints:
 
-- No backend, authentication, or cloud sync.
+- No application backend, authentication, or cloud sync. The only server code is one stateless Netlify Function relays job APIs that block browser requests (`netlify/functions/job-feed.ts`, TASKS.md D22); it stores nothing and receives no user data.
 - No AI/LLM matching or automatic application submission.
 - Data is stored in browser IndexedDB.
 - Automatic collection works only while the app is open/active; it is not guaranteed when the browser is closed.

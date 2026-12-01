@@ -96,6 +96,18 @@ export const SOURCE_CATALOG: Record<JobSourceSlug, SourceDefinition> = {
 		// Remotive advises at most 4 requests a day.
 		minIntervalMinutes: 360
 	},
+	himalayas: {
+		slug: 'himalayas',
+		name: 'Himalayas',
+		// Read through the job feed relay: the API sends no CORS header (TASKS.md D22).
+		method: 'JSON_API',
+		isSupported: true,
+		enabledByDefault: true,
+		capabilities: FEED_CAPABILITIES,
+		websiteUrl: 'https://himalayas.app/jobs',
+		// The relay is cached for 30 minutes and Himalayas itself for an hour or more.
+		minIntervalMinutes: 60
+	},
 	linkedin: restricted('linkedin', 'LinkedIn', 'https://www.linkedin.com/jobs/search/'),
 	glints: restricted('glints', 'Glints', 'https://glints.com/'),
 	indeed: restricted('indeed', 'Indeed', 'https://www.indeed.com/'),

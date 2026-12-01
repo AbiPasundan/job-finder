@@ -9,6 +9,12 @@
 [build.environment]
   NODE_VERSION = "26"
 
+# One stateless function: the job feed relay for APIs without CORS (TASKS.md M16, D22).
+# CI deploys it with `--functions netlify/functions`; tests live outside this folder because
+# every file in it is deployed as a function.
+[functions]
+  directory = "netlify/functions"
+
 # Security headers for every response. The Content-Security-Policy itself is a <meta> tag in
 # each page (vite.config.ts, `csp`); frame-ancestors only works as a header.
 [[headers]]
