@@ -1,4 +1,10 @@
-import { getPublishedAt, isJobExpired, jobRepository, type Job } from '#entities/job';
+import {
+	findMatchingRole,
+	getPublishedAt,
+	isJobExpired,
+	jobRepository,
+	type Job
+} from '#entities/job';
 import {
 	EMPLOYMENT_TYPES,
 	JOB_STATUSES,
@@ -28,6 +34,8 @@ export interface JobQuery {
 	postedWithin: PostedWithin;
 	/** Off by default: expired jobs the user has not acted on are hidden (TASKS.md D24). */
 	showExpired: boolean;
+	/** Only titles that match one of the user's target roles (MATCHING_RULES.md §20.2). */
+	matchRoles: boolean;
 	sort: JobSort;
 }
 
@@ -42,6 +50,7 @@ export const DEFAULT_JOB_QUERY: JobQuery = {
 	minSalary: 0,
 	postedWithin: 'any',
 	showExpired: false,
+	matchRoles: false,
 	sort: 'newest'
 };
 
@@ -70,6 +79,7 @@ export function parseJobQuery(params: Pick<URLSearchParams, 'get' | 'getAll'>): 
 			? (postedWithin as PostedWithin)
 			: 'any',
 		showExpired: params.get('expired') === '1',
+		matchRoles: params.get('roles') === '1',
 		sort: (JOB_SORTS as readonly string[]).includes(sort) ? (sort as JobSort) : 'newest'
 	};
 }
@@ -84,6 +94,7 @@ export function serializeJobQuery(query: JobQuery): URLSearchParams {
 	if (query.minSalary > 0) params.set('minSalary', String(query.minSalary));
 	if (query.postedWithin !== 'any') params.set('posted', query.postedWithin);
 	if (query.showExpired) params.set('expired', '1');
+	if (query.matchRoles) params.set('roles', '1');
 	if (query.sort !== 'newest') params.set('sort', query.sort);
 	return params;
 }
@@ -110,8 +121,19 @@ export function yearlyUsdSalary(salary: Job['salary']): number | undefined {
 const contains = (text: string | undefined, term: string) =>
 	(text ?? '').toLowerCase().includes(term);
 
-/** Whether one job passes every part of the query. */
-export function matchesJobQuery(job: Job, query: JobQuery, now = Date.now()): boolean {
+/**
+ * Whether one job passes every part of the query. Without target roles the role filter has
+ * nothing to compare against and lets every job through.
+ */
+export function matchesJobQuery(
+	job: Job,
+	query: JobQuery,
+	now = Date.now(),
+	targetRoles: string[] = []
+): boolean {
+	if (query.matchRoles && targetRoles.length > 0 && !findMatchingRole(job.title, targetRoles)) {
+		return false;
+	}
 	// Saved, applied and other jobs the user acted on always stay visible once expired.
 	if (!query.showExpired && job.status === 'NEW' && isJobExpired(job, now)) return false;
 	const terms = query.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -192,14 +214,15 @@ export interface JobSearchResult {
  */
 export async function searchJobs(
 	query: JobQuery,
-	scores: ReadonlyMap<string, number> = new Map()
+	scores: ReadonlyMap<string, number> = new Map(),
+	targetRoles: string[] = []
 ): Promise<JobSearchResult> {
 	const hits: Hit[] = [];
 	const countries = new Set<string>();
 	const now = Date.now();
 	await jobRepository.each((job) => {
 		if (job.location.country) countries.add(job.location.country);
-		if (!matchesJobQuery(job, query, now)) return;
+		if (!matchesJobQuery(job, query, now, targetRoles)) return;
 		hits.push({
 			id: job.id,
 			published: Date.parse(getPublishedAt(job)),

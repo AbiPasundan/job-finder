@@ -947,7 +947,7 @@ Collect jobs from the Greenhouse, Lever and Ashby career boards of companies the
 
 - None of the three providers publishes API terms or rate limits; use at most 25 companies per source and one pass per hour, and link to the provider-hosted job page.
 - Lever's README lists cross-origin requests as unsupported although `curl` shows `Access-Control-Allow-Origin: *`; Chromium decides. If blocked, Lever is dropped, not relayed (D31).
-- Adzuna (M18) needs a secret in the relay and changes D22; it is a separate proposal.
+- Adzuna (M19) needs a secret in the relay and changes D22; it is a separate proposal.
 
 ### Acceptance Criteria
 
@@ -956,6 +956,21 @@ Collect jobs from the Greenhouse, Lever and Ashby career boards of companies the
 - [ ] Jobs from each available provider are collected in Chromium, locally and on Netlify. _(local preview done 2026-12-01; Netlify deploy preview pending)_
 - [x] A failing company or source never stops the others.
 - [x] All checks pass and documentation matches the implementation.
+
+---
+
+## Phase 17 — Role-Aware Matching
+
+### Objective
+
+Recommend only jobs whose title matches the user's target roles, stop soft skills from counting as a shared skill, and add a target-role filter to Discover (`TASKS.md` M18, D33–D34).
+
+### Acceptance Criteria
+
+- [x] With target roles set, non-matching titles are excluded from recommendations with an explanation; scores are unchanged.
+- [x] Soft skills alone never make a job recommended.
+- [x] Discover can be limited to titles matching the target roles.
+- [x] Matching version bumped; all checks pass and documentation matches the implementation.
 
 ---
 

@@ -18,6 +18,7 @@ import {
 	evaluateSalary,
 	evaluateSkills,
 	getExclusionReasons,
+	getRoleReason,
 	type CategoryEvaluation,
 	type MatchingInput
 } from './rules';
@@ -107,7 +108,7 @@ export function calculateMatch(input: MatchingInput): MatchOutcome {
 		exclusionReasons: getExclusionReasons(input, location.eligibility),
 		matchedSkills: skills.matchedSkills,
 		missingSkills: skills.missingSkills,
-		positiveReasons: all.flatMap((category) => category.positive),
+		positiveReasons: [...getRoleReason(input), ...all.flatMap((category) => category.positive)],
 		negativeReasons: all.flatMap((category) => category.negative),
 		warnings,
 		matchingVersion: MATCHING_VERSION,

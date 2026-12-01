@@ -4,6 +4,7 @@ import { jobRepository } from '#entities/job';
 import { jobPreferenceRepository } from '#entities/job-preference';
 import { matchResultRepository } from '#entities/match-result';
 import { db } from '#shared/lib/database';
+import { MATCHING_VERSION } from '../model/matching-config';
 import { NOW, makeJob, makePreference, makeProfile } from '../model/test-data';
 import { recalculateMatches } from './recalculate-matches';
 
@@ -41,7 +42,7 @@ describe('recalculateMatches', () => {
 		expect(await recalculateMatches(NOW)).toMatchObject({ calculated: 2, unchanged: 0 });
 		const results = await matchResultRepository.listByProfile(profile.id);
 		expect(results).toHaveLength(2);
-		expect(results[0].matchingVersion).toBe('1.0.0');
+		expect(results[0].matchingVersion).toBe(MATCHING_VERSION);
 
 		expect(await recalculateMatches(NOW)).toMatchObject({ calculated: 0, unchanged: 2 });
 	});

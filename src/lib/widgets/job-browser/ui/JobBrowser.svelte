@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 	import { candidateProfileRepository } from '#entities/candidate-profile';
 	import { JobCard, jobRepository, type Job } from '#entities/job';
+	import { jobPreferenceRepository } from '#entities/job-preference';
 	import { jobSourceRepository, SOURCE_CATALOG } from '#entities/job-source';
 	import { MatchBadge, matchResultRepository, type MatchResult } from '#entities/match-result';
 	import { matching } from '#features/calculate-job-match';
@@ -50,6 +51,7 @@
 	let countries = $state<string[]>([]);
 	let sources = $state<{ id: string; name: string }[]>([]);
 	let matches = $state<Map<string, MatchResult>>(new Map());
+	let targetRoles = $state<string[]>([]);
 	const scores = $derived(
 		new Map(
 			[...matches].flatMap(([jobId, result]) =>
@@ -60,10 +62,12 @@
 	const sourceNames = $derived(new Map(sources.map((source) => [source.id, source.name])));
 
 	async function loadContext() {
-		const [allSources, profile] = await Promise.all([
+		const [allSources, profile, preference] = await Promise.all([
 			jobSourceRepository.getAll(),
-			candidateProfileRepository.getActive()
+			candidateProfileRepository.getActive(),
+			jobPreferenceRepository.getActive()
 		]);
+		targetRoles = (preference?.targetRoles ?? []).map((role) => role.trim()).filter(Boolean);
 		// Restricted sources never have jobs, so they are not offered as a filter.
 		sources = allSources
 			.filter((source) => SOURCE_CATALOG[source.slug].isSupported)
@@ -81,7 +85,7 @@
 		try {
 			await loadContext();
 			const [result, total] = await Promise.all([
-				searchJobs(effective(current), scores),
+				searchJobs(effective(current), scores, targetRoles),
 				fixedStatuses ? jobRepository.countByStatus(fixedStatuses) : jobRepository.count()
 			]);
 			const firstPage = await jobRepository.getMany(result.ids.slice(0, pageSize));
@@ -136,6 +140,7 @@
 		{sources}
 		{countries}
 		hideStatuses={Boolean(fixedStatuses)}
+		{targetRoles}
 		onchange={applyQuery}
 	/>
 

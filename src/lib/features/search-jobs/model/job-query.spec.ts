@@ -61,6 +61,7 @@ describe('URL state', () => {
 			minSalary: 50000,
 			postedWithin: '7',
 			showExpired: true,
+			matchRoles: true,
 			sort: 'salary'
 		});
 		expect(parseJobQuery(serializeJobQuery(full))).toEqual(full);
@@ -133,6 +134,19 @@ describe('matchesJobQuery', () => {
 		for (const status of ['SAVED', 'APPLIED', 'INTERVIEW', 'NOT_INTERESTED'] as const) {
 			expect(matches({ ...expired, status }, {})).toBe(true);
 		}
+	});
+
+	it('should keep only titles matching a target role when asked', () => {
+		const job = asJob(makeJob({ title: 'Account Executive' }));
+		const roles = ['Frontend Developer'];
+		const roleQuery = query({ matchRoles: true });
+		expect(
+			matchesJobQuery(asJob(makeJob({ title: 'Senior Front-End Engineer' })), roleQuery, NOW, roles)
+		).toBe(true);
+		expect(matchesJobQuery(job, roleQuery, NOW, roles)).toBe(false);
+		expect(matchesJobQuery(job, query({}), NOW, roles)).toBe(true);
+		// Without target roles there is nothing to compare: every job stays.
+		expect(matchesJobQuery(job, roleQuery, NOW, [])).toBe(true);
 	});
 
 	it('should combine filters', () => {

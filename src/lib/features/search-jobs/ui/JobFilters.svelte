@@ -18,11 +18,20 @@
 		countries: string[];
 		/** Hides the status filter when the list is already limited to one status. */
 		hideStatuses?: boolean;
+		/** The user's target roles; the role filter is offered only when there are some. */
+		targetRoles?: string[];
 		/** Called with the complete new query whenever the user changes something. */
 		onchange: (query: JobQuery) => void;
 	}
 
-	let { query, sources, countries, hideStatuses = false, onchange }: Props = $props();
+	let {
+		query,
+		sources,
+		countries,
+		hideStatuses = false,
+		targetRoles = [],
+		onchange
+	}: Props = $props();
 
 	// The search box keeps its own text and applies it on submit, not on every keystroke.
 	let searchText = $derived(query.q);
@@ -132,6 +141,15 @@
 				value={query.postedWithin}
 				options={POSTED_OPTIONS}
 				onchange={(event) => update({ postedWithin: event.currentTarget.value as PostedWithin })}
+			/>
+			<Checkbox
+				label="Match my target roles"
+				checked={query.matchRoles && targetRoles.length > 0}
+				disabled={targetRoles.length === 0}
+				description={targetRoles.length > 0
+					? `Titles matching ${targetRoles.join(', ')}`
+					: 'Add target roles in Preferences to use this filter.'}
+				onchange={(event) => update({ matchRoles: event.currentTarget.checked })}
 			/>
 			{#if !hideStatuses}
 				<Checkbox

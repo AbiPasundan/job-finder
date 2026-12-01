@@ -79,6 +79,14 @@ describe('selectRecommendations', () => {
 		expect(selectRecommendations(noSkills, statuses).map((r) => r.jobId)).toEqual(['b']);
 	});
 
+	it('should not count soft skills as a shared skill', () => {
+		const soft = [
+			result('a', 100, { matchedSkills: ['Communication', 'Leadership'] }),
+			result('b', 75, { matchedSkills: ['Communication', 'React'] })
+		];
+		expect(selectRecommendations(soft, statuses).map((r) => r.jobId)).toEqual(['b']);
+	});
+
 	it('should leave out expired jobs', () => {
 		const now = Date.parse('2026-12-01T12:00:00.000Z');
 		const jobs = new Map<string, RecommendableJob>([

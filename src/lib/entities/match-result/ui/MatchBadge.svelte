@@ -14,7 +14,7 @@
 
 	let { result }: Props = $props();
 
-	// A high score must never hide an eligibility problem (MATCHING_RULES.md §17.3).
+	// A high score must never hide an eligibility problem (MATCHING_RULES.md §20.2.3).
 	const flagged = $derived(
 		result.eligibilityStatus !== 'ELIGIBLE' && result.eligibilityStatus !== 'UNKNOWN'
 	);

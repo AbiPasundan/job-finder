@@ -1,5 +1,11 @@
 import type { CandidateProfile } from '#entities/candidate-profile';
-import { EMPLOYMENT_TYPE_LABELS, WORK_MODE_LABELS, formatLocation, type Job } from '#entities/job';
+import {
+	EMPLOYMENT_TYPE_LABELS,
+	WORK_MODE_LABELS,
+	findMatchingRole,
+	formatLocation,
+	type Job
+} from '#entities/job';
 import type { JobPreference } from '#entities/job-preference';
 import type { EligibilityStatus } from '#entities/match-result';
 import { getSkillLabel, normalizeSkill } from '#entities/skill';
@@ -522,5 +528,20 @@ export function getExclusionReasons(
 	if (eligibility === 'NOT_ELIGIBLE') {
 		reasons.push('The job explicitly does not accept candidates from your location.');
 	}
+	const roles = targetRoles(preference);
+	if (roles.length > 0 && !findMatchingRole(job.title, roles)) {
+		reasons.push(`The job title matches none of your target roles (${roles.join(', ')}).`);
+	}
 	return reasons;
+}
+
+/** The user's target roles from Job Preferences, blanks removed. */
+function targetRoles(preference: MatchingInput['preference']): string[] {
+	return (preference?.targetRoles ?? []).map((role) => role.trim()).filter(Boolean);
+}
+
+/** Positive reason when the title matches a target role (MATCHING_RULES.md §20.2). */
+export function getRoleReason({ job, preference }: MatchingInput): string[] {
+	const role = findMatchingRole(job.title, targetRoles(preference));
+	return role ? [`The job title matches your target role "${role}".`] : [];
 }

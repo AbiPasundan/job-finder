@@ -27,7 +27,8 @@
 - [x] M13 — Testing and Stabilization
 - [ ] M14 — Deployment
 - [ ] M17 — Company Job Boards _(implemented; Netlify deploy preview check pending)_
-- [ ] M18 — Adzuna _(proposal, awaiting approval)_
+- [x] M18 — Role-Aware Matching
+- [ ] M19 — Adzuna _(proposal, awaiting approval)_
 
 ---
 
@@ -1249,7 +1250,41 @@ Sources (2026-12-01): `docs.greenhouse.io/job-board.html`, `github.com/lever/pos
 
 ---
 
-# 19. M18 — Adzuna (Proposal, Requires a Change to D22)
+# 19. M18 — Role-Aware Matching
+
+**Goal:** Stop recommending jobs whose title is not one of the user's target roles, stop soft skills from counting as a shared skill, and let Discover show only jobs matching the target roles.
+
+**Dependencies:** M17. Requested and approved by the user on 2026-12-01 (D33–D34), after developer CVs were recommended sales, finance and marketing jobs from the company boards.
+
+**Cause found (2026-12-01):** the job title was never compared (target roles were stored but unused), and soft skills such as Communication counted as a shared skill. 153 of 194 non-engineering listings from Spotify and Ramp had at least one recognised skill.
+
+## 19.1 Title Match (D33)
+
+- [x] `findMatchingRole(title, targetRoles)` in `entities/job`: all words of a role appear in the title; front/back/full stack spellings unified; developer/engineer/programmer/dev/SWE one family; seniority and filler words ignored. Tests with real titles.
+- [x] Matching: a title matching none of the target roles (Job Preferences) is an exclusion reason; a match adds a positive reason. Score unchanged. No change without target roles.
+- [x] `MATCHING_VERSION` 1.1.0, so every stored result is recalculated.
+
+## 19.2 Soft Skills (D34)
+
+- [x] Communication, Leadership, Teamwork and Problem Solving are marked `soft` in the skill vocabulary (`isSoftSkill`).
+- [x] Recommendations require at least one shared non-soft skill. Soft skills still count in the skills score.
+
+## 19.3 Discover Filter
+
+- [x] "Match my target roles" filter (`?roles=1`) with the same title match; disabled, with a hint to Preferences, while no target roles exist.
+- [x] Query tests (URL round trip, filter with and without target roles).
+
+## 19.4 Documentation and Validation
+
+- [x] `MATCHING_RULES.md` §20.1 and new §20.2.
+- [x] Real Chromium check (local preview, GitLab + Spotify + Ramp boards, a developer profile with soft skills): 57 recommendations without target roles, mostly non-engineering; 3 with "Software/Frontend/Fullstack/Backend Developer", all developer roles. Discover: 940 jobs, 100 with the role filter. No console errors.
+- [x] TypeScript, ESLint, Prettier, unit, browser and E2E tests pass; production build succeeds.
+
+**Milestone complete when:** with target roles set, Recommendations and the Discover role filter contain only matching titles.
+
+---
+
+# 20. M19 — Adzuna (Proposal, Requires a Change to D22)
 
 **Status:** Proposal only. Not planned in detail until the user approves D32.
 
@@ -1260,7 +1295,7 @@ Sources (2026-12-01): `docs.greenhouse.io/job-board.html`, `github.com/lever/pos
 
 ---
 
-# 20. Cross-Phase Requirements
+# 21. Cross-Phase Requirements
 
 These requirements apply throughout development.
 
@@ -1309,7 +1344,7 @@ These requirements apply throughout development.
 
 ---
 
-# 21. Task Execution Rules for Claude Code
+# 22. Task Execution Rules for Claude Code
 
 ## One Task at a Time
 
@@ -1372,7 +1407,7 @@ Identify the next logical unchecked task.
 
 ---
 
-# 22. Current Development State
+# 23. Current Development State
 
 Update this section as implementation progresses.
 
@@ -1437,7 +1472,9 @@ chosen and why; tell Claude Code if any should be reversed.
 | D29 | **Approved by the user on 2026-12-01.** Ashby postings with `isListed: false` are not collected.                                                                                                                                        | Ashby documents that such listings "should only be available via direct link".                                                                                                                                                                     |
 | D30 | **Approved by the user on 2026-12-01.** Apply links point to the provider-hosted job page (Greenhouse `absolute_url`, Lever `hostedUrl`, Ashby `jobUrl`).                                                                               | Lever asks to send applicants to its hosted page; the hosted pages carry the company's own apply flow.                                                                                                                                             |
 | D31 | **Approved by the user on 2026-12-01.** If Chromium blocks Lever, it is dropped from M17 rather than routed through the relay.                                                                                                          | Relaying user-chosen company tokens would turn the fixed-allowlist relay (D23) into a partly open one; that needs its own decision.                                                                                                                |
-| D32 | **Proposed.** Adzuna (M18) would make the relay hold an API key, changing D22.                                                                                                                                                          | The key must stay out of frontend code; Adzuna's terms permit personal job search with attribution.                                                                                                                                                |
+| D32 | **Proposed.** Adzuna (M19) would make the relay hold an API key, changing D22.                                                                                                                                                          | The key must stay out of frontend code; Adzuna's terms permit personal job search with attribution.                                                                                                                                                |
+| D33 | **Approved by the user on 2026-12-01.** When target roles are set, a job title that matches none of them is an exclusion reason: the job is not recommended, its score is unchanged, and it stays in Discover.                          | A deterministic, explainable title check (MATCHING_RULES.md §20.2) fixes developer CVs being recommended sales and finance jobs. A hard filter instead of a score category keeps the documented weights (D11) unchanged.                           |
+| D34 | **Approved by the user on 2026-12-01.** Soft skills (Communication, Leadership, Teamwork, Problem Solving) do not satisfy the "at least one shared skill" rule for recommendations.                                                     | Every profession lists them, so sharing one says nothing about fit. They still count in the skills score.                                                                                                                                          |
 
 ## Known Limitations
 
