@@ -970,6 +970,7 @@ Recommend only jobs whose title matches the user's target roles, stop soft skill
 - [x] With target roles set, non-matching titles are excluded from recommendations with an explanation; scores are unchanged.
 - [x] Soft skills alone never make a job recommended.
 - [x] Discover can be limited to titles matching the target roles.
+- [x] Discover shows only fitting jobs by default (switch to show all); recommendations default to excellent matches (85); target roles fall back to the CV headline.
 - [x] Matching version bumped; all checks pass and documentation matches the implementation.
 
 ---

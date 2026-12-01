@@ -292,12 +292,20 @@ describe('hard filters', () => {
 			input({ ...makeJob(), title: 'Account Executive' }, {}, roles),
 			'UNKNOWN'
 		);
-		expect(sales).toEqual(['The job title matches none of your target roles (Backend Developer).']);
+		expect(sales).toEqual([
+			'The job title matches none of your target roles (Backend Developer) or your skills.'
+		]);
 		const backend = input({ ...makeJob(), title: 'Senior Back-End Engineer' }, {}, roles);
 		expect(getExclusionReasons(backend, 'UNKNOWN')).toEqual([]);
 		expect(getRoleReason(backend)).toEqual([
 			'The job title matches your target role "Backend Developer".'
 		]);
+		// Without target roles in preferences, the CV headline is used.
+		const headline = input(
+			{ ...makeJob(), title: 'Account Executive' },
+			{ headline: 'Frontend Developer' }
+		);
+		expect(getExclusionReasons(headline, 'UNKNOWN')).toHaveLength(1);
 		// Without target roles every title is allowed.
 		expect(
 			getExclusionReasons(input({ ...makeJob(), title: 'Account Executive' }), 'UNKNOWN')

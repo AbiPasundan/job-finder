@@ -9,7 +9,8 @@ import { splitList } from '#shared/lib/text';
 import type { EmploymentType, ExperienceLevel, SalaryPeriod, WorkMode } from '#shared/types';
 
 /** Lowest match score recommended by default, the GOOD_MATCH threshold (MATCHING_RULES.md §10). */
-export const DEFAULT_MINIMUM_MATCH_SCORE = 70;
+// Excellent matches only by default (TASKS.md D35); the user can lower it.
+export const DEFAULT_MINIMUM_MATCH_SCORE = 85;
 const MAX_ENTRIES = 30;
 
 /** The form: lists are comma-separated text and numbers are text until validated. */

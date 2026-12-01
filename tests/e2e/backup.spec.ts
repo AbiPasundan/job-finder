@@ -14,7 +14,8 @@ test('should back up, reset and fully restore data including the CV file', async
 	await expect(page.getByLabel('Full name')).toHaveValue('Jane Doe');
 	await page.getByRole('button', { name: 'Save profile' }).click();
 	await expect(page.getByText('Profile saved.')).toBeVisible();
-	await page.goto('/discover');
+	await // The candidate is a developer: show every job, not only the ones that fit.
+	await page.goto('/discover?roles=0');
 	await page.getByRole('button', { name: 'Save: Junior Frontend Engineer' }).click();
 	await page.getByRole('link', { name: 'Contract Designer' }).click();
 	await page.getByRole('button', { name: 'I applied to this job' }).click();

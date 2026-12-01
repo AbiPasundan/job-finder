@@ -1,5 +1,5 @@
 import {
-	findMatchingRole,
+	matchJobTitle,
 	getPublishedAt,
 	isJobExpired,
 	jobRepository,
@@ -34,7 +34,10 @@ export interface JobQuery {
 	postedWithin: PostedWithin;
 	/** Off by default: expired jobs the user has not acted on are hidden (TASKS.md D24). */
 	showExpired: boolean;
-	/** Only titles that match one of the user's target roles (MATCHING_RULES.md §20.2). */
+	/**
+	 * On by default: only jobs whose title matches a target role and that no preference excludes
+	 * (MATCHING_RULES.md §20.2, TASKS.md D36). Off shows every job.
+	 */
 	matchRoles: boolean;
 	sort: JobSort;
 }
@@ -50,7 +53,7 @@ export const DEFAULT_JOB_QUERY: JobQuery = {
 	minSalary: 0,
 	postedWithin: 'any',
 	showExpired: false,
-	matchRoles: false,
+	matchRoles: true,
 	sort: 'newest'
 };
 
@@ -79,7 +82,7 @@ export function parseJobQuery(params: Pick<URLSearchParams, 'get' | 'getAll'>): 
 			? (postedWithin as PostedWithin)
 			: 'any',
 		showExpired: params.get('expired') === '1',
-		matchRoles: params.get('roles') === '1',
+		matchRoles: params.get('roles') !== '0',
 		sort: (JOB_SORTS as readonly string[]).includes(sort) ? (sort as JobSort) : 'newest'
 	};
 }
@@ -94,7 +97,7 @@ export function serializeJobQuery(query: JobQuery): URLSearchParams {
 	if (query.minSalary > 0) params.set('minSalary', String(query.minSalary));
 	if (query.postedWithin !== 'any') params.set('posted', query.postedWithin);
 	if (query.showExpired) params.set('expired', '1');
-	if (query.matchRoles) params.set('roles', '1');
+	if (!query.matchRoles) params.set('roles', '0');
 	if (query.sort !== 'newest') params.set('sort', query.sort);
 	return params;
 }
@@ -121,19 +124,34 @@ export function yearlyUsdSalary(salary: Job['salary']): number | undefined {
 const contains = (text: string | undefined, term: string) =>
 	(text ?? '').toLowerCase().includes(term);
 
-/**
- * Whether one job passes every part of the query. Without target roles the role filter has
- * nothing to compare against and lets every job through.
- */
+/** What the "fits me" filter compares against; both empty means it keeps every job. */
+export interface FitContext {
+	/** Target roles (Job Preferences, otherwise the CV headline). */
+	targetRoles?: string[];
+	/** The candidate's technical skills; a developer title naming one fits too. */
+	skills?: string[];
+	/** Jobs whose match result has exclusion reasons (excluded country or keyword, not eligible). */
+	excludedJobIds?: ReadonlySet<string>;
+}
+
+/** Whether a job fits the user's target roles and preferences. Jobs the user acted on always do. */
+export function fitsUser(
+	job: Job,
+	{ targetRoles = [], skills = [], excludedJobIds }: FitContext
+): boolean {
+	if (job.status !== 'NEW') return true;
+	if (targetRoles.length > 0 && !matchJobTitle(job.title, targetRoles, skills)) return false;
+	return !excludedJobIds?.has(job.id);
+}
+
+/** Whether one job passes every part of the query. */
 export function matchesJobQuery(
 	job: Job,
 	query: JobQuery,
 	now = Date.now(),
-	targetRoles: string[] = []
+	fit: FitContext = {}
 ): boolean {
-	if (query.matchRoles && targetRoles.length > 0 && !findMatchingRole(job.title, targetRoles)) {
-		return false;
-	}
+	if (query.matchRoles && !fitsUser(job, fit)) return false;
 	// Saved, applied and other jobs the user acted on always stay visible once expired.
 	if (!query.showExpired && job.status === 'NEW' && isJobExpired(job, now)) return false;
 	const terms = query.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -215,14 +233,14 @@ export interface JobSearchResult {
 export async function searchJobs(
 	query: JobQuery,
 	scores: ReadonlyMap<string, number> = new Map(),
-	targetRoles: string[] = []
+	fit: FitContext = {}
 ): Promise<JobSearchResult> {
 	const hits: Hit[] = [];
 	const countries = new Set<string>();
 	const now = Date.now();
 	await jobRepository.each((job) => {
 		if (job.location.country) countries.add(job.location.country);
-		if (!matchesJobQuery(job, query, now, targetRoles)) return;
+		if (!matchesJobQuery(job, query, now, fit)) return;
 		hits.push({
 			id: job.id,
 			published: Date.parse(getPublishedAt(job)),

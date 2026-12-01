@@ -7,8 +7,8 @@ import type { JobStatus } from '#shared/types';
 /** What recommendations need to know about each stored job. */
 export type RecommendableJob = Pick<Job, 'status' | 'expiresAt'>;
 
-/** Lowest score recommended when the user has no preferences yet (GOOD_MATCH). */
-export const DEFAULT_RECOMMENDATION_SCORE = 70;
+/** Lowest score recommended when the user has no preferences yet (EXCELLENT_MATCH, D35). */
+export const DEFAULT_RECOMMENDATION_SCORE = 85;
 
 /** Statuses that mean the user already decided against the job. */
 const CLOSED_STATUSES: JobStatus[] = ['NOT_INTERESTED', 'REJECTED'];

@@ -88,7 +88,7 @@ describe('loadDashboard', () => {
 		});
 		for (const [target, score] of [
 			[old, 90],
-			[saved, 75],
+			[saved, 86],
 			[rejected, 95],
 			[interviewing, 40]
 		] as const) {
