@@ -867,6 +867,37 @@ Do not introduce cloud synchronization or a backend unless explicitly approved a
 
 ---
 
+## Phase 14 — Additional Public Job Sources
+
+### Objective
+
+Collect jobs from Jobicy, Arbeitnow and Remotive through their public JSON APIs, inside the browser-only architecture (`TASKS.md` M15, Decision Log D18–D21).
+
+### Tasks
+
+- Register the three sources (slugs, catalog entries, adapters, CSP `connect-src`).
+- Add a per-source minimum interval between requests and enforce it for manual and automatic runs.
+- Implement the Jobicy, Arbeitnow and Remotive adapters with recorded fixtures and tests.
+- Mark jobs past their expiry date as expired and leave them out of recommendations.
+- Update collection, data model and architecture documentation.
+
+### Important Considerations
+
+- Each source's terms apply: attribution and link-back for Jobicy and Remotive, at most one automated pass per hour for Jobicy, about 4 requests a day for Remotive, non-commercial use for Arbeitnow's free API.
+- New sources are seeded for existing users by `ensureDefaults`; no database migration and no change to existing source settings.
+- Himalayas and Working Nomads are not included: their APIs block browser requests (no CORS header). Supporting them would need a backend, which is not approved.
+
+### Acceptance Criteria
+
+- [ ] The three sources collect real jobs in Chromium, locally and on the Netlify deploy.
+- [ ] Per-source minimum intervals are respected; a skipped source is not reported as failed.
+- [ ] A failing new source does not stop the other sources.
+- [ ] Attribution and link-back requirements are met.
+- [ ] Expired jobs are marked and not recommended.
+- [ ] All checks pass and documentation matches the implementation.
+
+---
+
 # 5. MVP Definition
 
 The first usable MVP should prioritize the following capabilities.

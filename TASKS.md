@@ -1009,7 +1009,89 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ---
 
-# 16. Cross-Phase Requirements
+# 16. M15 — Additional Public Job Sources
+
+**Goal:** Collect jobs from Jobicy, Arbeitnow and Remotive through their public JSON APIs, without a backend and within each source's published terms and rate limits.
+
+**Dependencies:** M14. Approved by the user on 2026-12-01 (Decision Log D18).
+
+**Verified on 2026-12-01** (`curl` with an `Origin` header; to be re-verified in Chromium during implementation):
+
+| Source    | Endpoint                                      | CORS                             | Terms that apply                                                                                                            |
+| --------- | --------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Jobicy    | `https://jobicy.com/api/jobs`                 | `Access-Control-Allow-Origin: *` | Credit Jobicy, apply links go to the Jobicy job page, mark closed jobs unavailable, at most one automated pass per hour     |
+| Arbeitnow | `https://www.arbeitnow.com/api/job-board-api` | `Access-Control-Allow-Origin: *` | Free for non-commercial use; `x-ratelimit-limit: 50`                                                                        |
+| Remotive  | `https://remotive.com/api/remote-jobs`        | `Access-Control-Allow-Origin: *` | Link back and name Remotive as the source, at most ~4 requests a day, jobs delayed 24 h, no resubmitting to other job sites |
+
+Himalayas and Working Nomads were evaluated and are **out of scope**: their APIs send no CORS header, so a browser cannot read them (Known Limitations).
+
+## 16.1 Source Registration
+
+- [ ] Add `jobicy`, `arbeitnow` and `remotive` to `JOB_SOURCE_SLUGS` (append only; existing values unchanged).
+- [ ] Add catalog entries in `source-catalog.ts` (name, `JSON_API`, website URL, capabilities, default enabled state per D20).
+- [ ] Confirm `ensureDefaults` seeds the new sources for existing databases without touching existing source settings.
+- [ ] Confirm backups made before M15 still import, and backups made after M15 contain the new sources.
+- [ ] Register the three adapters in `source-registry.ts`.
+- [ ] Add the three origins to the CSP `connect-src` in `vite.config.ts`.
+
+## 16.2 Per-Source Minimum Interval (D19)
+
+- [ ] Add `minIntervalMinutes` to `SourceDefinition`: Jobicy 60, Arbeitnow 60, Remotive 360; Remote OK and We Work Remotely unchanged (none).
+- [ ] The collection manager skips a source whose `lastCollectedAt` is newer than its minimum interval, for automatic and manual runs.
+- [ ] A skipped source is reported as skipped (with the time it can run again), not as a failure, and does not change its health status.
+- [ ] Tests: skip inside the interval, collect after it, other sources unaffected.
+
+## 16.3 Jobicy Adapter
+
+- [ ] One request per run: `GET /api/jobs?count=100` (the feed returns only the last 7 days; no cursor paging in M15).
+- [ ] Map `jobTitle`, `companyName`, `jobDescription` (sanitized HTML), `jobGeo` (location; "Anywhere" means worldwide), `jobType` (employment type), `jobLevel` (experience level, "Any" means unknown), `pubDate`, `expiryDate` → `expiresAt`, `salaryMin`/`salaryMax`/`salaryCurrency`/`salaryPeriod` when present.
+- [ ] `applicationUrl` is the Jobicy `url` (link-back requirement). External ID is `id`.
+- [ ] Skills detected with the shared skill vocabulary from `jobIndustry`, title and description.
+- [ ] Recorded fixture and adapter tests (valid feed, missing fields, invalid items rejected, HTTP errors).
+
+## 16.4 Arbeitnow Adapter
+
+- [ ] One request per run: page 1 of `/api/job-board-api` (rate limit 50; no paging in M15).
+- [ ] Map `title`, `company_name`, `description` (sanitized HTML), `location` (city only; country left unknown, not inferred), `remote` → work mode, `job_types`, `tags`, `created_at` (Unix seconds) → published date.
+- [ ] `applicationUrl` is the Arbeitnow `url`. External ID is `slug`.
+- [ ] Unrecognised `job_types` (often German, e.g. "Unbefristeter arbeitsvertrag") map to `UNKNOWN`, never guessed.
+- [ ] Recorded fixture and adapter tests.
+
+## 16.5 Remotive Adapter
+
+- [ ] One request per run: `GET /api/remote-jobs` (no `limit`, the free feed is small).
+- [ ] Map `title`, `company_name`, `description` (sanitized HTML), `candidate_required_location`, `job_type` (`full_time`, `contract`, …), `publication_date`, `category`.
+- [ ] `tags` are used as skills after normalization with the shared vocabulary.
+- [ ] `salary` is free text: parse only an unambiguous range or amount with a currency; otherwise keep it in raw data only.
+- [ ] `applicationUrl` is the Remotive `url`; the job page and cards name Remotive as the source (already shown for every source; verify).
+- [ ] Recorded fixture and adapter tests.
+
+## 16.6 Expired Jobs (Jobicy terms; applies to every source)
+
+- [ ] Jobs whose `expiresAt` is in the past show an "Expired" badge on cards and the job page.
+- [ ] Expired jobs are left out of recommendations.
+- [ ] Expired jobs are never deleted; user-managed fields stay unchanged.
+- [ ] Tests for the expiry rule.
+
+## 16.7 Documentation
+
+- [ ] `COLLECTION_STRATEGY.md`: move the three sources from "Planned" to verified implementation status, with mapping decisions.
+- [ ] `DATA_MODEL.md` and `DEVELOPMENT_GUIDELINES.md`: update the `slug` union.
+- [ ] `ARCHITECTURE.md`: list the new adapter files.
+- [ ] `README.md`: supported sources.
+
+## 16.8 Validation
+
+- [ ] Each new source collects jobs in a real Chromium browser from the local preview and from the Netlify deploy (CORS and CSP).
+- [ ] A failing new source does not stop the other sources.
+- [ ] Remotive is requested at most once per 6 hours across automatic and manual runs.
+- [ ] TypeScript, ESLint, Prettier, unit, browser and E2E tests pass; production build succeeds.
+
+**Milestone complete when:** The three sources collect real jobs in production, respect their rate limits and attribution terms, and expired jobs are marked.
+
+---
+
+# 17. Cross-Phase Requirements
 
 These requirements apply throughout development.
 
@@ -1058,7 +1140,7 @@ These requirements apply throughout development.
 
 ---
 
-# 17. Task Execution Rules for Claude Code
+# 18. Task Execution Rules for Claude Code
 
 ## One Task at a Time
 
@@ -1121,7 +1203,7 @@ Identify the next logical unchecked task.
 
 ---
 
-# 18. Current Development State
+# 19. Current Development State
 
 Update this section as implementation progresses.
 
@@ -1172,7 +1254,12 @@ chosen and why; tell Claude Code if any should be reversed.
 | D15 | CV parsing is rule-based (section headings, date ranges, contact patterns and a skill vocabulary in `entities/skill`), for English and Indonesian CVs.                                                                                  | Deterministic and local; no CV data leaves the browser and AI is out of scope. Unrecognised layouts yield fewer suggestions, never invented ones, and every suggestion is reviewed before saving.                                                 |
 | D16 | Backups are ZIP files made with `fflate` (backup.json + original CV files, stored uncompressed). A JSON-only export exists and is labelled as excluding CV files. Import merges and never deletes.                                      | DATA_MODEL.md §12.2 asks for ZIP to include CV files; ZIP reading and writing is not trivial to hand-roll safely, and `fflate` is small, dependency-free and browser-ready (TECH_STACK.md: dependencies only for a concrete requirement).         |
 | D17 | Hosting moved from Cloudflare Pages to Netlify. GitHub Actions runs all checks and deploys with the Netlify CLI: previews for pull requests, production for `main`, only after checks pass.                                             | Requested by the user on 2026-11-27. Deploying from Actions guarantees that only the tested build ships; Netlify Git builds stay off to avoid a second, unchecked build.                                                                          |
+| D18 | M15 adds Jobicy, Arbeitnow and Remotive. Himalayas and Working Nomads are not added.                                                                                                                                                    | Requested by the user on 2026-12-01. All three send `Access-Control-Allow-Origin: *` and publish free APIs; Himalayas and Working Nomads send no CORS header and would need a backend or proxy, which is not approved.                            |
+| D19 | Sources can declare a minimum interval between requests (Jobicy 60 min, Arbeitnow 60 min, Remotive 6 h), enforced for manual and automatic runs.                                                                                        | The app-wide interval defaults to 30 minutes; Remotive allows about 4 requests a day and Jobicy one automated pass per hour. A per-source limit respects them without slowing the other sources.                                                  |
+| D20 | Jobicy and Remotive are enabled by default; Arbeitnow is disabled by default.                                                                                                                                                           | Arbeitnow lists mostly on-site jobs in Germany (about 10% remote in a 2026-12-01 sample), often in German; users who want them can turn it on.                                                                                                    |
+| D21 | Arbeitnow listings keep the city only; the country is not inferred.                                                                                                                                                                     | The API gives only a city name. Assuming Germany would be a guess and could make eligibility look known when it is not.                                                                                                                           |
 
 ## Known Limitations
 
 - The original Stitch/Figma designs were not available; see D10.
+- Himalayas and Working Nomads cannot be collected: their APIs send no CORS header, so the browser blocks them. Supporting them needs a backend or proxy (D18).

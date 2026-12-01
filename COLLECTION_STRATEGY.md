@@ -77,14 +77,19 @@ Tidak semua platform dapat diintegrasikan dengan tingkat kemudahan yang sama.
 
 Gunakan assessment berikut sebagai baseline implementasi MVP.
 
-| Platform         | Preferred Method                          | MVP Status |
-| ---------------- | ----------------------------------------- | ---------- |
-| Remote OK        | Public JSON API                           | Supported  |
-| We Work Remotely | Public RSS Feed                           | Supported  |
-| LinkedIn         | Official authorized integration only      | Restricted |
-| Indeed           | Approved API or authorized integration    | Restricted |
-| Glints           | Approved public integration, if available | Restricted |
-| Wellfound        | Authorized integration, if available      | Restricted |
+| Platform         | Preferred Method                          | MVP Status    |
+| ---------------- | ----------------------------------------- | ------------- |
+| Remote OK        | Public JSON API                           | Supported     |
+| We Work Remotely | Public RSS Feed                           | Supported     |
+| LinkedIn         | Official authorized integration only      | Restricted    |
+| Indeed           | Approved API or authorized integration    | Restricted    |
+| Glints           | Approved public integration, if available | Restricted    |
+| Wellfound        | Authorized integration, if available      | Restricted    |
+| Jobicy           | Public JSON API                           | Planned (M15) |
+| Arbeitnow        | Public JSON API                           | Planned (M15) |
+| Remotive         | Public JSON API                           | Planned (M15) |
+| Himalayas        | Public JSON API, no CORS                  | Not supported |
+| Working Nomads   | Public JSON API, no CORS                  | Not supported |
 
 Status `Restricted` berarti adapter tidak boleh melakukan scraping secara otomatis tanpa dasar izin yang jelas.
 
@@ -625,6 +630,37 @@ Integrasi otomatis hanya dapat ditambahkan setelah terdapat metode yang secara e
 Jika tidak tersedia, tandai sumber sebagai `UNAVAILABLE`.
 
 ---
+
+## 4.7 Planned Public APIs (M15)
+
+Checked on 2026-12-01 with `curl` and an `Origin` header; re-verify in Chromium before marking them supported in §2.2. Decisions: `TASKS.md` D18–D21.
+
+### Jobicy
+
+- Endpoint: `https://jobicy.com/api/jobs` (the older `/api/v2/remote-jobs` is legacy). CORS: `Access-Control-Allow-Origin: *`.
+- Parameters: `count` (1–100), `cursor`, `geo`, `industry`, `tag`, `level`, `type`. Only the last 7 days are returned.
+- Terms: credit Jobicy as the source, send apply links to the Jobicy job page, mark closed jobs unavailable, start an automated pass at most once per hour. Storing and caching is allowed with credit.
+- Plan: one request per run with `count=100`; minimum interval 60 minutes; `expiryDate` becomes `expiresAt`.
+
+### Arbeitnow
+
+- Endpoint: `https://www.arbeitnow.com/api/job-board-api`. CORS: `Access-Control-Allow-Origin: *`. Response header `x-ratelimit-limit: 50`.
+- Documented parameter: `visa_sponsorship`. Pagination via `links.next`.
+- Terms: commercial use of the API needs a paid agreement; a personal, non-commercial app may use the free API. No attribution rule is published; the listing URL is still used for applying.
+- Content: mostly on-site jobs in Germany, often in German; `location` is a city only. Disabled by default; the country is not inferred.
+- Plan: page 1 only per run; minimum interval 60 minutes.
+
+### Remotive
+
+- Endpoint: `https://remotive.com/api/remote-jobs`. CORS: `Access-Control-Allow-Origin: *`.
+- Parameters: `category`, `company_name`, `search`, `limit`.
+- Terms: link back to the Remotive URL and name Remotive as the source; about 4 requests a day, more than 2 per minute are blocked; jobs are delayed 24 hours; do not resubmit jobs to other job sites.
+- Content: the free feed returned 15 jobs on 2026-12-01.
+- Plan: one request per run; minimum interval 6 hours; `tags` used as skills; free-text `salary` parsed only when unambiguous.
+
+### Not supported: Himalayas and Working Nomads
+
+`https://himalayas.app/jobs/api` and `https://www.workingnomads.com/api/exposed_jobs/` answer requests but send no `Access-Control-Allow-Origin` header, so the browser blocks the response (§12). They need a backend or proxy, which is not approved.
 
 ## 5. Source Configuration
 
