@@ -953,7 +953,7 @@ Collect jobs from the Greenhouse, Lever and Ashby career boards of companies the
 
 - [x] D27–D31 approved.
 - [x] Companies can be added by board name and are validated before saving.
-- [ ] Jobs from each available provider are collected in Chromium, locally and on Netlify. _(local preview done 2026-12-01; Netlify deploy preview pending)_
+- [x] Jobs from each available provider are collected in Chromium, locally and on Netlify. _(local preview and PR #3 deploy preview, 2026-12-01)_
 - [x] A failing company or source never stops the others.
 - [x] All checks pass and documentation matches the implementation.
 

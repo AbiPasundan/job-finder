@@ -26,7 +26,7 @@
 - [x] M12 — Import, Export, and Data Recovery
 - [x] M13 — Testing and Stabilization
 - [ ] M14 — Deployment
-- [ ] M17 — Company Job Boards _(implemented; Netlify deploy preview check pending)_
+- [x] M17 — Company Job Boards
 - [x] M18 — Role-Aware Matching
 - [ ] M19 — Adzuna _(proposal, awaiting approval)_
 
@@ -1166,7 +1166,7 @@ Not integrated: rejected by the user on 2026-12-01 (D25).
 
 # 18. M17 — Company Job Boards (Greenhouse, Lever, Ashby)
 
-**Status:** Implemented and verified locally; the Netlify deploy preview check is still open (§18.8). D27–D31 approved by the user on 2026-12-01.
+**Status:** Completed and verified on the PR #3 deploy preview. D27–D31 approved by the user on 2026-12-01.
 
 **Goal:** Collect jobs directly from the career boards of companies the user chooses, through the public job-board APIs of Greenhouse, Lever and Ashby, without a backend and without API keys.
 
@@ -1242,7 +1242,7 @@ Sources (2026-12-01): `docs.greenhouse.io/job-board.html`, `github.com/lever/pos
 ## 18.8 Validation
 
 - [x] Each of the three sources collects real jobs in Chromium from the local production preview (CORS and CSP), with at least two companies each. _(2026-12-01, added through the Sources page: GitLab 242 + Airbnb 192, Spotify 103 + Palantir 299, Ramp 181 + Notion 177; run COMPLETED; no console errors)_
-- [ ] Each collects on the Netlify deploy preview.
+- [x] Each collects on the Netlify deploy preview. _(PR #3 preview, 2026-12-01: GitLab 242, Spotify 103, Ramp 181 jobs, all ACTIVE; the browser contacted only the preview origin and the CORS-enabled APIs; Discover 103 of 940 by default; 1 recommendation at ≥ 85; no console errors)_
 - [x] One bad company token yields `PARTIAL`, never stops other companies or sources. _(adapter tests; an unknown board is also refused on add, verified in Chromium)_
 - [x] TypeScript, ESLint, Prettier, unit, browser and E2E tests pass; production build succeeds.
 
