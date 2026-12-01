@@ -17,6 +17,8 @@ test('should list saved jobs, search them and remove one without deleting it', a
 	await expect(jobs).toHaveCount(1);
 
 	await page.getByRole('button', { name: 'Saved: Senior Svelte Developer' }).click();
+	// The toast appears once the change is stored; reloading earlier can lose it on slow runners.
+	await expect(page.getByText('Job removed from saved jobs.')).toBeVisible();
 	await page.reload();
 	await expect(page.getByText('No jobs match your search')).toBeVisible();
 	await page.goto('/discover');
