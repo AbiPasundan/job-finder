@@ -111,7 +111,7 @@ describe('loadDashboard', () => {
 				recommendation: 'GOOD_MATCH',
 				eligibilityStatus: 'UNKNOWN',
 				exclusionReasons: [],
-				matchedSkills: [],
+				matchedSkills: ['React'],
 				missingSkills: [],
 				positiveReasons: [],
 				negativeReasons: [],

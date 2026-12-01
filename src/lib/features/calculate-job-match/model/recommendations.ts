@@ -9,7 +9,8 @@ export const DEFAULT_RECOMMENDATION_SCORE = 70;
 const CLOSED_STATUSES: JobStatus[] = ['NOT_INTERESTED', 'REJECTED'];
 
 /**
- * Best matches: scored results at or above the user's minimum score, without hard-filter
+ * Best matches: scored results at or above the user's minimum score, sharing at least one skill
+ * with the candidate, without hard-filter
  * exclusions or eligibility blockers, highest score first (MATCHING_RULES.md §9, §17). When the
  * user turns off unknown information, unknown eligibility and low confidence are left out too.
  * Results without a score are never presented as recommendations.
@@ -28,6 +29,8 @@ export function selectRecommendations(
 			return (
 				result.score !== null &&
 				result.score >= minimum &&
+				// Location and employment type alone fit any remote job: require a shared skill.
+				result.matchedSkills.length > 0 &&
 				result.exclusionReasons.length === 0 &&
 				result.eligibilityStatus !== 'NOT_ELIGIBLE' &&
 				!(

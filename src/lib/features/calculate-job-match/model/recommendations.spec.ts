@@ -10,6 +10,7 @@ const result = (jobId: string, score: number | null, extra: Partial<MatchResult>
 		exclusionReasons: [],
 		eligibilityStatus: 'UNKNOWN',
 		confidence: { level: 'MEDIUM' },
+		matchedSkills: ['React'],
 		...extra
 	}) as MatchResult;
 
@@ -66,5 +67,11 @@ describe('selectRecommendations', () => {
 				includeUnknownInformation: false
 			}).map((r) => r.jobId)
 		).toEqual(['a']);
+	});
+
+	it('should leave out jobs that share no skill with the candidate', () => {
+		// A remote job with no recognised skills can score 100 on location alone.
+		const noSkills = [result('a', 100, { matchedSkills: [] }), result('b', 75)];
+		expect(selectRecommendations(noSkills, statuses).map((r) => r.jobId)).toEqual(['b']);
 	});
 });
