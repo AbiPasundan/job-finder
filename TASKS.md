@@ -1083,12 +1083,12 @@ Himalayas and Working Nomads were evaluated and are **out of scope**: their APIs
 ## 16.8 Validation
 
 - [x] Each new source collects jobs in a real Chromium browser from the local production preview (CORS and CSP). _(2026-12-01: all five sources HTTP 200, 500 jobs found, no console errors)_
-- [ ] Each new source collects jobs on the Netlify deploy. _(blocked: the `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` repository secrets are not set, so no deploy exists yet)_
+- [x] Each new source collects jobs on the Netlify deploy. _(PR #2 deploy preview, 2026-12-01: Jobicy, Remotive and Arbeitnow HTTP 200, collected, no app console errors)_
 - [x] A failing new source does not stop the other sources.
 - [x] Remotive is requested at most once per 6 hours across automatic and manual runs.
 - [x] TypeScript, ESLint, Prettier, unit, browser and E2E tests pass; production build succeeds.
 
-**Milestone complete when:** The three sources collect real jobs in production (pending the Netlify secrets), respect their rate limits and attribution terms, and expired jobs are marked.
+**Milestone complete when:** The three sources collect real jobs on Netlify, respect their rate limits and attribution terms, and expired jobs are marked.
 
 ---
 

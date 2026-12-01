@@ -889,11 +889,11 @@ Collect jobs from Jobicy, Arbeitnow and Remotive through their public JSON APIs,
 
 ### Acceptance Criteria
 
-- [ ] The three sources collect real jobs in Chromium, locally and on the Netlify deploy.
-- [ ] Per-source minimum intervals are respected; a skipped source is not reported as failed.
-- [ ] A failing new source does not stop the other sources.
-- [ ] Attribution and link-back requirements are met.
-- [ ] Expired jobs are marked and not recommended.
+- [x] The three sources collect real jobs in Chromium, locally and on the Netlify deploy.
+- [x] Per-source minimum intervals are respected; a skipped source is not reported as failed.
+- [x] A failing new source does not stop the other sources.
+- [x] Attribution and link-back requirements are met.
+- [x] Expired jobs are marked and not recommended.
 - [x] All checks pass and documentation matches the implementation.
 
 ---
