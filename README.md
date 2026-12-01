@@ -3,7 +3,8 @@
 Personal, local-first job discovery and matching application. It collects jobs from supported
 sources, normalizes and deduplicates them, scores them against your candidate profile with a
 deterministic rule-based engine, and tracks saved jobs and applications. All data stays in the
-browser (IndexedDB); there is no backend and no account.
+browser (IndexedDB); there is no account and no application backend. The only server code is
+a stateless relay function for job APIs that browsers cannot call directly (see Job sources).
 
 Product and technical specifications live in the Markdown documents at the repository root
 (`PRD.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `MATCHING_RULES.md`, `COLLECTION_STRATEGY.md`, …).
@@ -51,6 +52,7 @@ src/
     ├── features/  User actions and business capabilities
     ├── entities/  Domain models, validation, repositories, entity UI
     └── shared/    Generic UI kit, infrastructure and utilities
+netlify/functions/ Job feed relay (Netlify Function; also served by `vite dev`/`preview`)
 tests/e2e/         Playwright end-to-end tests (mocked job feeds)
 tests/deployed/    Smoke tests run against a deployed site
 ```
@@ -134,6 +136,11 @@ deploys the previous code again.
 | ---------------- | --------------- | --------------------------------------------------------------------- |
 | Remote OK        | Public JSON API | Supported (verified from the browser, CORS allowed)                   |
 | We Work Remotely | Public RSS feed | Supported (verified from the browser, CORS allowed)                   |
+| Jobicy           | Public JSON API | Supported; requested at most once an hour                             |
+| Remotive         | Public JSON API | Supported; requested at most every 6 hours, small free feed           |
+| Arbeitnow        | Public JSON API | Supported, off by default (mostly on-site jobs in Europe)             |
+| Himalayas        | Public JSON API | Supported through the job feed relay (no CORS); cached 30 minutes     |
+| Working Nomads   | —               | Not integrated: undocumented endpoint, unclear terms (D25)            |
 | LinkedIn         | —               | Not supported: no permitted automated method; manual search link only |
 | Glints           | —               | Not supported: as above                                               |
 | Indeed           | —               | Not supported: as above                                               |
@@ -141,7 +148,7 @@ deploys the previous code again.
 
 ## Limitations
 
-- **Collection runs only while the app is open.** There is no backend; automatic collection is
+- **Collection runs only while the app is open.** No server collects for you; automatic collection is
   checked at startup, when the tab becomes visible, gains focus or comes back online, and every
   minute while visible (default interval 30 minutes).
 - **Data lives in this browser only.** IndexedDB belongs to the browser profile and device;

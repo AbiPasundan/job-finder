@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { applicationRepository } from '#entities/application';
 import { candidateProfileRepository } from '#entities/candidate-profile';
 import { jobRepository, jobSourceRecordRepository, type Job } from '#entities/job';
-import { jobSourceRepository } from '#entities/job-source';
+import { JOB_SOURCE_SLUGS, jobSourceRepository } from '#entities/job-source';
 import { resumeRepository } from '#entities/resume';
 import { db } from '#shared/lib/database';
 import { createId } from '#shared/lib/id';
@@ -292,5 +292,27 @@ describe('backup and restore', () => {
 		await applyImport(preview);
 		expect(await jobRepository.count()).toBe(1);
 		expect((await jobRepository.getById(recollected.id))?.status).toBe('APPLIED');
+	});
+
+	it('should restore a backup made before M15 and seed the newer sources (D18, D22)', async () => {
+		await seed();
+		const exported = JSON.parse(await (await createJsonExport()).text());
+		const sources = exported.data.jobSources as { slug: string }[];
+		expect(sources.map((source) => source.slug)).toEqual(expect.arrayContaining(['jobicy']));
+		// A pre-M15 backup holds only the six original sources.
+		exported.data.jobSources = sources.filter(
+			(source) => !['jobicy', 'arbeitnow', 'remotive', 'himalayas'].includes(source.slug)
+		);
+		await reset();
+
+		const plan = await planImport(
+			await file(new Blob([JSON.stringify(exported)], { type: 'application/json' }))
+		);
+		// Every source is matched by slug; none is rejected for being unknown or missing.
+		expect(plan.summary.jobSources).toMatchObject({ keptLocal: 6, rejected: 0 });
+		await applyImport(plan);
+		const restored = await jobSourceRepository.ensureDefaults();
+		expect(restored.map((source) => source.slug)).toEqual([...JOB_SOURCE_SLUGS]);
+		expect(restored.find((source) => source.slug === 'arbeitnow')?.isEnabled).toBe(false);
 	});
 });

@@ -10,6 +10,7 @@
 		"eslint.config.js",
 		"prettier.config.js",
 		"playwright.config.ts",
-		"tests"
+		"tests",
+		"netlify"
 	]
 }

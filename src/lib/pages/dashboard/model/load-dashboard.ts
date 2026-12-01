@@ -5,8 +5,7 @@ import { jobRepository, type Job } from '#entities/job';
 import { jobPreferenceRepository } from '#entities/job-preference';
 import { jobSourceRepository, type JobSource } from '#entities/job-source';
 import { matchResultRepository, type MatchResult } from '#entities/match-result';
-import { selectRecommendations } from '#features/calculate-job-match';
-import type { JobStatus } from '#shared/types';
+import { selectRecommendations, type RecommendableJob } from '#features/calculate-job-match';
 
 export const NEW_JOB_DAYS = 7;
 const LIST_SIZE = 5;
@@ -38,10 +37,10 @@ export async function loadDashboard(now = Date.now()): Promise<DashboardData> {
 	let newJobs = 0;
 	let savedJobs = 0;
 	let recentJobs: Job[] = [];
-	const statuses = new Map<string, JobStatus>();
+	const statuses = new Map<string, RecommendableJob>();
 	await jobRepository.each((job) => {
 		totalJobs += 1;
-		statuses.set(job.id, job.status);
+		statuses.set(job.id, { status: job.status, expiresAt: job.expiresAt });
 		if (Date.parse(job.firstCollectedAt) >= newSince) newJobs += 1;
 		if (job.status === 'SAVED') savedJobs += 1;
 		// Keep only the newest few while streaming.

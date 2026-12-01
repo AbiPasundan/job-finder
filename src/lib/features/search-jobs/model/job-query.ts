@@ -1,4 +1,4 @@
-import { getPublishedAt, jobRepository, type Job } from '#entities/job';
+import { getPublishedAt, isJobExpired, jobRepository, type Job } from '#entities/job';
 import {
 	EMPLOYMENT_TYPES,
 	JOB_STATUSES,
@@ -26,6 +26,8 @@ export interface JobQuery {
 	/** Minimum yearly salary in US dollars; 0 means no salary filter. */
 	minSalary: number;
 	postedWithin: PostedWithin;
+	/** Off by default: expired jobs the user has not acted on are hidden (TASKS.md D24). */
+	showExpired: boolean;
 	sort: JobSort;
 }
 
@@ -39,6 +41,7 @@ export const DEFAULT_JOB_QUERY: JobQuery = {
 	statuses: [],
 	minSalary: 0,
 	postedWithin: 'any',
+	showExpired: false,
 	sort: 'newest'
 };
 
@@ -66,6 +69,7 @@ export function parseJobQuery(params: Pick<URLSearchParams, 'get' | 'getAll'>): 
 		postedWithin: (POSTED_WITHIN as readonly string[]).includes(postedWithin)
 			? (postedWithin as PostedWithin)
 			: 'any',
+		showExpired: params.get('expired') === '1',
 		sort: (JOB_SORTS as readonly string[]).includes(sort) ? (sort as JobSort) : 'newest'
 	};
 }
@@ -79,6 +83,7 @@ export function serializeJobQuery(query: JobQuery): URLSearchParams {
 	if (query.country) params.set('country', query.country);
 	if (query.minSalary > 0) params.set('minSalary', String(query.minSalary));
 	if (query.postedWithin !== 'any') params.set('posted', query.postedWithin);
+	if (query.showExpired) params.set('expired', '1');
 	if (query.sort !== 'newest') params.set('sort', query.sort);
 	return params;
 }
@@ -107,6 +112,8 @@ const contains = (text: string | undefined, term: string) =>
 
 /** Whether one job passes every part of the query. */
 export function matchesJobQuery(job: Job, query: JobQuery, now = Date.now()): boolean {
+	// Saved, applied and other jobs the user acted on always stay visible once expired.
+	if (!query.showExpired && job.status === 'NEW' && isJobExpired(job, now)) return false;
 	const terms = query.q.toLowerCase().split(/\s+/).filter(Boolean);
 	if (terms.length > 0) {
 		const haystack = [

@@ -1,14 +1,21 @@
 import { collectionRunRepository } from '#entities/collection-run';
+import { jobSourceRepository } from '#entities/job-source';
+import { isCollectable, isSourceDue } from '../lib/collection-manager';
 import { collection } from './collection.svelte';
 import { collectionSettings } from './collection-settings';
 
 const TICK_MS = 60_000;
 
-/** True when the last run started at least one interval ago, or there was none. */
+/**
+ * True when the last run started at least one interval ago, or there was none, unless every
+ * enabled source is still inside its own minimum interval.
+ */
 export async function isCollectionDue(now = Date.now()): Promise<boolean> {
 	const { intervalMinutes } = collectionSettings.read();
 	const [last] = await collectionRunRepository.listRecent(1);
-	return !last || Date.parse(last.startedAt) + intervalMinutes * 60_000 <= now;
+	if (last && Date.parse(last.startedAt) + intervalMinutes * 60_000 > now) return false;
+	const enabled = (await jobSourceRepository.getAll()).filter(isCollectable);
+	return enabled.length === 0 || enabled.some((source) => isSourceDue(source, now));
 }
 
 /**

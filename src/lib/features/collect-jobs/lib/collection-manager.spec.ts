@@ -12,6 +12,12 @@ import { makeJobInput } from './test-jobs';
 beforeEach(async () => {
 	await db.delete();
 	await db.open();
+	// Most tests cover the two original feeds; newer sources are enabled only where tested.
+	for (const source of await jobSourceRepository.ensureDefaults()) {
+		if (['jobicy', 'remotive', 'himalayas'].includes(source.slug)) {
+			await jobSourceRepository.update(source.id, { isEnabled: false, status: 'PAUSED' });
+		}
+	}
 });
 
 function adapter(sourceId: JobSourceSlug, collect: JobSourceAdapter['collect']): JobSourceAdapter {
@@ -182,5 +188,62 @@ describe('collectJobs', () => {
 		});
 		await collectJobs({ registry: createSourceRegistry([okRemoteOk, failingWwr]) });
 		expect((await collectionRunRepository.getById(stale.id))?.status).toBe('CANCELLED');
+	});
+
+	describe('minimum interval per source', () => {
+		const okRemotive = adapter('remotive', async () => completed('remotive', 1));
+
+		async function enableRemotive() {
+			const remotive = await jobSourceRepository.findBySlug('remotive');
+			await jobSourceRepository.update(remotive!.id, { isEnabled: true, status: 'ACTIVE' });
+		}
+
+		it('should skip a source inside its interval and keep collecting the others', async () => {
+			await enableRemotive();
+			const registry = createSourceRegistry([okRemoteOk, okRemotive, failingWwr]);
+			const first = await collectJobs({ registry });
+			expect(first.statistics.totalSources).toBe(3);
+			const remotive = await jobSourceRepository.findBySlug('remotive');
+			const waitMs =
+				Date.parse(remotive!.nextCollectionAt!) - Date.parse(remotive!.lastCollectedAt!);
+			expect(waitMs).toBe(360 * 60_000);
+			// Sources without a published limit get no waiting time.
+			expect((await jobSourceRepository.findBySlug('remoteok'))?.nextCollectionAt).toBeUndefined();
+
+			const progress: [string, string][] = [];
+			const second = await collectJobs({
+				registry,
+				onprogress: (source, state) => progress.push([source.slug, state])
+			});
+			expect(second.statistics.totalSources).toBe(2);
+			expect(progress).toContainEqual(['remotive', 'SKIPPED']);
+			// Skipping does not change the source's health.
+			expect(await jobSourceRepository.findBySlug('remotive')).toMatchObject({ status: 'ACTIVE' });
+		});
+
+		it('should wait after a failed attempt too', async () => {
+			await enableRemotive();
+			const failing = adapter('remotive', async () => {
+				throw new CollectionFailure('RATE_LIMITED', 'Remotive is rate limiting.', {
+					recoverable: true
+				});
+			});
+			await collectJobs({ registry: createSourceRegistry([okRemoteOk, failing, failingWwr]) });
+			expect((await jobSourceRepository.findBySlug('remotive'))?.nextCollectionAt).toBeDefined();
+		});
+
+		it('should explain when every requested source is waiting, without starting a run', async () => {
+			await enableRemotive();
+			const remotive = await jobSourceRepository.findBySlug('remotive');
+			const registry = createSourceRegistry([okRemotive]);
+			await collectJobs({ registry, sourceIds: [remotive!.id] });
+			const runs = await collectionRunRepository.count();
+
+			await expect(collectJobs({ registry, sourceIds: [remotive!.id] })).rejects.toMatchObject({
+				code: 'CONFLICT',
+				userMessage: expect.stringContaining('Try again after')
+			});
+			expect(await collectionRunRepository.count()).toBe(runs);
+		});
 	});
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MatchResult } from '#entities/match-result';
 import type { JobStatus } from '#shared/types';
-import { selectRecommendations } from './recommendations';
+import { selectRecommendations, type RecommendableJob } from './recommendations';
 
 const result = (jobId: string, score: number | null, extra: Partial<MatchResult> = {}) =>
 	({
@@ -14,14 +14,18 @@ const result = (jobId: string, score: number | null, extra: Partial<MatchResult>
 		...extra
 	}) as MatchResult;
 
-const statuses = new Map<string, JobStatus>([
-	['a', 'NEW'],
-	['b', 'SAVED'],
-	['c', 'NEW'],
-	['d', 'NOT_INTERESTED'],
-	['e', 'NEW'],
-	['f', 'NEW']
-]);
+const statuses = new Map<string, RecommendableJob>(
+	(
+		[
+			['a', 'NEW'],
+			['b', 'SAVED'],
+			['c', 'NEW'],
+			['d', 'NOT_INTERESTED'],
+			['e', 'NEW'],
+			['f', 'NEW']
+		] as [string, JobStatus][]
+	).map(([id, status]) => [id, { status }])
+);
 
 describe('selectRecommendations', () => {
 	const results = [
@@ -73,5 +77,15 @@ describe('selectRecommendations', () => {
 		// A remote job with no recognised skills can score 100 on location alone.
 		const noSkills = [result('a', 100, { matchedSkills: [] }), result('b', 75)];
 		expect(selectRecommendations(noSkills, statuses).map((r) => r.jobId)).toEqual(['b']);
+	});
+
+	it('should leave out expired jobs', () => {
+		const now = Date.parse('2026-12-01T12:00:00.000Z');
+		const jobs = new Map<string, RecommendableJob>([
+			['a', { status: 'NEW', expiresAt: '2026-11-30T23:59:59.000Z' }],
+			['b', { status: 'NEW', expiresAt: '2026-12-31T23:59:59.000Z' }]
+		]);
+		const results = [result('a', 90), result('b', 80)];
+		expect(selectRecommendations(results, jobs, undefined, now).map((r) => r.jobId)).toEqual(['b']);
 	});
 });

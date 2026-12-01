@@ -110,6 +110,12 @@
 						{source.lastCollectedAt ? formatDate(source.lastCollectedAt) : 'Never'}
 					</dd>
 				</div>
+				{#if source.nextCollectionAt && Date.parse(source.nextCollectionAt) > Date.now()}
+					<div class="flex gap-2">
+						<dt class="text-muted">Next allowed</dt>
+						<dd class="text-foreground">{formatDate(source.nextCollectionAt)}</dd>
+					</div>
+				{/if}
 				{#if source.lastError}
 					<div class="flex gap-2 sm:col-span-2">
 						<dt class="text-muted">Last error</dt>

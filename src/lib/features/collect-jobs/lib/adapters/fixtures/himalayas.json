@@ -1,0 +1,47 @@
+{
+	"source": "himalayas",
+	"fetchedAt": "2026-12-01T09:00:00.000Z",
+	"jobs": [
+		{
+			"title": "Svelte Platform Engineer",
+			"excerpt": "Own the Svelte platform.",
+			"companyName": "Acme Corp",
+			"companySlug": "acme",
+			"employmentType": "Full Time",
+			"minSalary": 120000,
+			"maxSalary": 150000,
+			"salaryPeriod": "annual",
+			"seniority": ["Mid-level"],
+			"currency": "USD",
+			"locationRestrictions": [],
+			"timezoneRestrictions": [],
+			"categories": ["Software-Engineer", "Frontend-Developer"],
+			"parentCategories": [],
+			"description": "<p>Own the <b>Svelte</b> platform with TypeScript.</p>",
+			"pubDate": 1796086654,
+			"expiryDate": 1801270653,
+			"applicationLink": "https://himalayas.app/companies/acme/jobs/svelte-platform-engineer?utm_source=himalayas&utm_medium=api",
+			"guid": "https://himalayas.app/companies/acme/jobs/svelte-platform-engineer"
+		},
+		{
+			"title": "Contract Data Analyst",
+			"companyName": "Globex",
+			"employmentType": "Contractor",
+			"minSalary": null,
+			"maxSalary": null,
+			"seniority": ["Manager"],
+			"locationRestrictions": ["Germany"],
+			"categories": [],
+			"description": "<p>Analyse data.</p>",
+			"pubDate": 1796000000,
+			"expiryDate": 1796000100,
+			"applicationLink": "https://himalayas.app/companies/globex/jobs/contract-data-analyst",
+			"guid": "https://himalayas.app/companies/globex/jobs/contract-data-analyst"
+		},
+		{
+			"title": "No Apply Link",
+			"companyName": "Hooli",
+			"guid": "https://himalayas.app/companies/hooli/jobs/no-apply-link"
+		}
+	]
+}

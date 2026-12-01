@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionRunRepository } from '#entities/collection-run';
+import { jobSourceRepository } from '#entities/job-source';
 import { db } from '#shared/lib/database';
 import { isCollectionDue } from './collection-scheduler';
 
@@ -37,5 +38,15 @@ describe('isCollectionDue', () => {
 		await runStartedAt('2026-11-27T11:45:00.000Z');
 		expect(await isCollectionDue(now)).toBe(false);
 		expect(await isCollectionDue(now + 15 * 60_000)).toBe(true);
+	});
+
+	it('should not be due while every enabled source is inside its minimum interval', async () => {
+		const sources = await jobSourceRepository.ensureDefaults();
+		const later = new Date(now + 60 * 60_000).toISOString();
+		for (const source of sources.filter((source) => source.isEnabled)) {
+			await jobSourceRepository.update(source.id, { nextCollectionAt: later });
+		}
+		expect(await isCollectionDue(now)).toBe(false);
+		expect(await isCollectionDue(now + 60 * 60_000)).toBe(true);
 	});
 });

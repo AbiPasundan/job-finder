@@ -31,7 +31,8 @@
 		COMPLETED: 'Completed',
 		PARTIAL: 'Completed with skipped listings',
 		FAILED: 'Failed',
-		CANCELLED: 'Cancelled'
+		CANCELLED: 'Cancelled',
+		SKIPPED: 'Skipped: collected recently'
 	} as const;
 
 	const formatDate = (value: string) =>

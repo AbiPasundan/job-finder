@@ -1,0 +1,35 @@
+{
+	"data": [
+		{
+			"slug": "backend-developer-berlin-100001",
+			"company_name": "Initech",
+			"title": "Senior Backend Developer (m/w/d)",
+			"description": "<p>Build APIs with <b>Go</b> and PostgreSQL.</p>",
+			"remote": true,
+			"url": "https://www.arbeitnow.com/jobs/companies/initech/backend-developer-berlin-100001",
+			"tags": ["Software Development"],
+			"job_types": ["Indefinite contract (unbefristeter arbeitsvertrag)", "Full time"],
+			"location": "Berlin",
+			"created_at": 1796081441
+		},
+		{
+			"slug": "werkstudent-munich-100002",
+			"company_name": "Umbrella",
+			"title": "Werkstudent Marketing",
+			"description": "",
+			"remote": false,
+			"url": "https://www.arbeitnow.com/jobs/companies/umbrella/werkstudent-munich-100002",
+			"tags": [],
+			"job_types": ["Befristeter arbeitsvertrag"],
+			"location": "Munich",
+			"created_at": 1796000000
+		},
+		{
+			"slug": "no-title-100003",
+			"company_name": "Hooli",
+			"url": "https://www.arbeitnow.com/jobs/companies/hooli/no-title-100003"
+		}
+	],
+	"links": { "next": "https://www.arbeitnow.com/api/job-board-api?page=2" },
+	"meta": { "current_page": 1 }
+}

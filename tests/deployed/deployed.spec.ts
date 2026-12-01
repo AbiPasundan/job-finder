@@ -21,6 +21,11 @@ function collectErrors(page: Page): string[] {
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	page.on('console', (message) => {
+		// Netlify injects its "Powered by Netlify" badge on free plans as an `about:srcdoc` iframe
+		// whose inline script our CSP blocks; Netlify documents that nothing else is affected
+		// (docs.netlify.com/manage/projects/powered-by-netlify-badge). The app creates no srcdoc
+		// frames, so every other error still fails the test.
+		if (message.location().url === 'about:srcdoc') return;
 		if (message.type() === 'error') errors.push(message.text());
 	});
 	return errors;
@@ -64,6 +69,30 @@ test('should collect from the live supported sources', async ({ page }) => {
 	// The startup collection runs on its own; a COMPLETED or PARTIAL run proves CORS and CSP allow it.
 	await expect(lastRun).toContainText(/Completed|Partially completed/, { timeout: 90_000 });
 	await expect(lastRun).not.toContainText('Found 0');
+});
+
+test('should relay Himalayas through the cached job feed function only', async ({
+	page,
+	request
+}) => {
+	const first = await request.get('/api/feeds/himalayas');
+	expect(first.status()).toBe(200);
+	const body = await first.json();
+	expect(body.source).toBe('himalayas');
+	expect(body.jobs.length).toBeGreaterThan(0);
+	// The CDN shares one response, so a repeat request does not reach Himalayas again.
+	const second = await request.get('/api/feeds/himalayas');
+	expect(second.headers()['cache-status'] ?? '').toMatch(/hit/i);
+
+	// Not an open proxy, and the SPA fallback does not answer for the relay.
+	expect((await request.get('/api/feeds/workingnomads')).status()).toBe(404);
+	expect((await request.get('/api/feeds/himalayas?url=https://example.com')).status()).toBe(200);
+
+	await page.goto('/sources');
+	await expect(page.getByTestId('last-run')).toContainText(/Completed|Partially completed/, {
+		timeout: 90_000
+	});
+	await expect(page.getByRole('article', { name: 'Himalayas' })).not.toContainText('Never');
 });
 
 test('should keep data in IndexedDB and read a PDF CV under the production policy', async ({

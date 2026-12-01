@@ -133,6 +133,13 @@
 				options={POSTED_OPTIONS}
 				onchange={(event) => update({ postedWithin: event.currentTarget.value as PostedWithin })}
 			/>
+			{#if !hideStatuses}
+				<Checkbox
+					label="Show expired jobs"
+					checked={query.showExpired}
+					onchange={(event) => update({ showExpired: event.currentTarget.checked })}
+				/>
+			{/if}
 
 			<fieldset class="flex flex-col gap-2">
 				<legend class="mb-2 text-sm font-medium text-foreground">Source</legend>

@@ -12,7 +12,8 @@ import { filterJobs } from './filter-jobs';
 import { persistJobs, type PersistStatistics } from './persist-jobs';
 import { runAdapter, sourceRegistry, type SourceRegistry } from './source-registry';
 
-export type SourceProgress = 'COLLECTING' | 'COMPLETED' | 'PARTIAL' | 'FAILED' | 'CANCELLED';
+export type SourceProgress =
+	'COLLECTING' | 'COMPLETED' | 'PARTIAL' | 'FAILED' | 'CANCELLED' | 'SKIPPED';
 
 export interface CollectOptions {
 	signal?: AbortSignal;
@@ -33,6 +34,17 @@ interface SourceOutcome {
 let running = false;
 
 export const isCollectionRunning = () => running;
+
+/** Enabled sources with a permitted integration. */
+export const isCollectable = (source: JobSource) =>
+	source.isEnabled && SOURCE_CATALOG[source.slug].isSupported;
+
+/** False while a source's minimum interval since its last attempt has not passed (D19). */
+export const isSourceDue = (source: JobSource, now = Date.now()) =>
+	!source.nextCollectionAt || Date.parse(source.nextCollectionAt) <= now;
+
+const formatTime = (value: string) =>
+	new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
 /** Runs `task` for every item with at most `limit` in flight. */
 async function eachLimited<T>(items: T[], limit: number, task: (item: T) => Promise<void>) {
@@ -98,10 +110,16 @@ async function collectSource(
 		});
 	}
 	const failed = result.status === 'FAILED';
+	// Failed attempts count too: the limit protects the source, whatever the outcome.
+	const minInterval = SOURCE_CATALOG[source.slug].minIntervalMinutes;
+	const nextCollectionAt = minInterval
+		? new Date(Date.parse(now) + minInterval * 60_000).toISOString()
+		: undefined;
 	// The user may have paused the source while it was collecting; that choice wins.
 	const current = await jobSourceRepository.getById(source.id);
 	await jobSourceRepository.update(source.id, {
 		...(failed ? {} : { lastCollectedAt: now }),
+		nextCollectionAt,
 		lastError: result.errors[0]?.message,
 		...(current?.isEnabled === false ? {} : { status: failed ? 'ERROR' : 'ACTIVE' })
 	});
@@ -146,17 +164,24 @@ export async function collectJobs(options: CollectOptions = {}): Promise<Collect
 
 async function run(options: CollectOptions): Promise<CollectionRun> {
 	const { signal, sourceIds, onprogress, concurrency = 2 } = options;
-	const sources = (await jobSourceRepository.ensureDefaults()).filter(
-		(source) =>
-			source.isEnabled &&
-			SOURCE_CATALOG[source.slug].isSupported &&
-			(!sourceIds || sourceIds.includes(source.id))
+	const enabled = (await jobSourceRepository.ensureDefaults()).filter(
+		(source) => isCollectable(source) && (!sourceIds || sourceIds.includes(source.id))
 	);
-	if (sources.length === 0) {
+	if (enabled.length === 0) {
 		throw new AppError('VALIDATION_ERROR', 'No enabled source to collect from', {
 			userMessage: 'Enable at least one source to collect jobs.'
 		});
 	}
+	const now = Date.now();
+	const sources = enabled.filter((source) => isSourceDue(source, now));
+	const waiting = enabled.filter((source) => !isSourceDue(source, now));
+	if (sources.length === 0) {
+		const next = waiting.map((source) => source.nextCollectionAt!).sort()[0];
+		throw new AppError('CONFLICT', 'Every enabled source is inside its minimum interval', {
+			userMessage: `These sources were collected recently and limit how often they can be requested. Try again after ${formatTime(next)}.`
+		});
+	}
+	for (const source of waiting) onprogress?.(source, 'SKIPPED');
 
 	const startedAt = getCurrentTimestamp();
 	// Holding the lock means no other run is active: a RUNNING run was left by a closed tab.

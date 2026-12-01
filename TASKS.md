@@ -1009,7 +1009,159 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ---
 
-# 16. Cross-Phase Requirements
+# 16. M15 — Additional Public Job Sources
+
+**Goal:** Collect jobs from Jobicy, Arbeitnow and Remotive through their public JSON APIs, without a backend and within each source's published terms and rate limits.
+
+**Dependencies:** M14. Approved by the user on 2026-12-01 (Decision Log D18).
+
+**Verified on 2026-12-01** (`curl` with an `Origin` header; to be re-verified in Chromium during implementation):
+
+| Source    | Endpoint                                      | CORS                             | Terms that apply                                                                                                            |
+| --------- | --------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Jobicy    | `https://jobicy.com/api/jobs`                 | `Access-Control-Allow-Origin: *` | Credit Jobicy, apply links go to the Jobicy job page, mark closed jobs unavailable, at most one automated pass per hour     |
+| Arbeitnow | `https://www.arbeitnow.com/api/job-board-api` | `Access-Control-Allow-Origin: *` | Free for non-commercial use; `x-ratelimit-limit: 50`                                                                        |
+| Remotive  | `https://remotive.com/api/remote-jobs`        | `Access-Control-Allow-Origin: *` | Link back and name Remotive as the source, at most ~4 requests a day, jobs delayed 24 h, no resubmitting to other job sites |
+
+Himalayas and Working Nomads were evaluated and are **out of scope**: their APIs send no CORS header, so a browser cannot read them (Known Limitations).
+
+## 16.1 Source Registration
+
+- [x] Add `jobicy`, `arbeitnow` and `remotive` to `JOB_SOURCE_SLUGS` (append only; existing values unchanged).
+- [x] Add catalog entries in `source-catalog.ts` (name, `JSON_API`, website URL, capabilities, default enabled state per D20).
+- [x] Confirm `ensureDefaults` seeds the new sources for existing databases without touching existing source settings.
+- [x] Confirm backups made before M15 still import, and backups made after M15 contain the new sources. _(test in `backup.spec.ts`)_
+- [x] Register the three adapters in `source-registry.ts`.
+- [x] Add the three origins to the CSP `connect-src` in `vite.config.ts`.
+
+## 16.2 Per-Source Minimum Interval (D19)
+
+- [x] Add `minIntervalMinutes` to `SourceDefinition`: Jobicy 60, Arbeitnow 60, Remotive 360; Remote OK and We Work Remotely unchanged (none).
+- [x] The collection manager skips a source whose `lastCollectedAt` is newer than its minimum interval, for automatic and manual runs.
+- [x] A skipped source is reported as skipped (with the time it can run again), not as a failure, and does not change its health status.
+- [x] Tests: skip inside the interval, collect after it, other sources unaffected.
+
+## 16.3 Jobicy Adapter
+
+- [x] One request per run: `GET /api/jobs?count=100` (the feed returns only the last 7 days; no cursor paging in M15).
+- [x] Map `jobTitle`, `companyName`, `jobDescription` (sanitized HTML), `jobGeo` (location; "Anywhere" means worldwide), `jobType` (employment type), `jobLevel` (experience level, "Any" means unknown), `pubDate`, `expiryDate` → `expiresAt`, `salaryMin`/`salaryMax`/`salaryCurrency`/`salaryPeriod` when present.
+- [x] `applicationUrl` is the Jobicy `url` (link-back requirement). External ID is `id`.
+- [x] Skills detected with the shared skill vocabulary from `jobIndustry`, title and description.
+- [x] Recorded fixture and adapter tests (valid feed, missing fields, invalid items rejected, HTTP errors).
+
+## 16.4 Arbeitnow Adapter
+
+- [x] One request per run: page 1 of `/api/job-board-api` (rate limit 50; no paging in M15).
+- [x] Map `title`, `company_name`, `description` (sanitized HTML), `location` (city only; country left unknown, not inferred), `remote` → work mode, `job_types`, `tags`, `created_at` (Unix seconds) → published date.
+- [x] `applicationUrl` is the Arbeitnow `url`. External ID is `slug`.
+- [x] Unrecognised `job_types` (often German, e.g. "Unbefristeter arbeitsvertrag") map to `UNKNOWN`, never guessed.
+- [x] Recorded fixture and adapter tests.
+
+## 16.5 Remotive Adapter
+
+- [x] One request per run: `GET /api/remote-jobs` (no `limit`, the free feed is small).
+- [x] Map `title`, `company_name`, `description` (sanitized HTML), `candidate_required_location`, `job_type` (`full_time`, `contract`, …), `publication_date`, `category`.
+- [x] `tags` are used as skills after normalization with the shared vocabulary.
+- [x] `salary` is free text: parse only an unambiguous range or amount with a currency; otherwise keep it in raw data only.
+- [x] `applicationUrl` is the Remotive `url`; the job page and cards name Remotive as the source (already shown for every source; verify).
+- [x] Recorded fixture and adapter tests.
+
+## 16.6 Expired Jobs (Jobicy terms; applies to every source)
+
+- [x] Jobs whose `expiresAt` is in the past show an "Expired" badge on cards and the job page.
+- [x] Expired jobs are left out of recommendations.
+- [x] Expired jobs are never deleted; user-managed fields stay unchanged.
+- [x] Tests for the expiry rule.
+
+## 16.7 Documentation
+
+- [x] `COLLECTION_STRATEGY.md`: move the three sources from "Planned" to verified implementation status, with mapping decisions.
+- [x] `DATA_MODEL.md` and `DEVELOPMENT_GUIDELINES.md`: update the `slug` union.
+- [x] `ARCHITECTURE.md`: list the new adapter files.
+- [x] `README.md`: supported sources.
+
+## 16.8 Validation
+
+- [x] Each new source collects jobs in a real Chromium browser from the local production preview (CORS and CSP). _(2026-12-01: all five sources HTTP 200, 500 jobs found, no console errors)_
+- [x] Each new source collects jobs on the Netlify deploy. _(PR #2 deploy preview, 2026-12-01: Jobicy, Remotive and Arbeitnow HTTP 200, collected, no app console errors)_
+- [x] A failing new source does not stop the other sources.
+- [x] Remotive is requested at most once per 6 hours across automatic and manual runs.
+- [x] TypeScript, ESLint, Prettier, unit, browser and E2E tests pass; production build succeeds.
+
+**Milestone complete when:** The three sources collect real jobs on Netlify, respect their rate limits and attribution terms, and expired jobs are marked.
+
+---
+
+# 17. M16 — Server-Relayed Job Sources (Himalayas, Working Nomads)
+
+**Goal:** Collect jobs from Himalayas through a small Netlify Function, because its API blocks browser requests. Working Nomads is not integrated (D25, rejected).
+
+**Dependencies:** M15. Backend component approved by the user on 2026-12-01 (D22); Himalayas API documentation and terms re-checked before implementation (`COLLECTION_STRATEGY.md` §4.8).
+
+**Why a function is needed (verified 2026-12-01):** the same `fetch` that works in Node.js (`test.js`, `test-working-nomads.js`) fails in Chromium with _"blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource"_. Node.js does not enforce CORS; browsers do. Himalayas' API documentation also states that browser-side requests are blocked and calls must come from a backend.
+
+| Source         | Endpoint                                          | Page size | Terms                                                                                                                                                                                                                     |
+| -------------- | ------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Himalayas      | `https://himalayas.app/jobs/api` (cursor paging)  | 20        | Documented public API; commercial use allowed; link to the job on Himalayas; `applicationLink` unchanged for Apply; do not pass jobs on to other job boards; remove expired jobs; cache responses (cached ≥ 1 h upstream) |
+| Working Nomads | `https://www.workingnomads.com/api/exposed_jobs/` | 36 jobs   | **Undocumented** endpoint; no API terms found; site terms forbid using the service "to build a competitive product or service" (D25)                                                                                      |
+
+## 17.1 Job Feed Function (D22, D23)
+
+- [x] Netlify Function `netlify/functions/job-feed.ts` (web-standard `Request → Response`), route `/api/feeds/:source` via `config.path`.
+- [x] Fixed allowlist: only `himalayas`; every other value returns 404. Upstream URLs and parameters are hard-coded: the function is not an open proxy and accepts no URL, query or body from the client.
+- [x] GET only; no cookies, no candidate data, no keywords are sent (filtering stays local), so the function learns nothing about the user.
+- [x] Himalayas: follow `nextCursor` for up to 5 pages (100 jobs) per call, sequentially; stop early on an empty page.
+- [x] Validate that each upstream response is JSON of the expected shape; return 502 with a short reason otherwise. Pass through 429 with `Retry-After`.
+- [x] Upstream timeout (15 s per request) and a response size limit.
+- [x] `Netlify-CDN-Cache-Control: public, durable, max-age=1800` on success, so all visitors share one upstream walk per 30 minutes and listings stay at most ~1.5 h old (Himalayas caches ≥ 1 h itself); errors are not cached.
+- [x] Unit tests for the handler with mocked upstream responses (allowlist, paging, errors, headers).
+
+## 17.2 Local Development, Preview and Tests
+
+- [x] A Vite plugin serves `/api/feeds/*` from the same handler in `vite dev` and `vite preview`, so local runs and E2E behave like Netlify without `netlify dev`.
+- [x] E2E tests mock `/api/feeds/**` like the other feeds; they never reach the live sites.
+
+## 17.3 Deployment
+
+- [x] `netlify.toml`: functions directory and Node version for functions.
+- [x] CI deploy steps pass `--functions netlify/functions` (deploys currently upload only `build` with `--no-build`); verify the function is bundled. _(`netlify functions:build` with the CI's CLI 27.20.1: one function, `job-feed`, route `/api/feeds/:source`, Node.js 24; the spec moved out of the folder because every file there is deployed)_
+- [x] Type-check and lint the function in CI.
+- [x] Verify on the deploy preview: `/api/feeds/himalayas` returns jobs, the second request is served from the CDN cache, unknown sources return 404, the SPA fallback does not shadow `/api/feeds/*`. _(PR #2 preview, 2026-12-01: 100 jobs; `"Netlify Durable"; hit` then `"Netlify Edge"; hit`, ttl ≈ 30 min; `workingnomads` 404; client `?url=` ignored; CI smoke test passed)_
+
+## 17.4 Himalayas Adapter
+
+- [x] Slug `himalayas`; catalog entry (`JSON_API` via relay, enabled by default, minimum interval 60 minutes).
+- [x] Adapter fetches `/api/feeds/himalayas` (same origin; no CSP change).
+- [x] Map `title`, `companyName`, `description` (sanitized HTML), `locationRestrictions` (empty list = worldwide), `employmentType`, `seniority`, `minSalary`/`maxSalary`/`currency`/`salaryPeriod`, `categories` (skill detection), `pubDate`/`expiryDate` (Unix seconds).
+- [x] `externalId` is `guid`; `applicationUrl` is `applicationLink`, unchanged (Himalayas terms).
+- [x] Fixture and adapter tests.
+
+## 17.5 Expired Jobs Hidden from Discovery (D24)
+
+- [x] Discover hides expired jobs by default, with a "Show expired jobs" filter; saved jobs and applications always stay visible.
+- [x] Expired jobs are never deleted (data-integrity rule); this meets Himalayas' "remove expired jobs" for what the user sees.
+
+## 17.6 Working Nomads
+
+Not integrated: rejected by the user on 2026-12-01 (D25).
+
+## 17.7 Documentation
+
+- [x] `TECH_STACK.md`, `ARCHITECTURE.md`: the app is still local-first; one stateless relay function exists, holds no data and no secrets.
+- [x] `COLLECTION_STRATEGY.md` §2.2, §4.8 and §12; `DATA_MODEL.md` slugs; `README.md` sources and local development.
+
+## 17.8 Validation
+
+- [x] Himalayas collects jobs in Chromium from the local production preview through the relay. _(2026-12-01: relay returned 100 unique jobs; full run found 415 jobs; the browser never contacted himalayas.app; no console errors)_
+- [x] Himalayas collects jobs on the Netlify deploy preview. _(416 jobs found in one run; browser contacted only the preview origin and the CORS-enabled feeds; Apply uses `applicationLink`; no app console errors)_
+- [x] Function failures, 404s and 429s show as a source error and never stop other sources.
+- [x] All checks pass; production build and function bundle succeed.
+
+**Milestone complete when:** Himalayas jobs are collected through the relay in production, cached for an hour, with no user data leaving the browser.
+
+---
+
+# 18. Cross-Phase Requirements
 
 These requirements apply throughout development.
 
@@ -1058,7 +1210,7 @@ These requirements apply throughout development.
 
 ---
 
-# 17. Task Execution Rules for Claude Code
+# 19. Task Execution Rules for Claude Code
 
 ## One Task at a Time
 
@@ -1121,7 +1273,7 @@ Identify the next logical unchecked task.
 
 ---
 
-# 18. Current Development State
+# 20. Current Development State
 
 Update this section as implementation progresses.
 
@@ -1153,26 +1305,36 @@ Update the status table based on actual implementation progress, not estimates.
 Rulings made where the specification documents disagree or leave a gap. Each one names what was
 chosen and why; tell Claude Code if any should be reversed.
 
-| ID  | Decision                                                                                                                                                                                                                                | Why                                                                                                                                                                                                                                               |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | All milestones M1–M14 run in one autonomous execution. Deployment, paid resources, a backend and destructive operations still stop for approval.                                                                                        | `prompt.md` §7/§17 and `AUTONOMOUS_WORKFLOW.md` give up-front approval to continue; `CLAUDE.md` §5.2 asked to stop after every phase.                                                                                                             |
-| D2  | FSD layers live in `src/lib/<layer>`.                                                                                                                                                                                                   | `COMPONENTS.md` §3–4 and `DEVELOPMENT_GUIDELINES.md` §4.5 place them there; `ARCHITECTURE.md` §3 shows `src/<layer>`. Layer rules are identical in both.                                                                                          |
-| D3  | Cross-slice imports use Node subpath aliases (`#shared/ui`, `#entities/job`, …) that resolve only to a slice's `index.ts`.                                                                                                              | SvelteKit 3 removed `$lib` and deprecates `kit.alias`, so the `$pages/...` / `$lib/...` examples in the docs cannot be used as written.                                                                                                           |
-| D4  | Routes: `/`, `/discover`, `/jobs/[id]`, `/recommendations`, `/saved`, `/applications`, `/cv`, `/preferences`, `/sources`, `/sources/history`, `/settings`.                                                                              | `JOB_FINDER_APP_FLOW.md` §6 is the navigation authority; `ARCHITECTURE.md` §4.1 and `COMPONENTS.md` §4 list different paths. Collection History has no sidebar item in `DESIGN.md`, so it is nested under Sources.                                |
-| D5  | Svelte component files are PascalCase.                                                                                                                                                                                                  | `CLAUDE.md` §7.4, `COMPONENTS.md` and `DEVELOPMENT_GUIDELINES.md` §8; `ARCHITECTURE.md` §13 says kebab-case.                                                                                                                                      |
-| D6  | Component tests run in Vitest browser mode (`vitest-browser-svelte`, real Chromium), not Testing Library + jsdom.                                                                                                                       | It is the existing project configuration, which `TESTING.md` §3 lets take precedence.                                                                                                                                                             |
-| D7  | Icons come from `@lucide/svelte`.                                                                                                                                                                                                       | `lucide-svelte` (named in `TECH_STACK.md`) is the Svelte 4 package; `@lucide/svelte` is the same library for Svelte 5.                                                                                                                            |
-| D8  | Inter is self-hosted through `@fontsource-variable/inter`.                                                                                                                                                                              | `DESIGN.md` requires Inter; a font CDN would send requests to a third party.                                                                                                                                                                      |
-| D9  | The sidebar omits the "Pro Subscription" card and the logout button. The version badge shows the real package version and the Recommendations badge the real count. The bell links to Collection History and the help icon to Settings. | Payments and authentication are out of scope (`PRD.md` §4.2) and fabricated numbers are forbidden. The "AI Career Engine" subtitle is kept from `DESIGN.md` although the MVP has no AI features.                                                  |
-| D10 | The UI follows the text of `DESIGN.md`; light theme only.                                                                                                                                                                               | No Stitch/Figma file or link exists in the repository, so pixel-level comparison against the original design was not possible.                                                                                                                    |
-| D11 | Matching weights are Skills 35, Experience 20, Location 20, Employment type 15, Salary 10.                                                                                                                                              | `MATCHING_RULES.md` is the matching authority; `TECH_STACK.md` §12 and `JOB_FINDER_APP_FLOW.md` §5 list a different table (Education/Language).                                                                                                   |
-| D12 | All domain data, including source configuration and job preferences, is stored in IndexedDB. localStorage holds only UI and application settings.                                                                                       | `DATA_MODEL.md` §1.2 and `prompt.md` §3; `PRD.md` §8 lists sources and preferences under localStorage.                                                                                                                                            |
-| D13 | CV files are limited to 10 MB and must match the PDF or DOCX file signature, not only the extension and MIME type.                                                                                                                      | No document defines the limit (`ERROR_HANDLING.md` §7 only requires one); 10 MB covers text CVs with images. The signature check follows "never assume a file is safe because of its extension".                                                  |
-| D14 | `CandidateProfile` gained optional `links`, `certifications` and `projects`. Projects are kept apart from work experience.                                                                                                              | `PRD.md` §6.3 and `JOB_FINDER_APP_FLOW.md` require them; `DATA_MODEL.md` did not list them. Optional, non-indexed fields need no database migration. Separate projects keep personal work from counting as employment (`MATCHING_RULES.md` §5.3). |
-| D15 | CV parsing is rule-based (section headings, date ranges, contact patterns and a skill vocabulary in `entities/skill`), for English and Indonesian CVs.                                                                                  | Deterministic and local; no CV data leaves the browser and AI is out of scope. Unrecognised layouts yield fewer suggestions, never invented ones, and every suggestion is reviewed before saving.                                                 |
-| D16 | Backups are ZIP files made with `fflate` (backup.json + original CV files, stored uncompressed). A JSON-only export exists and is labelled as excluding CV files. Import merges and never deletes.                                      | DATA_MODEL.md §12.2 asks for ZIP to include CV files; ZIP reading and writing is not trivial to hand-roll safely, and `fflate` is small, dependency-free and browser-ready (TECH_STACK.md: dependencies only for a concrete requirement).         |
-| D17 | Hosting moved from Cloudflare Pages to Netlify. GitHub Actions runs all checks and deploys with the Netlify CLI: previews for pull requests, production for `main`, only after checks pass.                                             | Requested by the user on 2026-11-27. Deploying from Actions guarantees that only the tested build ships; Netlify Git builds stay off to avoid a second, unchecked build.                                                                          |
+| ID  | Decision                                                                                                                                                                                                                                | Why                                                                                                                                                                                                                                                |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | All milestones M1–M14 run in one autonomous execution. Deployment, paid resources, a backend and destructive operations still stop for approval.                                                                                        | `prompt.md` §7/§17 and `AUTONOMOUS_WORKFLOW.md` give up-front approval to continue; `CLAUDE.md` §5.2 asked to stop after every phase.                                                                                                              |
+| D2  | FSD layers live in `src/lib/<layer>`.                                                                                                                                                                                                   | `COMPONENTS.md` §3–4 and `DEVELOPMENT_GUIDELINES.md` §4.5 place them there; `ARCHITECTURE.md` §3 shows `src/<layer>`. Layer rules are identical in both.                                                                                           |
+| D3  | Cross-slice imports use Node subpath aliases (`#shared/ui`, `#entities/job`, …) that resolve only to a slice's `index.ts`.                                                                                                              | SvelteKit 3 removed `$lib` and deprecates `kit.alias`, so the `$pages/...` / `$lib/...` examples in the docs cannot be used as written.                                                                                                            |
+| D4  | Routes: `/`, `/discover`, `/jobs/[id]`, `/recommendations`, `/saved`, `/applications`, `/cv`, `/preferences`, `/sources`, `/sources/history`, `/settings`.                                                                              | `JOB_FINDER_APP_FLOW.md` §6 is the navigation authority; `ARCHITECTURE.md` §4.1 and `COMPONENTS.md` §4 list different paths. Collection History has no sidebar item in `DESIGN.md`, so it is nested under Sources.                                 |
+| D5  | Svelte component files are PascalCase.                                                                                                                                                                                                  | `CLAUDE.md` §7.4, `COMPONENTS.md` and `DEVELOPMENT_GUIDELINES.md` §8; `ARCHITECTURE.md` §13 says kebab-case.                                                                                                                                       |
+| D6  | Component tests run in Vitest browser mode (`vitest-browser-svelte`, real Chromium), not Testing Library + jsdom.                                                                                                                       | It is the existing project configuration, which `TESTING.md` §3 lets take precedence.                                                                                                                                                              |
+| D7  | Icons come from `@lucide/svelte`.                                                                                                                                                                                                       | `lucide-svelte` (named in `TECH_STACK.md`) is the Svelte 4 package; `@lucide/svelte` is the same library for Svelte 5.                                                                                                                             |
+| D8  | Inter is self-hosted through `@fontsource-variable/inter`.                                                                                                                                                                              | `DESIGN.md` requires Inter; a font CDN would send requests to a third party.                                                                                                                                                                       |
+| D9  | The sidebar omits the "Pro Subscription" card and the logout button. The version badge shows the real package version and the Recommendations badge the real count. The bell links to Collection History and the help icon to Settings. | Payments and authentication are out of scope (`PRD.md` §4.2) and fabricated numbers are forbidden. The "AI Career Engine" subtitle is kept from `DESIGN.md` although the MVP has no AI features.                                                   |
+| D10 | The UI follows the text of `DESIGN.md`; light theme only.                                                                                                                                                                               | No Stitch/Figma file or link exists in the repository, so pixel-level comparison against the original design was not possible.                                                                                                                     |
+| D11 | Matching weights are Skills 35, Experience 20, Location 20, Employment type 15, Salary 10.                                                                                                                                              | `MATCHING_RULES.md` is the matching authority; `TECH_STACK.md` §12 and `JOB_FINDER_APP_FLOW.md` §5 list a different table (Education/Language).                                                                                                    |
+| D12 | All domain data, including source configuration and job preferences, is stored in IndexedDB. localStorage holds only UI and application settings.                                                                                       | `DATA_MODEL.md` §1.2 and `prompt.md` §3; `PRD.md` §8 lists sources and preferences under localStorage.                                                                                                                                             |
+| D13 | CV files are limited to 10 MB and must match the PDF or DOCX file signature, not only the extension and MIME type.                                                                                                                      | No document defines the limit (`ERROR_HANDLING.md` §7 only requires one); 10 MB covers text CVs with images. The signature check follows "never assume a file is safe because of its extension".                                                   |
+| D14 | `CandidateProfile` gained optional `links`, `certifications` and `projects`. Projects are kept apart from work experience.                                                                                                              | `PRD.md` §6.3 and `JOB_FINDER_APP_FLOW.md` require them; `DATA_MODEL.md` did not list them. Optional, non-indexed fields need no database migration. Separate projects keep personal work from counting as employment (`MATCHING_RULES.md` §5.3).  |
+| D15 | CV parsing is rule-based (section headings, date ranges, contact patterns and a skill vocabulary in `entities/skill`), for English and Indonesian CVs.                                                                                  | Deterministic and local; no CV data leaves the browser and AI is out of scope. Unrecognised layouts yield fewer suggestions, never invented ones, and every suggestion is reviewed before saving.                                                  |
+| D16 | Backups are ZIP files made with `fflate` (backup.json + original CV files, stored uncompressed). A JSON-only export exists and is labelled as excluding CV files. Import merges and never deletes.                                      | DATA_MODEL.md §12.2 asks for ZIP to include CV files; ZIP reading and writing is not trivial to hand-roll safely, and `fflate` is small, dependency-free and browser-ready (TECH_STACK.md: dependencies only for a concrete requirement).          |
+| D17 | Hosting moved from Cloudflare Pages to Netlify. GitHub Actions runs all checks and deploys with the Netlify CLI: previews for pull requests, production for `main`, only after checks pass.                                             | Requested by the user on 2026-11-27. Deploying from Actions guarantees that only the tested build ships; Netlify Git builds stay off to avoid a second, unchecked build.                                                                           |
+| D18 | M15 adds Jobicy, Arbeitnow and Remotive. Himalayas and Working Nomads are not added.                                                                                                                                                    | Requested by the user on 2026-12-01. All three send `Access-Control-Allow-Origin: *` and publish free APIs; Himalayas and Working Nomads send no CORS header and would need a backend or proxy, which is not approved.                             |
+| D19 | Sources can declare a minimum interval between requests (Jobicy 60 min, Arbeitnow 60 min, Remotive 6 h), enforced for manual and automatic runs.                                                                                        | The app-wide interval defaults to 30 minutes; Remotive allows about 4 requests a day and Jobicy one automated pass per hour. A per-source limit respects them without slowing the other sources.                                                   |
+| D20 | Jobicy and Remotive are enabled by default; Arbeitnow is disabled by default.                                                                                                                                                           | Arbeitnow lists mostly on-site jobs in Germany (about 10% remote in a 2026-12-01 sample), often in German; users who want them can turn it on.                                                                                                     |
+| D21 | Arbeitnow listings keep the city only; the country is not inferred.                                                                                                                                                                     | The API gives only a city name. Assuming Germany would be a guess and could make eligibility look known when it is not.                                                                                                                            |
+| D22 | **Approved by the user on 2026-12-01.** A single Netlify Function relays job APIs that block browser requests. The app stays local-first: the function is stateless, stores nothing, holds no secrets and receives no user data.        | Browsers enforce CORS and Himalayas sends no CORS header; its documentation says to call it from a backend or serverless function. A same-origin relay is the smallest server component that works and runs on the existing Netlify hosting (D17). |
+| D23 | The relay accepts only a fixed list of sources with hard-coded upstream URLs and caches successful responses on the Netlify CDN for 30 minutes (`durable`); errors are never cached.                                                    | An open proxy could be abused to reach any site. Himalayas caches its responses for an hour or more, so 30 minutes adds little delay (listings at most ~1.5 h old) while keeping upstream traffic to two walks per hour for all users.             |
+| D24 | Expired jobs are hidden from Discover by default (a filter shows them); they are never deleted, and saved or applied jobs stay visible.                                                                                                 | Himalayas' terms ask to remove expired jobs; deleting would break the data-integrity rules and user-managed fields.                                                                                                                                |
+| D25 | **Rejected by the user on 2026-12-01.** Working Nomads is not integrated.                                                                                                                                                               | Its endpoint is public but undocumented, no API terms exist, and its site terms forbid using the service to build a competitive product; it holds only ~36 jobs.                                                                                   |
+| D26 | When a Himalayas listing is merged into a job first collected from another source (same company, title and known location), the job keeps that source's apply link; the Himalayas listing stays linked under Sources.                   | Merging never overwrites existing job data (`CLAUDE.md` §8). Jobs created from Himalayas always use `applicationLink` unchanged, as its terms require. Revisit if the terms are read to cover merged listings.                                     |
 
 ## Known Limitations
 
 - The original Stitch/Figma designs were not available; see D10.
+- Himalayas is collected through a server-side relay because its API sends no CORS header (D22–D23). Working Nomads is not integrated (D25).

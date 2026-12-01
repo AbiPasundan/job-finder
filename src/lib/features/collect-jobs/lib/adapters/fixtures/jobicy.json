@@ -1,0 +1,47 @@
+{
+	"apiVersion": "2.4.1",
+	"friendlyNotice": "Thanks for using Jobicy API! Please ensure Jobicy is clearly credited with a direct link to the source.",
+	"jobCount": 3,
+	"jobs": [
+		{
+			"id": 200001,
+			"url": "https://jobicy.com/jobs/200001-senior-svelte-engineer",
+			"jobSlug": "200001-senior-svelte-engineer",
+			"jobTitle": "Svelte Engineer",
+			"companySlug": "acme",
+			"companyName": "Acme Corp",
+			"jobIndustry": ["Software Engineering"],
+			"jobType": ["Full-Time"],
+			"jobGeo": "Anywhere",
+			"jobLevel": "Senior",
+			"jobExcerpt": "Build the web app with Svelte.",
+			"jobDescription": "<p>Build the web app with <b>Svelte</b> and TypeScript.</p>",
+			"pubDate": "2026-11-30T17:16:48+00:00",
+			"expiryDate": "2026-12-30T23:59:59+00:00",
+			"salaryMin": 80000,
+			"salaryMax": 113000,
+			"salaryCurrency": "USD",
+			"salaryPeriod": "yearly"
+		},
+		{
+			"id": 200002,
+			"url": "https://jobicy.com/jobs/200002-support-specialist",
+			"jobTitle": "Junior Support Specialist",
+			"companyName": "Globex",
+			"jobType": ["Part-Time"],
+			"jobGeo": "USA",
+			"jobLevel": "Any",
+			"jobDescription": "<p>Help customers.</p>",
+			"pubDate": "2026-11-29T09:00:00+00:00",
+			"salaryMin": 50,
+			"salaryMax": 20,
+			"salaryCurrency": "USD",
+			"salaryPeriod": "hourly"
+		},
+		{
+			"id": 200003,
+			"url": "https://jobicy.com/jobs/200003-no-company",
+			"jobTitle": "Missing Company"
+		}
+	]
+}

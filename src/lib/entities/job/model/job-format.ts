@@ -69,6 +69,10 @@ export function formatSalary(salary: Job['salary']): string | undefined {
 	return `${range}${PERIOD_SUFFIX[salary.period]}${salary.isEstimated ? ' (estimated)' : ''}`;
 }
 
+/** True once the source's closing date has passed. Expired jobs are kept, never deleted. */
+export const isJobExpired = (job: Pick<Job, 'expiresAt'>, now = Date.now()) =>
+	job.expiresAt !== undefined && Date.parse(job.expiresAt) <= now;
+
 /** When the job was published, or when it was first collected if the source gave no date. */
 export const getPublishedAt = (job: Pick<Job, 'postedAt' | 'firstCollectedAt'>) =>
 	job.postedAt ?? job.firstCollectedAt;

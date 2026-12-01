@@ -2,8 +2,11 @@ import { candidateProfileRepository } from '#entities/candidate-profile';
 import { jobRepository, type Job } from '#entities/job';
 import { jobPreferenceRepository } from '#entities/job-preference';
 import { matchResultRepository, type MatchResult } from '#entities/match-result';
-import { DEFAULT_RECOMMENDATION_SCORE, selectRecommendations } from '#features/calculate-job-match';
-import type { JobStatus } from '#shared/types';
+import {
+	DEFAULT_RECOMMENDATION_SCORE,
+	selectRecommendations,
+	type RecommendableJob
+} from '#features/calculate-job-match';
 
 export interface RecommendationsData {
 	hasProfile: boolean;
@@ -16,9 +19,9 @@ export interface RecommendationsData {
 
 /** All recommended jobs, best match first (MATCHING_RULES.md §9, §17). */
 export async function loadRecommendations(): Promise<RecommendationsData> {
-	const statuses = new Map<string, JobStatus>();
+	const statuses = new Map<string, RecommendableJob>();
 	await jobRepository.each((job) => {
-		statuses.set(job.id, job.status);
+		statuses.set(job.id, { status: job.status, expiresAt: job.expiresAt });
 	});
 	const [profile, preference] = await Promise.all([
 		candidateProfileRepository.getActive(),

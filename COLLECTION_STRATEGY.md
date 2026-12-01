@@ -77,14 +77,19 @@ Tidak semua platform dapat diintegrasikan dengan tingkat kemudahan yang sama.
 
 Gunakan assessment berikut sebagai baseline implementasi MVP.
 
-| Platform         | Preferred Method                          | MVP Status |
-| ---------------- | ----------------------------------------- | ---------- |
-| Remote OK        | Public JSON API                           | Supported  |
-| We Work Remotely | Public RSS Feed                           | Supported  |
-| LinkedIn         | Official authorized integration only      | Restricted |
-| Indeed           | Approved API or authorized integration    | Restricted |
-| Glints           | Approved public integration, if available | Restricted |
-| Wellfound        | Authorized integration, if available      | Restricted |
+| Platform         | Preferred Method                          | MVP Status     |
+| ---------------- | ----------------------------------------- | -------------- |
+| Remote OK        | Public JSON API                           | Supported      |
+| We Work Remotely | Public RSS Feed                           | Supported      |
+| LinkedIn         | Official authorized integration only      | Restricted     |
+| Indeed           | Approved API or authorized integration    | Restricted     |
+| Glints           | Approved public integration, if available | Restricted     |
+| Wellfound        | Authorized integration, if available      | Restricted     |
+| Jobicy           | Public JSON API                           | Supported      |
+| Arbeitnow        | Public JSON API                           | Supported      |
+| Remotive         | Public JSON API                           | Supported      |
+| Himalayas        | Public JSON API via server relay          | Supported      |
+| Working Nomads   | Undocumented JSON, no CORS                | Rejected (D25) |
 
 Status `Restricted` berarti adapter tidak boleh melakukan scraping secara otomatis tanpa dasar izin yang jelas.
 
@@ -111,10 +116,14 @@ Status integrasi harus dibedakan dari status proses collection.
 
 Verified against the live endpoints from a real Chromium browser (no proxy):
 
-| Source           | Endpoint                                     | CORS                             | Result               |
-| ---------------- | -------------------------------------------- | -------------------------------- | -------------------- |
-| Remote OK        | `https://remoteok.com/api`                   | `Access-Control-Allow-Origin: *` | Collected, no errors |
-| We Work Remotely | `https://weworkremotely.com/remote-jobs.rss` | `Access-Control-Allow-Origin: *` | Collected, no errors |
+| Source           | Endpoint                                                  | CORS                             | Result                                           |
+| ---------------- | --------------------------------------------------------- | -------------------------------- | ------------------------------------------------ |
+| Remote OK        | `https://remoteok.com/api`                                | `Access-Control-Allow-Origin: *` | Collected, no errors                             |
+| We Work Remotely | `https://weworkremotely.com/remote-jobs.rss`              | `Access-Control-Allow-Origin: *` | Collected, no errors                             |
+| Jobicy           | `https://jobicy.com/api/jobs?count=100`                   | `Access-Control-Allow-Origin: *` | Collected, no errors (2026-12-01)                |
+| Arbeitnow        | `https://www.arbeitnow.com/api/job-board-api`             | `Access-Control-Allow-Origin: *` | Collected, no errors (2026-12-01)                |
+| Remotive         | `https://remotive.com/api/remote-jobs`                    | `Access-Control-Allow-Origin: *` | Collected, no errors (2026-12-01)                |
+| Himalayas        | `/api/feeds/himalayas` → `https://himalayas.app/jobs/api` | None; same-origin relay          | Collected, no errors (2026-12-01, local preview) |
 
 Implementation decisions (code: `src/lib/features/collect-jobs/`):
 
@@ -626,6 +635,60 @@ Jika tidak tersedia, tandai sumber sebagai `UNAVAILABLE`.
 
 ---
 
+## 4.7 Jobicy, Arbeitnow and Remotive (M15)
+
+Verified on 2026-12-01 from Chromium against the production build and its CSP (§2.2). Decisions: `TASKS.md` D18–D21. Code: `src/lib/features/collect-jobs/lib/adapters/`.
+
+**Minimum interval per source (D19):** `SourceDefinition.minIntervalMinutes`. After every attempt, failed ones included, the collection manager sets `nextCollectionAt`; until then the source is skipped (reported as "Skipped: collected recently", health unchanged). When every requested source is waiting, a manual run explains when it can run again and the scheduler does not start a run.
+
+### Jobicy
+
+- Endpoint: `https://jobicy.com/api/jobs` (the older `/api/v2/remote-jobs` is legacy). CORS: `Access-Control-Allow-Origin: *`.
+- Parameters: `count` (1–100), `cursor`, `geo`, `industry`, `tag`, `level`, `type`. Only the last 7 days are returned.
+- Terms: credit Jobicy as the source, send apply links to the Jobicy job page, mark closed jobs unavailable, start an automated pass at most once per hour. Storing and caching is allowed with credit.
+- Implementation: one request per run with `count=100`; minimum interval 60 minutes; `expiryDate` becomes `expiresAt`; `jobLevel` gives the experience level ("Any" falls back to the title); structured salary with `yearly`/`monthly`/`hourly`/`daily` periods; a reversed range drops the salary, not the listing.
+
+### Arbeitnow
+
+- Endpoint: `https://www.arbeitnow.com/api/job-board-api`. CORS: `Access-Control-Allow-Origin: *`. Response header `x-ratelimit-limit: 50`.
+- Documented parameter: `visa_sponsorship`. Pagination via `links.next`.
+- Terms: commercial use of the API needs a paid agreement; a personal, non-commercial app may use the free API. No attribution rule is published; the listing URL is still used for applying.
+- Content: mostly on-site jobs in Germany, often in German; `location` is a city only. Disabled by default; the country is not inferred.
+- Implementation: page 1 only per run; minimum interval 60 minutes; `remote: false` maps to work mode `UNKNOWN` (it covers hybrid too); job types in English, German and French have their own mapping, e.g. "unbefristeter arbeitsvertrag" (permanent) is not read as a contract. Listings also come from the Netherlands, France, Switzerland and the UK.
+
+### Remotive
+
+- Endpoint: `https://remotive.com/api/remote-jobs`. CORS: `Access-Control-Allow-Origin: *`.
+- Parameters: `category`, `company_name`, `search`, `limit`.
+- Terms: link back to the Remotive URL and name Remotive as the source; about 4 requests a day, more than 2 per minute are blocked; jobs are delayed 24 hours; do not resubmit jobs to other job sites.
+- Content: the free feed returned 15 jobs on 2026-12-01.
+- Implementation: one request per run without retries (more than 2 requests a minute are blocked); minimum interval 6 hours; `tags` used as skills; `publication_date` has no time zone and is read as UTC; free-text `salary` parsed only for plain dollar amounts (`$57K - $67K`, `$14/hour`), with period `UNKNOWN` when none is stated.
+
+## 4.8 Himalayas through the Job Feed Relay (M16)
+
+Himalayas and Working Nomads answer requests but send no `Access-Control-Allow-Origin` header. Verified 2026-12-01: the same request succeeds from Node.js (which ignores CORS) and fails in Chromium with "blocked by CORS policy". Himalayas' own documentation says to call it "from your backend, a serverless function, or a build step". Decisions: `TASKS.md` D22–D25.
+
+### Job feed relay
+
+- Code: `netlify/functions/job-feed.ts`, route `/api/feeds/:source`, web-standard `Request → Response`. The same handler runs as a Netlify Function and inside `vite dev`/`vite preview` (plugin in `vite.config.ts`).
+- Not an open proxy: only `himalayas` is served; anything else returns 404 without contacting any site. Upstream URLs and parameters are hard-coded; client query parameters are ignored. GET and HEAD only.
+- No user data: the browser sends no keywords, CV or profile data; filtering stays local.
+- Errors: upstream timeout 15 s, 5 MB limit, invalid JSON or shape → 502, 429 passed through with `Retry-After`; errors are never cached (`Cache-Control: no-store`).
+- Caching and freshness: successful responses carry `Netlify-CDN-Cache-Control: public, durable, max-age=1800`; browsers always revalidate. Himalayas caches its own responses "for an hour or more", so listings are at most about 1.5 hours old and Himalayas receives at most two walks per hour for all users. Locally there is no CDN cache; the per-source minimum interval (60 minutes) limits requests.
+- Deployment: CI deploys with `--functions netlify/functions`; tests live outside that folder because every file in it becomes a function.
+
+### Himalayas
+
+- Endpoint: `https://himalayas.app/jobs/api`, `limit` max 20, paged with `cursor`/`nextCursor` ("repeat until a response has no nextCursor"); `offset` is deprecated and not used.
+- The relay reads up to 5 pages (100 newest jobs) per call and de-duplicates by `guid`.
+- Terms (Terms and Conditions for API Users, checked 2026-12-01): personal and commercial use allowed without asking; "Every Apply action for a job from Himalayas must use the applicationLink supplied by the API"; clearly identify Himalayas as the source with a visible link; show jobs only in your own app, never pass them to other job boards, Google Jobs or LinkedIn Jobs; cache where possible and "remove jobs once they expire".
+- Mapping: `applicationLink` is stored unchanged as `applicationUrl` (tracking parameters included); `guid` (the Himalayas job page) is the external ID and the "View original listing on Himalayas" link; empty `locationRestrictions` means worldwide, a single entry is that country; `seniority` gives the experience level; `categories` feed skill detection; `pubDate`/`expiryDate` are Unix seconds.
+- Expired jobs are hidden from Discover by default and never recommended; saved and applied jobs stay visible (D24).
+
+### Working Nomads: not integrated (D25)
+
+`https://www.workingnomads.com/api/exposed_jobs/` is undocumented (36 jobs on 2026-12-01), no API terms exist, and the site terms forbid using the service "to build a competitive product or service". The user rejected the integration on 2026-12-01.
+
 ## 5. Source Configuration
 
 Setiap sumber harus memiliki konfigurasi sendiri.
@@ -1057,6 +1120,7 @@ Request hanya dapat dibaca JavaScript browser jika server mengizinkan origin apl
 - Jangan mencoba mengakali CORS melalui browser flags.
 - Jika endpoint tidak dapat diakses dari browser, catat keterbatasannya.
 - Evaluasi penggunaan backend atau worker resmi yang memiliki dasar akses yang sah.
+- Implemented (M16): a same-origin relay function for documented public APIs that send no CORS header (§4.8). It is not a public CORS proxy: sources and upstream URLs are fixed.
 
 ### Future Infrastructure
 
