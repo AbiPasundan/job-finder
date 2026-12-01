@@ -1092,7 +1092,77 @@ Himalayas and Working Nomads were evaluated and are **out of scope**: their APIs
 
 ---
 
-# 17. Cross-Phase Requirements
+# 17. M16 — Server-Relayed Job Sources (Himalayas, Working Nomads)
+
+**Goal:** Collect jobs from Himalayas, and from Working Nomads if approved (D25), through a small Netlify Function, because their APIs block browser requests.
+
+**Dependencies:** M15. **Requires approval of a backend component (D22)** before implementation; `CLAUDE.md` §4.5 and §15 forbid an unplanned backend.
+
+**Why a function is needed (verified 2026-12-01):** the same `fetch` that works in Node.js (`test.js`, `test-working-nomads.js`) fails in Chromium with _"blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource"_. Node.js does not enforce CORS; browsers do. Himalayas' API documentation also states that browser-side requests are blocked and calls must come from a backend.
+
+| Source         | Endpoint                                          | Page size | Terms                                                                                                                                                                                                                     |
+| -------------- | ------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Himalayas      | `https://himalayas.app/jobs/api` (cursor paging)  | 20        | Documented public API; commercial use allowed; link to the job on Himalayas; `applicationLink` unchanged for Apply; do not pass jobs on to other job boards; remove expired jobs; cache responses (cached ≥ 1 h upstream) |
+| Working Nomads | `https://www.workingnomads.com/api/exposed_jobs/` | 36 jobs   | **Undocumented** endpoint; no API terms found; site terms forbid using the service "to build a competitive product or service" (D25)                                                                                      |
+
+## 17.1 Job Feed Function (D22, D23)
+
+- [ ] Netlify Function `netlify/functions/job-feed.ts` (web-standard `Request → Response`), route `/api/feeds/:source` via `config.path`.
+- [ ] Fixed allowlist: only `himalayas` (and `workingnomads` if approved); every other value returns 404. Upstream URLs and parameters are hard-coded: the function is not an open proxy and accepts no URL, query or body from the client.
+- [ ] GET only; no cookies, no candidate data, no keywords are sent (filtering stays local), so the function learns nothing about the user.
+- [ ] Himalayas: follow `nextCursor` for up to 5 pages (100 jobs) per call, sequentially; stop early on an empty page.
+- [ ] Validate that each upstream response is JSON of the expected shape; return 502 with a short reason otherwise. Pass through 429 with `Retry-After`.
+- [ ] Upstream timeout (15 s per request) and a response size limit.
+- [ ] `Netlify-CDN-Cache-Control: public, durable, max-age=3600` on success, so all visitors share one upstream request per hour; errors are not cached.
+- [ ] Unit tests for the handler with mocked upstream responses (allowlist, paging, errors, headers).
+
+## 17.2 Local Development, Preview and Tests
+
+- [ ] A Vite plugin serves `/api/feeds/*` from the same handler in `vite dev` and `vite preview`, so local runs and E2E behave like Netlify without `netlify dev`.
+- [ ] E2E tests mock `/api/feeds/**` like the other feeds; they never reach the live sites.
+
+## 17.3 Deployment
+
+- [ ] `netlify.toml`: functions directory and Node version for functions.
+- [ ] CI deploy steps pass `--functions netlify/functions` (deploys currently upload only `build` with `--no-build`); verify the function is bundled.
+- [ ] Type-check and lint the function in CI.
+- [ ] Verify on the deploy preview: `/api/feeds/himalayas` returns jobs, the second request is served from the CDN cache, unknown sources return 404, the SPA fallback does not shadow `/api/feeds/*`.
+
+## 17.4 Himalayas Adapter
+
+- [ ] Slug `himalayas`; catalog entry (`JSON_API` via relay, enabled by default, minimum interval 60 minutes).
+- [ ] Adapter fetches `/api/feeds/himalayas` (same origin; no CSP change).
+- [ ] Map `title`, `companyName`, `description` (sanitized HTML), `locationRestrictions` (empty list = worldwide), `employmentType`, `seniority`, `minSalary`/`maxSalary`/`currency`/`salaryPeriod`, `categories` (skill detection), `pubDate`/`expiryDate` (Unix seconds).
+- [ ] `externalId` is `guid`; `applicationUrl` is `applicationLink`, unchanged (Himalayas terms).
+- [ ] Fixture and adapter tests.
+
+## 17.5 Expired Jobs Hidden from Discovery (D24)
+
+- [ ] Discover hides expired jobs by default, with a "Show expired jobs" filter; saved jobs and applications always stay visible.
+- [ ] Expired jobs are never deleted (data-integrity rule); this meets Himalayas' "remove expired jobs" for what the user sees.
+
+## 17.6 Working Nomads Adapter (only if D25 is approved)
+
+- [ ] Slug `workingnomads`; catalog entry, **off by default**, minimum interval 60 minutes.
+- [ ] Map `title`, `company_name`, `description`, `location`, `category_name`, `tags` (comma-separated, used for skills), `pub_date`; `externalId` and `applicationUrl` are `url`.
+- [ ] Fixture and adapter tests.
+
+## 17.7 Documentation
+
+- [ ] `TECH_STACK.md`, `ARCHITECTURE.md`: the app is still local-first; one stateless relay function exists, holds no data and no secrets.
+- [ ] `COLLECTION_STRATEGY.md` §2.2, §4.8 and §12; `DATA_MODEL.md` slugs; `README.md` sources and local development.
+
+## 17.8 Validation
+
+- [ ] Each new source collects jobs in Chromium from the local preview and from the Netlify deploy.
+- [ ] Function failures, 404s and 429s show as a source error and never stop other sources.
+- [ ] All checks pass; production build and function bundle succeed.
+
+**Milestone complete when:** Himalayas jobs (and Working Nomads, if approved) are collected through the relay in production, cached for an hour, with no user data leaving the browser.
+
+---
+
+# 18. Cross-Phase Requirements
 
 These requirements apply throughout development.
 
@@ -1141,7 +1211,7 @@ These requirements apply throughout development.
 
 ---
 
-# 18. Task Execution Rules for Claude Code
+# 19. Task Execution Rules for Claude Code
 
 ## One Task at a Time
 
@@ -1204,7 +1274,7 @@ Identify the next logical unchecked task.
 
 ---
 
-# 19. Current Development State
+# 20. Current Development State
 
 Update this section as implementation progresses.
 
@@ -1259,8 +1329,12 @@ chosen and why; tell Claude Code if any should be reversed.
 | D19 | Sources can declare a minimum interval between requests (Jobicy 60 min, Arbeitnow 60 min, Remotive 6 h), enforced for manual and automatic runs.                                                                                        | The app-wide interval defaults to 30 minutes; Remotive allows about 4 requests a day and Jobicy one automated pass per hour. A per-source limit respects them without slowing the other sources.                                                  |
 | D20 | Jobicy and Remotive are enabled by default; Arbeitnow is disabled by default.                                                                                                                                                           | Arbeitnow lists mostly on-site jobs in Germany (about 10% remote in a 2026-12-01 sample), often in German; users who want them can turn it on.                                                                                                    |
 | D21 | Arbeitnow listings keep the city only; the country is not inferred.                                                                                                                                                                     | The API gives only a city name. Assuming Germany would be a guess and could make eligibility look known when it is not.                                                                                                                           |
+| D22 | **Proposed, needs approval.** A single Netlify Function relays two job APIs that block browser requests. The app stays local-first: the function is stateless, stores nothing, holds no secrets and receives no user data.              | Requested by the user on 2026-12-01. Browsers enforce CORS and these APIs send no CORS header; a same-origin relay is the smallest server component that works and is already supported by the Netlify hosting (D17).                             |
+| D23 | The relay accepts only a fixed list of sources with hard-coded upstream URLs and caches successful responses on the Netlify CDN for one hour (`durable`).                                                                               | An open proxy could be abused to reach any site. Caching keeps upstream traffic to about one request per hour for all users, inside Himalayas' guidance.                                                                                          |
+| D24 | Expired jobs are hidden from Discover by default (a filter shows them); they are never deleted, and saved or applied jobs stay visible.                                                                                                 | Himalayas' terms ask to remove expired jobs; deleting would break the data-integrity rules and user-managed fields.                                                                                                                               |
+| D25 | **Open, needs a decision.** Working Nomads is added only if the user accepts its terms risk, and then off by default.                                                                                                                   | Its endpoint is public but undocumented, no API terms exist, and its site terms forbid using the service to build a competitive product; it holds only ~36 jobs.                                                                                  |
 
 ## Known Limitations
 
 - The original Stitch/Figma designs were not available; see D10.
-- Himalayas and Working Nomads cannot be collected: their APIs send no CORS header, so the browser blocks them. Supporting them needs a backend or proxy (D18).
+- Himalayas and Working Nomads cannot be collected from the browser: their APIs send no CORS header. M16 plans a server-side relay for them (D22–D25).

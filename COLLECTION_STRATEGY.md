@@ -77,19 +77,19 @@ Tidak semua platform dapat diintegrasikan dengan tingkat kemudahan yang sama.
 
 Gunakan assessment berikut sebagai baseline implementasi MVP.
 
-| Platform         | Preferred Method                          | MVP Status    |
-| ---------------- | ----------------------------------------- | ------------- |
-| Remote OK        | Public JSON API                           | Supported     |
-| We Work Remotely | Public RSS Feed                           | Supported     |
-| LinkedIn         | Official authorized integration only      | Restricted    |
-| Indeed           | Approved API or authorized integration    | Restricted    |
-| Glints           | Approved public integration, if available | Restricted    |
-| Wellfound        | Authorized integration, if available      | Restricted    |
-| Jobicy           | Public JSON API                           | Supported     |
-| Arbeitnow        | Public JSON API                           | Supported     |
-| Remotive         | Public JSON API                           | Supported     |
-| Himalayas        | Public JSON API, no CORS                  | Not supported |
-| Working Nomads   | Public JSON API, no CORS                  | Not supported |
+| Platform         | Preferred Method                          | MVP Status                  |
+| ---------------- | ----------------------------------------- | --------------------------- |
+| Remote OK        | Public JSON API                           | Supported                   |
+| We Work Remotely | Public RSS Feed                           | Supported                   |
+| LinkedIn         | Official authorized integration only      | Restricted                  |
+| Indeed           | Approved API or authorized integration    | Restricted                  |
+| Glints           | Approved public integration, if available | Restricted                  |
+| Wellfound        | Authorized integration, if available      | Restricted                  |
+| Jobicy           | Public JSON API                           | Supported                   |
+| Arbeitnow        | Public JSON API                           | Supported                   |
+| Remotive         | Public JSON API                           | Supported                   |
+| Himalayas        | Public JSON API, no CORS                  | Planned (M16, server relay) |
+| Working Nomads   | Undocumented JSON, no CORS                | Under review (M16, D25)     |
 
 Status `Restricted` berarti adapter tidak boleh melakukan scraping secara otomatis tanpa dasar izin yang jelas.
 
@@ -663,9 +663,20 @@ Verified on 2026-12-01 from Chromium against the production build and its CSP (�
 - Content: the free feed returned 15 jobs on 2026-12-01.
 - Implementation: one request per run without retries (more than 2 requests a minute are blocked); minimum interval 6 hours; `tags` used as skills; `publication_date` has no time zone and is read as UTC; free-text `salary` parsed only for plain dollar amounts (`$57K - $67K`, `$14/hour`), with period `UNKNOWN` when none is stated.
 
-### Not supported: Himalayas and Working Nomads
+## 4.8 Himalayas and Working Nomads (planned, M16)
 
-`https://himalayas.app/jobs/api` and `https://www.workingnomads.com/api/exposed_jobs/` answer requests but send no `Access-Control-Allow-Origin` header, so the browser blocks the response (§12). They need a backend or proxy, which is not approved.
+Both APIs answer requests but send no `Access-Control-Allow-Origin` header. Verified 2026-12-01: the same request succeeds from Node.js (which ignores CORS) and fails in Chromium with "blocked by CORS policy". Browser collection is therefore impossible (§12); M16 plans a stateless Netlify Function at `/api/feeds/:source` that fetches a fixed upstream URL and caches the result on the CDN for one hour (`TASKS.md` D22–D23).
+
+### Himalayas
+
+- Endpoints: `https://himalayas.app/jobs/api` (feed, `cursor` paging, `limit` max 20) and `/jobs/api/search` (`q`, `country`, `worldwide`, `seniority`, `employment_type`, `sort`, `page`).
+- Terms (himalayas.app/api and terms for API users): use of the public API within its documentation and rate limits is allowed, including commercial use; show a link to the job on Himalayas; use `applicationLink` unchanged for Apply; show jobs only in your own app, never pass them to other job boards or Google/LinkedIn Jobs; remove expired jobs; cache responses (upstream caches for an hour or more). A free API key raises limits to 60 requests/minute; it is not needed with one cached request per hour.
+- Plan: up to 5 cursor pages (100 jobs) per relay call; `guid` as external ID; minimum interval 60 minutes.
+
+### Working Nomads
+
+- Endpoint: `https://www.workingnomads.com/api/exposed_jobs/` returned 36 jobs on 2026-12-01, with `url`, `title`, `description`, `company_name`, `category_name`, `tags` (comma-separated), `location`, `pub_date`.
+- No API documentation or API terms were found (`/api` and `/terms` return 404). The site terms (`/terms-and-conditions`) forbid using the service "to build a competitive product or service". Integration waits for the user's decision (D25).
 
 ## 5. Source Configuration
 

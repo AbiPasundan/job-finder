@@ -898,6 +898,37 @@ Collect jobs from Jobicy, Arbeitnow and Remotive through their public JSON APIs,
 
 ---
 
+## Phase 15 — Server-Relayed Job Sources
+
+### Objective
+
+Collect jobs from Himalayas (and Working Nomads, if approved) through a stateless Netlify Function, because their APIs block browser requests (`TASKS.md` M16, Decision Log D22–D25).
+
+### Tasks
+
+- Add a same-origin relay function with a fixed source allowlist and one-hour CDN caching.
+- Serve the same handler from Vite in development and preview.
+- Deploy the function with the existing GitHub Actions pipeline.
+- Implement the Himalayas adapter (and the Working Nomads adapter if approved).
+- Hide expired jobs from Discover by default.
+
+### Important Considerations
+
+- This is the first server component. It must stay stateless, store nothing, hold no secrets and receive no user data; the app remains local-first.
+- The relay must not become an open proxy: upstream URLs are hard-coded.
+- Himalayas allows a page size of 20 and asks for caching, attribution, unchanged apply links and removal of expired jobs.
+- Working Nomads has no documented API or API terms; it is included only after an explicit decision.
+
+### Acceptance Criteria
+
+- [ ] Backend component approved (D22).
+- [ ] Himalayas jobs are collected in production through the relay and cached for an hour.
+- [ ] Unknown sources are rejected; no user data reaches the function.
+- [ ] Local development, preview and E2E work without the Netlify CLI.
+- [ ] All checks pass and documentation matches the implementation.
+
+---
+
 # 5. MVP Definition
 
 The first usable MVP should prioritize the following capabilities.
