@@ -1,0 +1,8 @@
+import { createUnavailableAdapter } from './unavailable.adapter';
+
+export { remoteOkAdapter } from './remoteok.adapter';
+export { weWorkRemotelyAdapter } from './weworkremotely.adapter';
+export const linkedInAdapter = createUnavailableAdapter('linkedin');
+export const glintsAdapter = createUnavailableAdapter('glints');
+export const indeedAdapter = createUnavailableAdapter('indeed');
+export const wellfoundAdapter = createUnavailableAdapter('wellfound');

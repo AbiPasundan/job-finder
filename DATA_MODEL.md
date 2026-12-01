@@ -184,6 +184,7 @@ export interface Job extends BaseEntity {
 	benefits?: string[];
 
 	applicationUrl: string;
+	canonicalUrl?: string;
 	postedAt?: string;
 	expiresAt?: string;
 
@@ -211,6 +212,7 @@ Ketentuan:
 - `isActive` menunjukkan apakah lowongan masih dianggap aktif oleh sumber.
 - `sourceIds` berisi ID sumber yang menyediakan lowongan.
 - `sourceRecordIds` berisi ID seluruh rekaman sumber yang terhubung ke job tersebut.
+- `canonicalUrl` adalah `applicationUrl` yang dinormalisasi, kunci deduplikasi kedua (§8.1); diindeks di Dexie.
 
 Jangan menghapus job hanya karena sumber tidak lagi menampilkannya. Perbarui `isActive` berdasarkan informasi yang tersedia.
 
@@ -292,6 +294,10 @@ export interface CandidateProfile extends BaseEntity {
 	};
 
 	activeResumeId?: string;
+
+	links?: string[];
+	certifications?: string[];
+	projects?: Project[];
 }
 ```
 
@@ -320,6 +326,14 @@ export interface CandidateLanguage {
 	proficiency?: 'BASIC' | 'INTERMEDIATE' | 'ADVANCED' | 'FLUENT' | 'NATIVE';
 }
 
+export interface Project {
+	id: string;
+	name: string;
+	description?: string;
+	url?: string;
+	skills: string[];
+}
+
 export interface WorkExperience {
 	id: string;
 	company: string;
@@ -338,6 +352,7 @@ Ketentuan:
 - Profil dapat diperbarui melalui form maupun hasil analisis CV.
 - Informasi yang tidak dapat ditemukan harus dibiarkan kosong.
 - Data hasil ekstraksi CV harus dapat ditinjau dan diedit pengguna sebelum disimpan.
+- `projects` menyimpan proyek pribadi/freelance sebagai bukti pengalaman, terpisah dari `workExperiences`; jangan disamakan dengan pekerjaan formal. `links`, `certifications`, dan `projects` opsional (Decision Log D14).
 
 ## 4.4 Resume
 
@@ -389,6 +404,9 @@ export interface JobPreference extends BaseEntity {
 	targetRoles: string[];
 
 	targetCountries: string[];
+
+	/** Cities or regions; optional, added in M11 without a migration. */
+	preferredLocations?: string[];
 
 	excludedCountries: string[];
 
@@ -462,36 +480,46 @@ Ketentuan:
 
 ## 4.7 Match Result
 
-Menyimpan hasil evaluasi kecocokan antara kandidat dan lowongan.
+Menyimpan hasil evaluasi kecocokan antara kandidat dan lowongan. Kontrak ini mengikuti `MATCHING_RULES.md` §13 (diterapkan di M8, database version 2).
 
 ```ts
+export type MatchCategory = 'skills' | 'experience' | 'location' | 'employmentType' | 'salary';
+
 export interface MatchResult extends BaseEntity {
 	jobId: string;
 	profileId: string;
 
-	score: number;
+	/** `null` when no category could be evaluated: no score is invented. */
+	score: number | null;
 
-	categoryScores: {
-		skills: number;
-		experience: number;
-		location: number;
-		employmentType: number;
-		salary: number;
+	/** `null` = UNKNOWN: the category was left out and the weights renormalized. */
+	categoryScores: Record<MatchCategory, number | null>;
+
+	confidence: {
+		score: number; // share of the total weight that was evaluated, 0–100
+		level: 'HIGH' | 'MEDIUM' | 'LOW';
+		evaluatedCategories: MatchCategory[];
+		unknownCategories: MatchCategory[];
 	};
+
+	recommendation: 'EXCELLENT_MATCH' | 'GOOD_MATCH' | 'POTENTIAL_MATCH' | 'LOW_MATCH' | null;
+
+	eligibilityStatus:
+		'ELIGIBLE' | 'NOT_ELIGIBLE' | 'UNKNOWN' | 'REQUIRES_SPONSORSHIP' | 'REQUIRES_RELOCATION';
+
+	/** Hard-filter violations; a non-empty list keeps the job out of best matches. */
+	exclusionReasons: string[];
 
 	matchedSkills: string[];
 	missingSkills: string[];
 
-	matchedRequirements: string[];
-	missingRequirements: string[];
-
-	reasons: string[];
-
+	positiveReasons: string[];
+	negativeReasons: string[];
 	warnings: string[];
 
-	recommendation: 'EXCELLENT_MATCH' | 'GOOD_MATCH' | 'POTENTIAL_MATCH' | 'LOW_MATCH';
-
 	matchingVersion: string;
+	/** Fingerprint of job content, profile, preferences and version; unchanged = no recalculation. */
+	inputHash: string;
 
 	profileUpdatedAt: string;
 	calculatedAt: string;
@@ -500,12 +528,13 @@ export interface MatchResult extends BaseEntity {
 
 Ketentuan:
 
-- `score` dan setiap `categoryScores` menggunakan rentang 0–100.
-- Hasil matching harus dapat dijelaskan melalui `reasons` dan `warnings`.
-- `missingSkills` tidak otomatis berarti kandidat tidak memenuhi syarat.
-- Jangan menganggap informasi yang tidak diketahui sebagai informasi yang cocok.
-- Hasil matching harus dihitung ulang ketika profil, preferensi, atau aturan matching berubah.
+- `score` dan setiap `categoryScores` menggunakan rentang 0–100, atau `null` jika tidak dapat dievaluasi.
+- Hasil matching harus dapat dijelaskan melalui `positiveReasons`, `negativeReasons` dan `warnings`.
+- `missingSkills` berarti "tidak ditemukan di CV", tidak otomatis berarti kandidat tidak memenuhi syarat.
+- Jangan menganggap informasi yang tidak diketahui sebagai informasi yang cocok; `UNKNOWN` eligibility tidak sama dengan eligible.
+- Hasil matching dihitung ulang ketika `inputHash` berubah (profil, preferensi, konten job, atau versi aturan).
 - `matchingVersion` mengidentifikasi versi algoritma yang digunakan.
+- Match results adalah data turunan: migration version 2 mengosongkan tabel ini karena bentuk lamanya tidak kompatibel. Data pengguna lain tidak disentuh.
 
 ## 4.8 Application
 
@@ -754,6 +783,8 @@ src/
 ```
 
 Sesuaikan struktur ini dengan aturan Feature-Sliced Design pada `ARCHITECTURE.md`.
+
+Implementasi aktual: setiap slice berada di `src/lib/entities/<slice>/` dengan `model/<slice>.schema.ts` (schema Zod; tipe TypeScript diturunkan dengan `z.infer`) dan `api/<slice>.repository.ts`. `JobSourceRecord` berada di slice `job`, dan `CollectionError` di slice `collection-run`.
 
 ---
 
@@ -1189,6 +1220,20 @@ MVP menggunakan strategi merge:
 - Jangan menimpa data pengguna yang lebih baru tanpa konfirmasi.
 - Relasi yang tidak valid harus ditolak atau dilaporkan.
 - Pengguna harus diberi pilihan backup sebelum operasi restore yang berpotensi mengganti data.
+
+### 12.5 Implementation (M12)
+
+Code: `src/lib/features/manage-data/`.
+
+- **Formats:** `job-finder-backup-<date>.zip` contains `backup.json` and `cv/<resumeId>.<pdf|docx>` (the original files, uncompressed). `job-finder-data-<date>.json` has the same data without CV files. `metadata.includesCvFiles` says which is which, and the import preview warns when CV files are missing.
+- **Validation:** the file is checked for size and ZIP structure; only `backup.json` and `cv/*` entries of at most 10 MB are extracted. Then `appName` and `formatVersion` are checked (a newer version is refused), and every record is validated with its entity's Zod schema, plus duplicate ids and relations.
+- **Merge rules:**
+  - New ids are added. For an id already stored, the newer `updatedAt` wins, and the stored record is kept when it is newer ("kept yours").
+  - Sources are matched by platform, because every install seeds its own ids, and references are rewritten.
+  - A posting stored again under another id (same source + external ID or original URL) is merged into the stored job: the newer collected data wins, the backup's user status is restored where the stored job is still `NEW`, and sources are combined.
+  - An existing profile, preference set, application per job or match per job and profile is never replaced by a different record.
+  - References to a CV that is not restored are cleared.
+- **Writing:** the plan is made again at apply time, while holding the data lock that collection also uses, and written in one transaction, so a failure writes nothing.
 
 ---
 

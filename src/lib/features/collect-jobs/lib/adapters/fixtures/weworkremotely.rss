@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss">
+  <channel>
+    <title>We Work Remotely</title>
+    <link>https://weworkremotely.com/remote-jobs.rss</link>
+    <item>
+      <media:content url="https://example.com/logo.gif" type="image/png"/>
+      <title>Initech: Junior Frontend Engineer</title>
+      <region>Anywhere in the World</region>
+      <country></country>
+      <state></state>
+      <skills>React, TypeScript</skills>
+      <category>Front-End Programming</category>
+      <type>Full-Time</type>
+      <description>&lt;p&gt;&lt;strong&gt;Headquarters:&lt;/strong&gt; Remote&lt;/p&gt;&lt;p&gt;Build UIs with React.&lt;/p&gt;</description>
+      <pubDate>Fri, 27 Nov 2026 13:00:39 +0000</pubDate>
+      <expires_at>Sun, 27 Dec 2026 13:00:29 +0000</expires_at>
+      <guid>https://weworkremotely.com/remote-jobs/initech-junior-frontend-engineer</guid>
+      <link>https://weworkremotely.com/remote-jobs/initech-junior-frontend-engineer</link>
+    </item>
+    <item>
+      <title>Umbrella: Contract Designer</title>
+      <region>USA Only</region>
+      <type>Contract</type>
+      <description></description>
+      <guid>https://weworkremotely.com/remote-jobs/umbrella-contract-designer</guid>
+      <link>https://weworkremotely.com/remote-jobs/umbrella-contract-designer</link>
+    </item>
+    <item>
+      <title>A title without a company separator</title>
+      <guid>https://weworkremotely.com/remote-jobs/no-company</guid>
+      <link>https://weworkremotely.com/remote-jobs/no-company</link>
+    </item>
+  </channel>
+</rss>

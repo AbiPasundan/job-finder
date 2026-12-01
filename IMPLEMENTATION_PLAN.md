@@ -830,7 +830,7 @@ Deploy the application to a production environment.
 
 ### Target Platform
 
-Cloudflare Pages, subject to compatibility with the final SvelteKit adapter and application configuration.
+Netlify, deployed by a GitHub Actions CI/CD pipeline after all checks pass, with preview deploys for pull requests (`TASKS.md` M14, Decision Log D17).
 
 ### Tasks
 

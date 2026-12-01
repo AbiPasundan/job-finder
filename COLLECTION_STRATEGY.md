@@ -107,6 +107,26 @@ Interpretasi:
 
 Status integrasi harus dibedakan dari status proses collection.
 
+## 2.2 Implementation Status (verified 2026-11-27)
+
+Verified against the live endpoints from a real Chromium browser (no proxy):
+
+| Source           | Endpoint                                     | CORS                             | Result               |
+| ---------------- | -------------------------------------------- | -------------------------------- | -------------------- |
+| Remote OK        | `https://remoteok.com/api`                   | `Access-Control-Allow-Origin: *` | Collected, no errors |
+| We Work Remotely | `https://weworkremotely.com/remote-jobs.rss` | `Access-Control-Allow-Origin: *` | Collected, no errors |
+
+Implementation decisions (code: `src/lib/features/collect-jobs/`):
+
+- **Remote OK:** the first array element is a legal notice and is skipped. `salary_min`/`salary_max` are integers in yearly USD; `0` means not given. `applicationUrl` is the Remote OK listing URL, to satisfy the link-back requirement. `tags` are categories, not skills: skills are detected from tags, title and description with the shared skill vocabulary.
+- **We Work Remotely:** `<title>` is `Company: Role`; items without that separator are rejected instead of guessed. The feed adds `<region>`, `<type>`, `<category>`, `<skills>` and `<expires_at>`, which are mapped to location, employment type, raw data, skills and `expiresAt`.
+- Neither feed supports server-side search, so keywords, locations and `maxResults` are applied locally after collection. Worldwide listings match every location filter.
+- Raw data is stored without the description, which is already stored on the job.
+- **Deduplication:** source + external ID (or source + original URL), then canonical URL. The company + title + location key merges only listings from _different_ sources, and only when a location is known. Merging links the source to the existing job and leaves the existing data unchanged.
+- **Run statistics:** "created" counts new jobs, "updated" counts known listings whose content changed, and "duplicates skipped" counts listings that were already stored, either unchanged from the same source or found from another source.
+- **Retries:** within a run, a recoverable failure (network, timeout, HTTP 5xx, 429) is retried twice with exponential backoff and jitter, honouring `Retry-After` up to 30 seconds. Each request times out after 20 seconds. A browser reports CORS, DNS and offline failures identically, so they all appear as `NETWORK_ERROR`.
+- **Scheduling:** collection runs every 30 minutes by default (configurable, stored in localStorage). It is checked at startup, on `visibilitychange`, `focus` and `online`, and every minute while the tab is visible. Only one run can be active at a time (an in-tab flag plus the Web Locks API across tabs). A run left `RUNNING` by a closed tab is closed as `CANCELLED`.
+
 ---
 
 ## 3. Source Adapter Contract
@@ -1043,7 +1063,7 @@ Request hanya dapat dibaca JavaScript browser jika server mengizinkan origin apl
 Jika kebutuhan collection berkembang, pertimbangkan:
 
 ```text
-Cloudflare Pages
+Netlify (static)
       |
       v
 Frontend Application

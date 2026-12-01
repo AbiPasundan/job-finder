@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@plugin '@tailwindcss/forms';
+
+/*
+ * Design tokens taken from the Figma file (DESIGN.md "Figma reference"). Components use these
+ * semantic names instead of raw values. The design scope is light theme only. Spacing uses
+ * Tailwind's 4px scale and the default breakpoints; the sidebar is fixed from `lg` upwards.
+ */
+@theme {
+	--font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+	/* Surfaces */
+	--color-background: #faf8ff;
+	--color-surface: #ffffff;
+	--color-subtle: #f2f3ff;
+	--color-border: #c7c4d8;
+
+	/* Text. `muted` is the Figma #777587 darkened just enough to reach WCAG AA on every surface. */
+	--color-foreground: #131b2e;
+	--color-secondary: #464555;
+	--color-muted: #6e6c7e;
+
+	/* Indigo accent: `primary` fills, `primary-strong` text and icons, `primary-soft` tints. */
+	--color-primary: #4f46e5;
+	--color-primary-hover: #4338ca;
+	--color-primary-foreground: #ffffff;
+	--color-primary-strong: #3525cd;
+	--color-primary-soft: #eaedff;
+	--color-primary-tint: #e2e7ff;
+
+	/* Status tones: text, soft fill and line (border) of each. */
+	--color-success: #047857;
+	--color-success-soft: #ecfdf5;
+	--color-success-line: #a7f3d0;
+	--color-success-dot: #10b981;
+	--color-info: #1d4ed8;
+	--color-info-soft: #eff6ff;
+	--color-info-line: #bfdbfe;
+	--color-warning: #b45309;
+	--color-warning-soft: #fffbeb;
+	--color-warning-line: #fde68a;
+	--color-danger: #be123c;
+	--color-danger-soft: #fff1f2;
+	--color-danger-line: #fecdd3;
+	--color-neutral: #334155;
+	--color-neutral-soft: #f1f5f9;
+	--color-neutral-line: #e2e8f0;
+	--color-accent: #4338ca;
+	--color-accent-soft: #eef2ff;
+	--color-accent-line: #c7d2fe;
+
+	/* Errors and destructive actions. */
+	--color-destructive: #ba1a1a;
+	--color-destructive-hover: #93000a;
+
+	--radius-tag: 0.25rem;
+	--radius-control: 0.5rem;
+	--radius-card: 0.75rem;
+
+	--shadow-overlay: 0 10px 30px -10px rgb(19 27 46 / 0.25), 0 2px 6px -2px rgb(19 27 46 / 0.1);
+}
+
+@layer base {
+	:root {
+		color-scheme: light;
+	}
+
+	html {
+		min-width: 320px;
+		min-height: 100%;
+	}
+
+	body {
+		min-height: 100dvh;
+		background-color: var(--color-background);
+		color: var(--color-foreground);
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 2px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		::before,
+		::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+		}
+	}
+}

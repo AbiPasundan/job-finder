@@ -12,19 +12,19 @@
 
 ## Overall Progress
 
-- [ ] M1 — Project Foundation
-- [ ] M2 — Design System and Application Shell
-- [ ] M3 — Database and Persistence
-- [ ] M4 — Candidate Profile and CV Management
-- [ ] M5 — Job Source Management
-- [ ] M6 — Job Collection Engine
-- [ ] M7 — Job Discovery and Search
-- [ ] M8 — Job Matching Engine
-- [ ] M9 — Saved Jobs and Application Tracking
-- [ ] M10 — Dashboard and Collection History
-- [ ] M11 — Job Preferences and Settings
-- [ ] M12 — Import, Export, and Data Recovery
-- [ ] M13 — Testing and Stabilization
+- [x] M1 — Project Foundation
+- [x] M2 — Design System and Application Shell
+- [x] M3 — Database and Persistence
+- [x] M4 — Candidate Profile and CV Management
+- [x] M5 — Job Source Management
+- [x] M6 — Job Collection Engine
+- [x] M7 — Job Discovery and Search _(except preferred skills, see §8.2)_
+- [x] M8 — Job Matching Engine
+- [x] M9 — Saved Jobs and Application Tracking
+- [x] M10 — Dashboard and Collection History
+- [x] M11 — Job Preferences and Settings
+- [x] M12 — Import, Export, and Data Recovery
+- [x] M13 — Testing and Stabilization
 - [ ] M14 — Deployment
 
 ---
@@ -37,47 +37,47 @@
 
 ## 2.1 Project Setup
 
-- [ ] Initialize SvelteKit project.
-- [ ] Configure Svelte 5.
-- [ ] Configure TypeScript.
-- [ ] Configure Tailwind CSS 4.
-- [ ] Configure ESLint.
-- [ ] Configure Prettier.
-- [ ] Configure path aliases.
-- [ ] Create `.gitignore`.
-- [ ] Create `.env.example` if environment variables are required.
-- [ ] Add initial `README.md`.
-- [ ] Verify package scripts.
+- [x] Initialize SvelteKit project. _(existing `sv create` scaffold verified)_
+- [x] Configure Svelte 5.
+- [x] Configure TypeScript.
+- [x] Configure Tailwind CSS 4.
+- [x] Configure ESLint. _(plus FSD import-boundary rules)_
+- [x] Configure Prettier.
+- [x] Configure path aliases. _(`#app`, `#pages/*`, `#widgets/*`, `#features/*`, `#entities/*`, `#shared/*` subpath imports)_
+- [x] Create `.gitignore`.
+- [x] Create `.env.example` if environment variables are required. _(not required: the app uses no environment variables)_
+- [x] Add initial `README.md`.
+- [x] Verify package scripts. _(added `test:run` and `test:e2e`)_
 
 ## 2.2 Project Structure
 
-- [ ] Create the agreed architecture folder structure.
-- [ ] Create `src/routes` entry points.
-- [ ] Create `src/pages`.
-- [ ] Create `src/widgets`.
-- [ ] Create `src/features`.
-- [ ] Create `src/entities`.
-- [ ] Create `src/shared`.
-- [ ] Create shared type definitions.
-- [ ] Establish module naming conventions.
+- [x] Create the agreed architecture folder structure. _(FSD layers under `src/lib`, see Decision Log D2)_
+- [x] Create `src/routes` entry points.
+- [x] Create `src/pages`. _(`src/lib/pages`)_
+- [x] Create `src/widgets`. _(`src/lib/widgets`)_
+- [x] Create `src/features`. _(`src/lib/features`, created with the M4 slices)_
+- [x] Create `src/entities`. _(`src/lib/entities`, created with the M3 slices)_
+- [x] Create `src/shared`. _(`src/lib/shared`)_
+- [x] Create shared type definitions.
+- [x] Establish module naming conventions. _(README "Conventions")_
 
 ## 2.3 Testing Setup
 
-- [ ] Install and configure Vitest.
-- [ ] Configure Svelte component testing.
-- [ ] Install and configure Playwright.
-- [ ] Create an initial unit test.
-- [ ] Create an initial end-to-end smoke test.
+- [x] Install and configure Vitest.
+- [x] Configure Svelte component testing. _(Vitest browser mode with `vitest-browser-svelte`, see D6)_
+- [x] Install and configure Playwright.
+- [x] Create an initial unit test.
+- [x] Create an initial end-to-end smoke test.
 
 ## 2.4 Validation
 
-- [ ] Development server starts successfully.
-- [ ] Production build succeeds.
-- [ ] TypeScript check succeeds.
-- [ ] ESLint succeeds.
-- [ ] Prettier check succeeds.
-- [ ] Vitest runs successfully.
-- [ ] Playwright smoke test passes.
+- [x] Development server starts successfully.
+- [x] Production build succeeds.
+- [x] TypeScript check succeeds.
+- [x] ESLint succeeds.
+- [x] Prettier check succeeds.
+- [x] Vitest runs successfully.
+- [x] Playwright smoke test passes.
 
 **Milestone complete when:** The application can run, build, and execute its initial tests.
 
@@ -91,65 +91,65 @@
 
 ## 3.1 Design Foundation
 
-- [ ] Define color tokens.
-- [ ] Define typography tokens.
-- [ ] Define spacing tokens.
-- [ ] Define border radius tokens.
-- [ ] Define shadow tokens.
-- [ ] Define responsive breakpoints.
-- [ ] Define light and dark theme behavior if included in the design specification.
-- [ ] Document reusable design conventions.
+- [x] Define color tokens.
+- [x] Define typography tokens.
+- [x] Define spacing tokens.
+- [x] Define border radius tokens.
+- [x] Define shadow tokens.
+- [x] Define responsive breakpoints.
+- [x] Define light and dark theme behavior if included in the design specification. _(light theme only: dark mode is not part of the approved design)_
+- [x] Document reusable design conventions.
 
 ## 3.2 Shared UI Components
 
-- [ ] Button.
-- [ ] Input.
-- [ ] Textarea.
-- [ ] Select.
-- [ ] Checkbox.
-- [ ] Switch.
-- [ ] Badge.
-- [ ] Card.
-- [ ] Dialog.
-- [ ] Dropdown.
-- [ ] Tabs.
-- [ ] Tooltip.
-- [ ] Toast.
-- [ ] Skeleton.
-- [ ] Empty state.
-- [ ] Loading state.
-- [ ] Error state.
-- [ ] Pagination or load-more component, according to the PRD.
+- [x] Button.
+- [x] Input.
+- [x] Textarea.
+- [x] Select.
+- [x] Checkbox.
+- [x] Switch.
+- [x] Badge.
+- [x] Card.
+- [x] Dialog.
+- [x] Dropdown.
+- [x] Tabs.
+- [x] Tooltip.
+- [x] Toast.
+- [x] Skeleton.
+- [x] Empty state.
+- [x] Loading state.
+- [x] Error state.
+- [x] Pagination or load-more component, according to the PRD. _(`LoadMore`)_
 
 ## 3.3 Application Layout
 
-- [ ] Implement application sidebar.
-- [ ] Implement application header.
-- [ ] Implement main content container.
-- [ ] Implement responsive navigation.
-- [ ] Implement mobile navigation behavior.
-- [ ] Implement global toast container.
-- [ ] Implement global dialog management if needed.
+- [x] Implement application sidebar.
+- [x] Implement application header.
+- [x] Implement main content container.
+- [x] Implement responsive navigation.
+- [x] Implement mobile navigation behavior.
+- [x] Implement global toast container.
+- [x] Implement global dialog management if needed. _(not needed: each dialog is owned by the feature that opens it)_
 
 ## 3.4 Route Skeletons
 
-- [ ] Dashboard route.
-- [ ] Discover Jobs route.
-- [ ] Saved Jobs route.
-- [ ] Applications route.
-- [ ] Candidate Profile route.
-- [ ] Job Preferences route.
-- [ ] Collection History route.
-- [ ] Settings route.
+- [x] Dashboard route.
+- [x] Discover Jobs route.
+- [x] Saved Jobs route.
+- [x] Applications route.
+- [x] Candidate Profile route.
+- [x] Job Preferences route.
+- [x] Collection History route.
+- [x] Settings route.
 
 ## 3.5 Validation
 
-- [ ] Navigation works.
-- [ ] Layout is responsive.
-- [ ] Components render correctly.
-- [ ] Keyboard interaction works for relevant controls.
-- [ ] Loading, empty, and error states render correctly.
-- [ ] No major console errors.
+- [x] Navigation works.
+- [x] Layout is responsive.
+- [x] Components render correctly.
+- [x] Keyboard interaction works for relevant controls.
+- [x] Loading, empty, and error states render correctly.
+- [x] No major console errors.
 
 **Milestone complete when:** All primary routes have a consistent, responsive application shell.
 
@@ -163,84 +163,84 @@
 
 ## 4.1 Database Foundation
 
-- [ ] Install Dexie.
-- [ ] Create database initialization module.
-- [ ] Define database name.
-- [ ] Define database schema.
-- [ ] Define database version.
-- [ ] Implement schema versioning.
-- [ ] Implement migration strategy.
-- [ ] Handle database initialization errors.
-- [ ] Handle browser environments where IndexedDB is unavailable.
+- [x] Install Dexie.
+- [x] Create database initialization module.
+- [x] Define database name.
+- [x] Define database schema.
+- [x] Define database version.
+- [x] Implement schema versioning.
+- [x] Implement migration strategy. _(append-only `MIGRATIONS` list with `upgrade` steps, `shared/lib/database/migrations.ts`)_
+- [x] Handle database initialization errors.
+- [x] Handle browser environments where IndexedDB is unavailable. _(`openDatabase()` at startup; `AppLayout` shows an error state)_
 
 ## 4.2 Entity Models
 
-Implement models according to `DATA_MODEL.md`.
+Implement models according to `DATA_MODEL.md`. Types are inferred from the Zod schemas so each model has one definition (`entities/<slice>/model/*.schema.ts`).
 
-- [ ] Job.
-- [ ] JobSourceRecord.
-- [ ] CandidateProfile.
-- [ ] Resume.
-- [ ] JobPreference.
-- [ ] JobSource.
-- [ ] MatchResult.
-- [ ] Application.
-- [ ] CollectionRun.
-- [ ] CollectionError.
+- [x] Job.
+- [x] JobSourceRecord.
+- [x] CandidateProfile.
+- [x] Resume.
+- [x] JobPreference.
+- [x] JobSource.
+- [x] MatchResult.
+- [x] Application.
+- [x] CollectionRun.
+- [x] CollectionError.
 
 ## 4.3 Data Validation
 
-- [ ] Install Zod.
-- [ ] Create Job schema.
-- [ ] Create CandidateProfile schema.
-- [ ] Create Resume schema.
-- [ ] Create JobPreference schema.
-- [ ] Create JobSource schema.
-- [ ] Create MatchResult schema.
-- [ ] Create Application schema.
-- [ ] Create CollectionRun schema.
-- [ ] Create CollectionError schema.
-- [ ] Add validation for imported and externally collected data.
+- [x] Install Zod.
+- [x] Create Job schema.
+- [x] Create CandidateProfile schema.
+- [x] Create Resume schema.
+- [x] Create JobPreference schema.
+- [x] Create JobSource schema.
+- [x] Create MatchResult schema.
+- [x] Create Application schema.
+- [x] Create CollectionRun schema.
+- [x] Create CollectionError schema.
+- [x] Add validation for imported and externally collected data. _(every repository write is validated; reads skip invalid records. The import pipeline itself is M12)_
 
 ## 4.4 Repositories
 
-- [ ] Implement Job repository.
-- [ ] Implement JobSourceRecord repository.
-- [ ] Implement CandidateProfile repository.
-- [ ] Implement Resume repository.
-- [ ] Implement JobPreference repository.
-- [ ] Implement JobSource repository.
-- [ ] Implement MatchResult repository.
-- [ ] Implement Application repository.
-- [ ] Implement CollectionRun repository.
-- [ ] Implement CollectionError repository.
+- [x] Implement Job repository.
+- [x] Implement JobSourceRecord repository.
+- [x] Implement CandidateProfile repository.
+- [x] Implement Resume repository.
+- [x] Implement JobPreference repository.
+- [x] Implement JobSource repository.
+- [x] Implement MatchResult repository.
+- [x] Implement Application repository.
+- [x] Implement CollectionRun repository.
+- [x] Implement CollectionError repository.
 
 ## 4.5 Persistence Utilities
 
-- [ ] Implement database transaction helpers.
-- [ ] Implement bulk insert operations.
-- [ ] Implement bulk update operations.
-- [ ] Implement safe deletion.
-- [ ] Implement data lookup utilities.
-- [ ] Implement repository-level error handling.
-- [ ] Add database migration tests.
+- [x] Implement database transaction helpers.
+- [x] Implement bulk insert operations.
+- [x] Implement bulk update operations.
+- [x] Implement safe deletion. _(`relations.ts`: restrict / cascade / detach per DATA_MODEL.md §13)_
+- [x] Implement data lookup utilities.
+- [x] Implement repository-level error handling.
+- [x] Add database migration tests.
 
 ## 4.6 Local Storage
 
-- [ ] Define lightweight UI preference schema.
-- [ ] Implement localStorage utility.
-- [ ] Implement safe JSON parsing.
-- [ ] Handle unavailable localStorage.
-- [ ] Keep business data out of localStorage.
+- [x] Define lightweight UI preference schema. _(`shared/config/ui-preferences.ts`)_
+- [x] Implement localStorage utility.
+- [x] Implement safe JSON parsing.
+- [x] Handle unavailable localStorage.
+- [x] Keep business data out of localStorage.
 
 ## 4.7 Validation
 
-- [ ] CRUD tests pass.
-- [ ] Data persists after page reload.
-- [ ] Database migrations work.
-- [ ] Invalid data is rejected.
-- [ ] Transactions behave correctly.
-- [ ] Existing user data is not unintentionally overwritten.
+- [x] CRUD tests pass.
+- [x] Data persists after page reload. _(`tests/e2e/persistence.spec.ts`)_
+- [x] Database migrations work.
+- [x] Invalid data is rejected.
+- [x] Transactions behave correctly.
+- [x] Existing user data is not unintentionally overwritten.
 
 **Milestone complete when:** All core entities can be safely persisted and retrieved through repositories.
 
@@ -254,57 +254,57 @@ Implement models according to `DATA_MODEL.md`.
 
 ## 5.1 Candidate Profile
 
-- [ ] Implement profile entity integration.
-- [ ] Implement profile repository integration.
-- [ ] Build profile overview page.
-- [ ] Build profile edit form.
-- [ ] Implement personal information management.
-- [ ] Implement professional summary management.
-- [ ] Implement skill management.
-- [ ] Implement work experience management.
-- [ ] Implement education management.
-- [ ] Implement language management.
-- [ ] Implement country and location information.
-- [ ] Implement profile validation.
-- [ ] Persist profile changes.
+- [x] Implement profile entity integration.
+- [x] Implement profile repository integration.
+- [x] Build profile overview page.
+- [x] Build profile edit form. _(`features/edit-profile`, on the My CV page)_
+- [x] Implement personal information management.
+- [x] Implement professional summary management.
+- [x] Implement skill management. _(skills normalized through `entities/skill`)_
+- [x] Implement work experience management.
+- [x] Implement education management.
+- [x] Implement language management.
+- [x] Implement country and location information. _(target countries and work preferences stay with Job Preferences, M11)_
+- [x] Implement profile validation.
+- [x] Persist profile changes.
 
 ## 5.2 CV Management
 
-- [ ] Install PDF.js.
-- [ ] Install Mammoth.
-- [ ] Implement CV file upload.
-- [ ] Validate file extensions and MIME types.
-- [ ] Validate file size.
-- [ ] Implement PDF text extraction.
-- [ ] Implement DOCX text extraction.
-- [ ] Implement unsupported file handling.
-- [ ] Store original CV files in IndexedDB.
-- [ ] Store CV metadata.
-- [ ] Implement CV list.
-- [ ] Implement CV preview where supported.
-- [ ] Implement CV deletion.
-- [ ] Implement CV text preview.
+- [x] Install PDF.js.
+- [x] Install Mammoth.
+- [x] Implement CV file upload.
+- [x] Validate file extensions and MIME types. _(plus the file signature, `shared/lib/file`)_
+- [x] Validate file size. _(10 MB, Decision Log D13)_
+- [x] Implement PDF text extraction.
+- [x] Implement DOCX text extraction.
+- [x] Implement unsupported file handling.
+- [x] Store original CV files in IndexedDB.
+- [x] Store CV metadata.
+- [x] Implement CV list.
+- [x] Implement CV preview where supported. _(PDF in the browser viewer; DOCX falls back to extracted text and download)_
+- [x] Implement CV deletion.
+- [x] Implement CV text preview.
 
 ## 5.3 CV Parsing and Profile Assistance
 
-- [ ] Extract candidate name when possible.
-- [ ] Extract contact information when possible.
-- [ ] Extract skills when possible.
-- [ ] Extract experience information when possible.
-- [ ] Extract education information when possible.
-- [ ] Display extracted information for review.
-- [ ] Allow users to edit extracted information.
-- [ ] Prevent automatic overwriting of existing profile data.
-- [ ] Handle extraction failures gracefully.
+- [x] Extract candidate name when possible. _(rule-based parser, Decision Log D15)_
+- [x] Extract contact information when possible.
+- [x] Extract skills when possible.
+- [x] Extract experience information when possible.
+- [x] Extract education information when possible.
+- [x] Display extracted information for review.
+- [x] Allow users to edit extracted information.
+- [x] Prevent automatic overwriting of existing profile data. _(`mergeExtractedProfile` fills empty fields only; nothing is saved without the user)_
+- [x] Handle extraction failures gracefully. _(damaged files are rejected and nothing is stored; image-only PDFs are kept with an explanation)_
 
 ## 5.4 Validation
 
-- [ ] Profile CRUD tests pass.
-- [ ] PDF extraction tests pass.
-- [ ] DOCX extraction tests pass.
-- [ ] Unsupported files are handled.
-- [ ] Uploaded files survive reloads.
-- [ ] Extracted data can be edited before saving.
+- [x] Profile CRUD tests pass.
+- [x] PDF extraction tests pass. _(`extract-text.browser.spec.ts`, real Chromium)_
+- [x] DOCX extraction tests pass.
+- [x] Unsupported files are handled.
+- [x] Uploaded files survive reloads. _(`tests/e2e/my-cv.spec.ts`)_
+- [x] Extracted data can be edited before saving.
 
 **Milestone complete when:** Users can manage their profile and upload, review, and manage CV files.
 
@@ -318,44 +318,44 @@ Implement models according to `DATA_MODEL.md`.
 
 ## 6.1 Adapter Foundation
 
-- [ ] Define `JobSourceAdapter` interface.
-- [ ] Define source configuration type.
-- [ ] Define adapter result type.
-- [ ] Define collection error type.
-- [ ] Define normalized job input type.
-- [ ] Define source registry.
-- [ ] Define adapter registration mechanism.
-- [ ] Define adapter health status.
-- [ ] Define source capabilities.
+- [x] Define `JobSourceAdapter` interface. _(`features/collect-jobs/model/collection.types.ts`)_
+- [x] Define source configuration type.
+- [x] Define adapter result type.
+- [x] Define collection error type.
+- [x] Define normalized job input type. _(Zod `normalizedJobInputSchema`, derived from `jobSchema`)_
+- [x] Define source registry. _(`features/collect-jobs/lib/source-registry.ts`; static facts in `entities/job-source` `SOURCE_CATALOG`)_
+- [x] Define adapter registration mechanism.
+- [x] Define adapter health status. _(`getStatus()`; per-source health is the stored status and last error, shown on Sources, the dashboard and Collection History. The unused `SourceHealth` type was removed in M13)_
+- [x] Define source capabilities.
 
 ## 6.2 Source Configuration
 
-- [ ] Implement source configuration repository integration.
-- [ ] Implement source enable/disable.
-- [ ] Implement source status management.
-- [ ] Implement source-specific settings.
-- [ ] Implement source validation.
-- [ ] Implement source configuration UI.
+- [x] Implement source configuration repository integration. _(`jobSourceRepository.ensureDefaults()` seeds missing sources, never overwrites)_
+- [x] Implement source enable/disable.
+- [x] Implement source status management.
+- [x] Implement source-specific settings.
+- [x] Implement source validation.
+- [x] Implement source configuration UI.
 
 ## 6.3 Source Adapters
 
-- [ ] Create Remote OK adapter.
-- [ ] Create We Work Remotely adapter.
-- [ ] Create LinkedIn source placeholder.
-- [ ] Create Glints source placeholder.
-- [ ] Create Indeed source placeholder.
-- [ ] Create Wellfound source placeholder.
+- [x] Create Remote OK adapter. _(registered shell, status ACTIVE; `collect()` reports "not implemented" until M6 §7.2)_
+- [x] Create We Work Remotely adapter. _(registered shell, status ACTIVE; `collect()` reports "not implemented" until M6 §7.3)_
+- [x] Create LinkedIn source placeholder.
+- [x] Create Glints source placeholder.
+- [x] Create Indeed source placeholder.
+- [x] Create Wellfound source placeholder.
 
 Restricted sources must remain clearly marked as unsupported until a permitted integration method is available.
 
 ## 6.4 Validation
 
-- [ ] Adapter interface tests pass.
-- [ ] Source registry tests pass.
-- [ ] Source configuration persists.
-- [ ] Sources can be enabled and disabled.
-- [ ] Adapter errors are isolated.
-- [ ] Unsupported sources are not presented as working integrations.
+- [x] Adapter interface tests pass.
+- [x] Source registry tests pass.
+- [x] Source configuration persists.
+- [x] Sources can be enabled and disabled.
+- [x] Adapter errors are isolated. _(`runAdapter` turns a thrown error into a FAILED result for that source)_
+- [x] Unsupported sources are not presented as working integrations.
 
 **Milestone complete when:** Source adapters can be registered, configured, and tested independently.
 
@@ -369,96 +369,96 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ## 7.1 Collection Manager
 
-- [ ] Implement collection manager.
-- [ ] Implement collection run creation.
-- [ ] Implement collection run completion.
-- [ ] Implement per-source execution.
-- [ ] Implement source failure isolation.
-- [ ] Implement collection cancellation where practical.
-- [ ] Prevent overlapping collection runs.
-- [ ] Implement collection result aggregation.
+- [x] Implement collection manager.
+- [x] Implement collection run creation.
+- [x] Implement collection run completion.
+- [x] Implement per-source execution.
+- [x] Implement source failure isolation.
+- [x] Implement collection cancellation where practical. _(AbortSignal; cancelled sources are not recorded as failures)_
+- [x] Prevent overlapping collection runs. _(in-tab flag + Web Locks across tabs)_
+- [x] Implement collection result aggregation.
 
 ## 7.2 Remote OK Integration
 
-- [ ] Verify official JSON endpoint accessibility.
-- [ ] Verify browser CORS behavior.
-- [ ] Implement JSON response parsing.
-- [ ] Map Remote OK fields.
-- [ ] Normalize Remote OK jobs.
-- [ ] Validate Remote OK job data.
-- [ ] Handle missing fields.
-- [ ] Handle malformed responses.
-- [ ] Add adapter tests using fixtures.
+- [x] Verify official JSON endpoint accessibility. _(live, 2026-11-27)_
+- [x] Verify browser CORS behavior. _(`Access-Control-Allow-Origin: *`; collected from real Chromium)_
+- [x] Implement JSON response parsing.
+- [x] Map Remote OK fields.
+- [x] Normalize Remote OK jobs.
+- [x] Validate Remote OK job data.
+- [x] Handle missing fields.
+- [x] Handle malformed responses.
+- [x] Add adapter tests using fixtures.
 
 ## 7.3 We Work Remotely Integration
 
-- [ ] Verify official RSS feed accessibility.
-- [ ] Verify browser CORS behavior.
-- [ ] Implement RSS parser.
-- [ ] Map We Work Remotely fields.
-- [ ] Normalize We Work Remotely jobs.
-- [ ] Validate collected jobs.
-- [ ] Handle malformed RSS.
-- [ ] Add adapter tests using fixtures.
+- [x] Verify official RSS feed accessibility.
+- [x] Verify browser CORS behavior.
+- [x] Implement RSS parser.
+- [x] Map We Work Remotely fields.
+- [x] Normalize We Work Remotely jobs.
+- [x] Validate collected jobs.
+- [x] Handle malformed RSS.
+- [x] Add adapter tests using fixtures.
 
 ## 7.4 Job Normalization
 
-- [ ] Normalize job title.
-- [ ] Normalize company name.
-- [ ] Normalize description.
-- [ ] Normalize location.
-- [ ] Normalize work mode.
-- [ ] Normalize employment type.
-- [ ] Normalize salary.
-- [ ] Normalize skills.
-- [ ] Normalize published date.
-- [ ] Normalize application URL.
-- [ ] Preserve original source data where required.
+- [x] Normalize job title.
+- [x] Normalize company name.
+- [x] Normalize description.
+- [x] Normalize location.
+- [x] Normalize work mode.
+- [x] Normalize employment type.
+- [x] Normalize salary.
+- [x] Normalize skills.
+- [x] Normalize published date.
+- [x] Normalize application URL.
+- [x] Preserve original source data where required.
 
 ## 7.5 Deduplication
 
-- [ ] Define canonical job identity rules.
-- [ ] Implement source URL normalization.
-- [ ] Implement duplicate detection.
-- [ ] Implement cross-source duplicate detection where confidence is sufficient.
-- [ ] Link multiple source records to one canonical job.
-- [ ] Preserve source attribution.
-- [ ] Prevent uncertain matches from automatically merging unrelated jobs.
+- [x] Define canonical job identity rules.
+- [x] Implement source URL normalization.
+- [x] Implement duplicate detection.
+- [x] Implement cross-source duplicate detection where confidence is sufficient. _(company+title+location, different sources, location required)_
+- [x] Link multiple source records to one canonical job.
+- [x] Preserve source attribution.
+- [x] Prevent uncertain matches from automatically merging unrelated jobs.
 
 ## 7.6 Persistence and Error Handling
 
-- [ ] Persist new jobs.
-- [ ] Persist source records.
-- [ ] Update eligible existing job fields.
-- [ ] Preserve user-managed fields.
-- [ ] Persist collection history.
-- [ ] Persist collection errors.
-- [ ] Implement retry behavior for transient errors.
-- [ ] Implement request timeout handling.
-- [ ] Implement network error handling.
+- [x] Persist new jobs.
+- [x] Persist source records.
+- [x] Update eligible existing job fields.
+- [x] Preserve user-managed fields.
+- [x] Persist collection history.
+- [x] Persist collection errors.
+- [x] Implement retry behavior for transient errors. _(2 in-run retries, backoff + jitter, Retry-After ≤ 30 s)_
+- [x] Implement request timeout handling.
+- [x] Implement network error handling.
 
 ## 7.7 Collection Scheduling
 
-- [ ] Implement manual collection trigger.
-- [ ] Implement automatic collection scheduler.
-- [ ] Add configurable collection interval.
-- [ ] Prevent duplicate scheduled runs.
-- [ ] Handle offline state.
-- [ ] Handle browser tab visibility.
-- [ ] Pause or reduce unnecessary work when the app is inactive.
-- [ ] Ensure collection does not depend on the browser remaining open in the background indefinitely.
+- [x] Implement manual collection trigger.
+- [x] Implement automatic collection scheduler.
+- [x] Add configurable collection interval. _(Sources page; localStorage `job-finder:collection-settings`)_
+- [x] Prevent duplicate scheduled runs.
+- [x] Handle offline state.
+- [x] Handle browser tab visibility.
+- [x] Pause or reduce unnecessary work when the app is inactive.
+- [x] Ensure collection does not depend on the browser remaining open in the background indefinitely. _(due runs catch up at startup / visibility / focus / online)_
 
 ## 7.8 Validation
 
-- [ ] Remote OK adapter works when accessible.
-- [ ] We Work Remotely adapter works when accessible.
-- [ ] Normalization tests pass.
-- [ ] Deduplication tests pass.
-- [ ] Collection manager tests pass.
-- [ ] Collection history is persisted.
-- [ ] Collection errors are recorded.
-- [ ] A failed source does not block other sources.
-- [ ] UI reflects actual collection results.
+- [x] Remote OK adapter works when accessible.
+- [x] We Work Remotely adapter works when accessible.
+- [x] Normalization tests pass.
+- [x] Deduplication tests pass.
+- [x] Collection manager tests pass.
+- [x] Collection history is persisted.
+- [x] Collection errors are recorded.
+- [x] A failed source does not block other sources.
+- [x] UI reflects actual collection results.
 
 **Milestone complete when:** Supported sources can collect and persist normalized jobs reliably.
 
@@ -472,73 +472,73 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ## 8.1 Job Listing
 
-- [ ] Build Discover Jobs page.
-- [ ] Implement job list.
-- [ ] Implement job card.
-- [ ] Display job title.
-- [ ] Display company.
-- [ ] Display location.
-- [ ] Display work mode.
-- [ ] Display employment type.
-- [ ] Display salary when available.
-- [ ] Display source attribution.
-- [ ] Display published date.
-- [ ] Display matching score when available.
+- [x] Build Discover Jobs page.
+- [x] Implement job list.
+- [x] Implement job card.
+- [x] Display job title.
+- [x] Display company.
+- [x] Display location.
+- [x] Display work mode.
+- [x] Display employment type.
+- [x] Display salary when available.
+- [x] Display source attribution.
+- [x] Display published date.
+- [x] Display matching score when available. _(shown when a MatchResult exists for the active profile; none until M8)_
 
 ## 8.2 Job Details
 
-- [ ] Build job detail page or panel.
-- [ ] Display full job description.
-- [ ] Display required skills.
-- [ ] Display preferred skills.
-- [ ] Display company information when available.
-- [ ] Display original source.
-- [ ] Display original job URL.
-- [ ] Implement external application link.
-- [ ] Implement save job action.
-- [ ] Display matching explanation when available.
+- [x] Build job detail page or panel. _(`/jobs/[id]`, `pages/job-details`)_
+- [x] Display full job description. _(plain text only; source HTML is never rendered)_
+- [x] Display required skills.
+- [ ] Display preferred skills. _(blocked: `Job.requirements` has no preferred-skills field (DATA_MODEL.md §4.1) and neither source provides one; needs a data-model decision)_
+- [x] Display company information when available. _(sources provide only the company name)_
+- [x] Display original source.
+- [x] Display original job URL.
+- [x] Implement external application link.
+- [x] Implement save job action. _(`features/save-job`: NEW/NOT_INTERESTED ↔ SAVED; later application stages are never reset)_
+- [x] Display matching explanation when available.
 
 ## 8.3 Search
 
-- [ ] Implement keyword search.
-- [ ] Search job titles.
-- [ ] Search company names.
-- [ ] Search descriptions.
-- [ ] Search skills.
-- [ ] Implement search state management.
-- [ ] Implement clear search action.
+- [x] Implement keyword search.
+- [x] Search job titles.
+- [x] Search company names.
+- [x] Search descriptions.
+- [x] Search skills.
+- [x] Implement search state management. _(query kept in the URL: reload, back button and header search work)_
+- [x] Implement clear search action.
 
 ## 8.4 Filters
 
-- [ ] Filter by source.
-- [ ] Filter by location.
-- [ ] Filter by country.
-- [ ] Filter by work mode.
-- [ ] Filter by employment type.
-- [ ] Filter by salary.
-- [ ] Filter by publication date.
-- [ ] Filter by job status.
-- [ ] Combine multiple filters.
-- [ ] Implement clear filters action.
+- [x] Filter by source.
+- [x] Filter by location.
+- [x] Filter by country.
+- [x] Filter by work mode.
+- [x] Filter by employment type.
+- [x] Filter by salary. _(minimum yearly USD; other currencies are not comparable yet)_
+- [x] Filter by publication date.
+- [x] Filter by job status.
+- [x] Combine multiple filters.
+- [x] Implement clear filters action.
 
 ## 8.5 Sorting and Loading
 
-- [ ] Sort by newest.
-- [ ] Sort by oldest if required.
-- [ ] Sort by matching score.
-- [ ] Sort by salary when comparable.
-- [ ] Implement incremental loading or pagination according to the PRD.
-- [ ] Handle empty search results.
-- [ ] Handle loading states.
+- [x] Sort by newest.
+- [x] Sort by oldest if required.
+- [x] Sort by matching score.
+- [x] Sort by salary when comparable.
+- [x] Implement incremental loading or pagination according to the PRD. _("Load more", page size from UI preferences; search streams jobs and keeps only matching ids)_
+- [x] Handle empty search results.
+- [x] Handle loading states.
 
 ## 8.6 Validation
 
-- [ ] Search tests pass.
-- [ ] Filter tests pass.
-- [ ] Sorting tests pass.
-- [ ] Job details render correctly.
-- [ ] External links work.
-- [ ] Search and filter combinations return correct results.
+- [x] Search tests pass.
+- [x] Filter tests pass.
+- [x] Sorting tests pass.
+- [x] Job details render correctly.
+- [x] External links work.
+- [x] Search and filter combinations return correct results.
 
 **Milestone complete when:** Users can discover, search, filter, and inspect collected jobs.
 
@@ -552,98 +552,99 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ## 9.1 Matching Foundation
 
-- [ ] Create matching module.
-- [ ] Define matching configuration.
-- [ ] Define category weights.
-- [ ] Define matching result type.
-- [ ] Define confidence type.
-- [ ] Define eligibility status type.
-- [ ] Define recommendation classification.
-- [ ] Implement matching version management.
+- [x] Create matching module. _(`features/calculate-job-match`)_
+- [x] Define matching configuration.
+- [x] Define category weights.
+- [x] Define matching result type.
+- [x] Define confidence type.
+- [x] Define eligibility status type.
+- [x] Define recommendation classification.
+- [x] Implement matching version management.
 
 ## 9.2 Skill Matching
 
-- [ ] Implement skill normalization.
-- [ ] Implement skill alias dictionary.
-- [ ] Implement required skill matching.
-- [ ] Implement preferred skill matching.
-- [ ] Calculate skill category score.
-- [ ] Generate matched skills list.
-- [ ] Generate missing skills list.
+- [x] Implement skill normalization.
+- [x] Implement skill alias dictionary. _(shared skill vocabulary in `entities/skill`, from M4)_
+- [x] Implement required skill matching.
+- [x] Implement preferred skill matching. _(engine supports it; collected jobs provide no preferred skills, see M7 §8.2)_
+- [x] Calculate skill category score.
+- [x] Generate matched skills list.
+- [x] Generate missing skills list.
 
 ## 9.3 Experience Matching
 
-- [ ] Extract required experience information.
-- [ ] Evaluate candidate experience.
-- [ ] Recognize employment experience.
-- [ ] Recognize freelance experience.
-- [ ] Recognize personal project experience.
-- [ ] Avoid automatically treating personal projects as formal employment.
-- [ ] Calculate experience category score.
+- [x] Extract required experience information. _("N+ years of experience" in the description, else title seniority)_
+- [x] Evaluate candidate experience.
+- [x] Recognize employment experience.
+- [x] Recognize freelance experience.
+- [x] Recognize personal project experience.
+- [x] Avoid automatically treating personal projects as formal employment.
+- [x] Calculate experience category score.
 
 ## 9.4 Location and Eligibility
 
-- [ ] Evaluate location compatibility.
-- [ ] Evaluate remote work compatibility.
-- [ ] Evaluate country restrictions.
-- [ ] Evaluate work authorization requirements.
-- [ ] Evaluate relocation requirements.
-- [ ] Represent unknown eligibility information.
-- [ ] Keep eligibility separate from match score.
+- [x] Evaluate location compatibility.
+- [x] Evaluate remote work compatibility.
+- [x] Evaluate country restrictions.
+- [x] Evaluate work authorization requirements. _(explicit authorization / sponsorship phrases only)_
+- [x] Evaluate relocation requirements.
+- [x] Represent unknown eligibility information.
+- [x] Keep eligibility separate from match score.
 
 ## 9.5 Employment and Salary
 
-- [ ] Evaluate employment type compatibility.
-- [ ] Evaluate salary compatibility.
-- [ ] Handle missing salary information.
-- [ ] Handle currency differences.
-- [ ] Avoid comparing incomparable salary periods.
-- [ ] Calculate employment type score.
-- [ ] Calculate salary score.
+- [x] Evaluate employment type compatibility.
+- [x] Evaluate salary compatibility.
+- [x] Handle missing salary information.
+- [x] Handle currency differences. _(different currencies are not compared: no exchange-rate source)_
+- [x] Avoid comparing incomparable salary periods.
+- [x] Calculate employment type score.
+- [x] Calculate salary score.
 
 ## 9.6 Score Calculation
 
-- [ ] Implement category score calculation.
-- [ ] Implement unknown category exclusion.
-- [ ] Implement weight normalization.
-- [ ] Calculate final matching score.
-- [ ] Calculate matching confidence.
-- [ ] Implement recommendation classification.
-- [ ] Generate positive reasons.
-- [ ] Generate warnings and negative reasons.
-- [ ] Persist matching results.
+- [x] Implement category score calculation.
+- [x] Implement unknown category exclusion.
+- [x] Implement weight normalization.
+- [x] Calculate final matching score.
+- [x] Calculate matching confidence.
+- [x] Implement recommendation classification.
+- [x] Generate positive reasons.
+- [x] Generate warnings and negative reasons.
+- [x] Persist matching results. _(DB version 2 migration: old match results cleared, derived data only)_
 
 ## 9.7 Recalculation
 
-- [ ] Recalculate when candidate profile changes.
-- [ ] Recalculate when job preferences change.
-- [ ] Recalculate when relevant job data changes.
-- [ ] Avoid unnecessary recalculations.
-- [ ] Track matching algorithm version.
+- [x] Recalculate when candidate profile changes.
+- [x] Recalculate when job preferences change. _(picked up by the input hash on the next refresh; an explicit trigger is wired in M11 with the preferences UI)_
+- [x] Recalculate when relevant job data changes.
+- [x] Avoid unnecessary recalculations. _(input hash per result)_
+- [x] Track matching algorithm version.
 
 ## 9.8 UI Integration
 
-- [ ] Display matching score.
-- [ ] Display recommendation classification.
-- [ ] Display confidence.
-- [ ] Display eligibility information.
-- [ ] Display matched skills.
-- [ ] Display missing skills.
-- [ ] Display matching explanations.
-- [ ] Display warnings for uncertain information.
+- [x] Display matching score.
+- [x] Display recommendation classification.
+- [x] Display all recommended jobs on the Recommendations page. _(post-M14 fix: page was a static placeholder; now uses `selectRecommendations` and explains why it is empty)_
+- [x] Display confidence.
+- [x] Display eligibility information.
+- [x] Display matched skills.
+- [x] Display missing skills.
+- [x] Display matching explanations.
+- [x] Display warnings for uncertain information.
 
 ## 9.9 Validation
 
-- [ ] Skill matching tests pass.
-- [ ] Experience matching tests pass.
-- [ ] Location tests pass.
-- [ ] Eligibility tests pass.
-- [ ] Salary tests pass.
-- [ ] Unknown-data tests pass.
-- [ ] Weight normalization tests pass.
-- [ ] Confidence tests pass.
-- [ ] Recommendation classification tests pass.
-- [ ] Recalculation tests pass.
+- [x] Skill matching tests pass.
+- [x] Experience matching tests pass.
+- [x] Location tests pass.
+- [x] Eligibility tests pass.
+- [x] Salary tests pass.
+- [x] Unknown-data tests pass.
+- [x] Weight normalization tests pass.
+- [x] Confidence tests pass.
+- [x] Recommendation classification tests pass.
+- [x] Recalculation tests pass.
 
 **Milestone complete when:** Every supported job can be evaluated using the matching rules and the result is explainable.
 
@@ -657,51 +658,51 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ## 10.1 Saved Jobs
 
-- [ ] Implement save job feature.
-- [ ] Implement unsave job feature.
-- [ ] Build Saved Jobs page.
-- [ ] Display saved job information.
-- [ ] Filter saved jobs.
-- [ ] Sort saved jobs.
-- [ ] Navigate to job details.
-- [ ] Persist saved state.
+- [x] Implement save job feature. _(M7 `features/save-job`)_
+- [x] Implement unsave job feature.
+- [x] Build Saved Jobs page. _(shares the `job-browser` widget with Discover, limited to SAVED)_
+- [x] Display saved job information.
+- [x] Filter saved jobs.
+- [x] Sort saved jobs.
+- [x] Navigate to job details.
+- [x] Persist saved state.
 
 ## 10.2 Application Tracking
 
-- [ ] Implement application repository integration.
-- [ ] Build Applications page.
-- [ ] Implement application creation.
-- [ ] Implement application status updates.
-- [ ] Implement application notes.
-- [ ] Implement application date.
-- [ ] Implement company and job references.
-- [ ] Implement application filtering.
-- [ ] Implement application sorting.
-- [ ] Implement application detail view.
+- [x] Implement application repository integration.
+- [x] Build Applications page. _(statistics, pipeline, table per DESIGN.md; "Screening" and "Next step" are left out because the data model has no such fields)_
+- [x] Implement application creation. _(user-confirmed "I applied" on the job page; opening a link never records one)_
+- [x] Implement application status updates.
+- [x] Implement application notes.
+- [x] Implement application date.
+- [x] Implement company and job references.
+- [x] Implement application filtering.
+- [x] Implement application sorting.
+- [x] Implement application detail view. _(slide-over panel with status changes, notes, date and history)_
 
 ## 10.3 Status Management
 
-- [ ] NEW.
-- [ ] SAVED.
-- [ ] INTERESTED.
-- [ ] APPLIED.
-- [ ] INTERVIEW.
-- [ ] REJECTED.
-- [ ] NOT_INTERESTED.
+- [x] NEW.
+- [x] SAVED.
+- [x] INTERESTED.
+- [x] APPLIED.
+- [x] INTERVIEW.
+- [x] REJECTED.
+- [x] NOT_INTERESTED.
 
-- [ ] Validate allowed status transitions if defined by the PRD.
-- [ ] Preserve application notes.
-- [ ] Preserve user-managed status.
-- [ ] Provide external application links.
+- [x] Validate allowed status transitions if defined by the PRD. _(PRD defines no transition rules; enforced: job status follows the application per DATA_MODEL.md §4.8, and pre-application statuses are locked once an application exists)_
+- [x] Preserve application notes.
+- [x] Preserve user-managed status.
+- [x] Provide external application links.
 
 ## 10.4 Validation
 
-- [ ] Saved job tests pass.
-- [ ] Application CRUD tests pass.
-- [ ] Status update tests pass.
-- [ ] Application filtering works.
-- [ ] Application data persists.
-- [ ] External application links work.
+- [x] Saved job tests pass.
+- [x] Application CRUD tests pass.
+- [x] Status update tests pass.
+- [x] Application filtering works.
+- [x] Application data persists.
+- [x] External application links work.
 
 **Milestone complete when:** Users can save jobs and maintain their application pipeline.
 
@@ -715,39 +716,39 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ## 11.1 Dashboard
 
-- [ ] Build dashboard page.
-- [ ] Display total jobs.
-- [ ] Display newly collected jobs.
-- [ ] Display saved jobs.
-- [ ] Display applications.
-- [ ] Display interviews.
-- [ ] Display recommended jobs.
-- [ ] Display recent jobs.
-- [ ] Display recent application activity.
-- [ ] Display source status.
-- [ ] Implement dashboard loading state.
-- [ ] Implement dashboard empty state.
+- [x] Build dashboard page.
+- [x] Display total jobs.
+- [x] Display newly collected jobs. _(first collected in the last 7 days)_
+- [x] Display saved jobs.
+- [x] Display applications. _(active: applied, interview or offer)_
+- [x] Display interviews.
+- [x] Display recommended jobs. _(top 5 by `selectRecommendations`: score ≥ preference minimum or 70, no exclusions, not ineligible or closed)_
+- [x] Display recent jobs.
+- [x] Display recent application activity.
+- [x] Display source status. _(also live in the shell: sidebar source health, header alert after a partial or failed run, sidebar profile)_
+- [x] Implement dashboard loading state.
+- [x] Implement dashboard empty state.
 
 ## 11.2 Collection History
 
-- [ ] Build collection history page.
-- [ ] Display collection runs.
-- [ ] Display collection start and end times.
-- [ ] Display collection duration.
-- [ ] Display number of collected jobs.
-- [ ] Display number of new jobs.
-- [ ] Display number of updated jobs.
-- [ ] Display failed sources.
-- [ ] Display collection errors.
-- [ ] Implement collection run details.
+- [x] Build collection history page.
+- [x] Display collection runs.
+- [x] Display collection start and end times.
+- [x] Display collection duration.
+- [x] Display number of collected jobs.
+- [x] Display number of new jobs.
+- [x] Display number of updated jobs.
+- [x] Display failed sources.
+- [x] Display collection errors.
+- [x] Implement collection run details. _(expandable run with per-source errors, loaded on open)_
 
 ## 11.3 Validation
 
-- [ ] Dashboard statistics are accurate.
-- [ ] Dashboard responds to database changes.
-- [ ] Collection history is accurate.
-- [ ] Collection error details are available.
-- [ ] Empty states work.
+- [x] Dashboard statistics are accurate.
+- [x] Dashboard responds to database changes. _(reloads after collection runs and match recalculations)_
+- [x] Collection history is accurate.
+- [x] Collection error details are available.
+- [x] Empty states work.
 
 **Milestone complete when:** Users can understand their job search progress and collection activity.
 
@@ -761,37 +762,37 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ## 12.1 Job Preferences
 
-- [ ] Build Job Preferences page.
-- [ ] Implement preferred job titles.
-- [ ] Implement preferred roles.
-- [ ] Implement preferred countries.
-- [ ] Implement preferred locations.
-- [ ] Implement preferred work modes.
-- [ ] Implement preferred employment types.
-- [ ] Implement minimum salary.
-- [ ] Implement preferred salary currency.
-- [ ] Implement excluded keywords.
-- [ ] Implement excluded companies if included in the PRD.
-- [ ] Validate preference values.
-- [ ] Persist preference changes.
+- [x] Build Job Preferences page.
+- [x] Implement preferred job titles. _(`targetRoles`; stored, not scored yet)_
+- [x] Implement preferred roles. _(same field as job titles)_
+- [x] Implement preferred countries.
+- [x] Implement preferred locations. _(new optional `preferredLocations`, no migration needed)_
+- [x] Implement preferred work modes.
+- [x] Implement preferred employment types.
+- [x] Implement minimum salary.
+- [x] Implement preferred salary currency.
+- [x] Implement excluded keywords.
+- [x] Implement excluded companies if included in the PRD. _(not in the PRD: not implemented)_
+- [x] Validate preference values.
+- [x] Persist preference changes.
 
 ## 12.2 Settings
 
-- [ ] Build Settings page.
-- [ ] Implement collection interval configuration.
-- [ ] Implement source configuration management.
-- [ ] Implement UI preferences.
-- [ ] Implement theme preference if applicable.
-- [ ] Implement data management section.
-- [ ] Implement storage information where practical.
+- [x] Build Settings page.
+- [x] Implement collection interval configuration. _(shared `CollectionSettings` control, also on Sources)_
+- [x] Implement source configuration management. _(enable/disable here; keywords, locations and limits stay on Sources)_
+- [x] Implement UI preferences. _(jobs per page)_
+- [x] Implement theme preference if applicable. _(not applicable: DESIGN.md §481 allows themes only if in the approved design scope, which is light only)_
+- [x] Implement data management section. _(reset with explicit confirmation listing what is deleted; export/import is M12)_
+- [x] Implement storage information where practical. _(record counts + `navigator.storage.estimate()` when available)_
 
 ## 12.3 Validation
 
-- [ ] Preferences can be created and updated.
-- [ ] Preferences persist.
-- [ ] Matching uses current preferences.
-- [ ] Source configuration works.
-- [ ] UI preferences persist.
+- [x] Preferences can be created and updated.
+- [x] Preferences persist.
+- [x] Matching uses current preferences. _(saving triggers recalculation; e2e checks an excluded keyword)_
+- [x] Source configuration works.
+- [x] UI preferences persist.
 
 **Milestone complete when:** Users can control job matching preferences and application behavior.
 
@@ -805,53 +806,53 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ## 13.1 JSON Export
 
-- [ ] Define export format.
-- [ ] Define export version.
-- [ ] Implement database export.
-- [ ] Export jobs.
-- [ ] Export source records.
-- [ ] Export candidate profile.
-- [ ] Export CV metadata.
-- [ ] Export job preferences.
-- [ ] Export source configurations.
-- [ ] Export matching results.
-- [ ] Export applications.
-- [ ] Export collection history where appropriate.
-- [ ] Generate downloadable JSON file.
+- [x] Define export format. _(DATA_MODEL.md §12.1 plus `metadata.includesCvFiles`)_
+- [x] Define export version.
+- [x] Implement database export.
+- [x] Export jobs.
+- [x] Export source records.
+- [x] Export candidate profile.
+- [x] Export CV metadata. _(JSON: metadata only; ZIP: metadata + original files)_
+- [x] Export job preferences.
+- [x] Export source configurations.
+- [x] Export matching results.
+- [x] Export applications.
+- [x] Export collection history where appropriate. _(runs and errors)_
+- [x] Generate downloadable JSON file.
 
 ## 13.2 JSON Import
 
-- [ ] Implement JSON file upload.
-- [ ] Validate file structure.
-- [ ] Validate export version.
-- [ ] Validate imported entities with Zod.
-- [ ] Implement import preview.
-- [ ] Show records to be added.
-- [ ] Show records that may be updated.
-- [ ] Implement duplicate handling.
-- [ ] Implement import confirmation.
-- [ ] Implement transaction-safe import.
-- [ ] Report import failures.
+- [x] Implement JSON file upload.
+- [x] Validate file structure.
+- [x] Validate export version.
+- [x] Validate imported entities with Zod.
+- [x] Implement import preview. _(per data type: new, updated, unchanged, kept yours, skipped, with reasons)_
+- [x] Show records to be added.
+- [x] Show records that may be updated.
+- [x] Implement duplicate handling. _(same id: newer wins, newer local data is kept; sources matched by platform; the same posting collected again is merged by source + external ID, restoring the user status; one profile and one preference set)_
+- [x] Implement import confirmation.
+- [x] Implement transaction-safe import. _(re-planned at apply time under the data lock shared with collection, written in one transaction)_
+- [x] Report import failures.
 
 ## 13.3 Complete Backup
 
-- [ ] Evaluate ZIP backup implementation.
-- [ ] Include JSON database export.
-- [ ] Include binary CV files.
-- [ ] Include backup metadata.
-- [ ] Implement ZIP restore.
-- [ ] Validate ZIP contents.
-- [ ] Prevent partial restore corruption.
+- [x] Evaluate ZIP backup implementation. _(Decision Log D16: `fflate`)_
+- [x] Include JSON database export.
+- [x] Include binary CV files.
+- [x] Include backup metadata.
+- [x] Implement ZIP restore.
+- [x] Validate ZIP contents.
+- [x] Prevent partial restore corruption. _(everything validated before writing; single transaction)_
 
 ## 13.4 Validation
 
-- [ ] JSON export works.
-- [ ] JSON import works.
-- [ ] Invalid imports are rejected.
-- [ ] Duplicate handling works.
-- [ ] Existing data is protected.
-- [ ] Failed imports do not leave partial data.
-- [ ] CV file backup works if ZIP support is implemented.
+- [x] JSON export works.
+- [x] JSON import works.
+- [x] Invalid imports are rejected.
+- [x] Duplicate handling works.
+- [x] Existing data is protected. _(merge only, newer local records kept)_
+- [x] Failed imports do not leave partial data.
+- [x] CV file backup works if ZIP support is implemented.
 
 **Milestone complete when:** Users can export and restore their data without accidental data loss.
 
@@ -865,123 +866,146 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 ## 14.1 Unit Tests
 
-- [ ] Shared utilities.
-- [ ] Data validation.
-- [ ] Repositories.
-- [ ] Job normalization.
-- [ ] Deduplication.
-- [ ] Matching engine.
-- [ ] Salary comparison.
-- [ ] Date handling.
-- [ ] Import/export validation.
+- [x] Shared utilities. _(id, date, errors, storage, file, text, hash, validation specs)_
+- [x] Data validation.
+- [x] Repositories.
+- [x] Job normalization.
+- [x] Deduplication.
+- [x] Matching engine.
+- [x] Salary comparison. _(matching salary rules, search yearly-USD filter)_
+- [x] Date handling.
+- [x] Import/export validation. _(`backup.spec.ts`)_
 
 ## 14.2 Integration Tests
 
-- [ ] Database initialization.
-- [ ] Database migrations.
-- [ ] Repository operations.
-- [ ] Source adapter execution.
-- [ ] Collection manager.
-- [ ] Job persistence.
-- [ ] Matching persistence.
-- [ ] Application tracking.
-- [ ] Import/export.
+- [x] Database initialization.
+- [x] Database migrations. _(v1 → v2 keeps user data, clears derived match results)_
+- [x] Repository operations.
+- [x] Source adapter execution. _(Remote OK and We Work Remotely in real Chromium with fixtures)_
+- [x] Collection manager.
+- [x] Job persistence.
+- [x] Matching persistence.
+- [x] Application tracking.
+- [x] Import/export. _(round trip, merge rules, rollback, restore after re-collection)_
 
 ## 14.3 End-to-End Tests
 
-- [ ] Application starts.
-- [ ] Main navigation works.
-- [ ] User can create candidate profile.
-- [ ] User can upload CV.
-- [ ] User can trigger collection.
-- [ ] Collected jobs appear in discovery.
-- [ ] User can search and filter jobs.
-- [ ] Matching scores are displayed.
-- [ ] User can save jobs.
-- [ ] User can track applications.
-- [ ] Dashboard displays activity.
-- [ ] User can export data.
-- [ ] User can import data.
+- [x] Application starts.
+- [x] Main navigation works.
+- [x] User can create candidate profile.
+- [x] User can upload CV.
+- [x] User can trigger collection. _(`collection.spec.ts`)_
+- [x] Collected jobs appear in discovery.
+- [x] User can search and filter jobs.
+- [x] Matching scores are displayed.
+- [x] User can save jobs.
+- [x] User can track applications.
+- [x] Dashboard displays activity.
+- [x] User can export data. _(`backup.spec.ts`)_
+- [x] User can import data.
 
 ## 14.4 Responsive and Accessibility Testing
 
-- [ ] Desktop layout.
-- [ ] Tablet layout.
-- [ ] Mobile layout.
-- [ ] Keyboard navigation.
-- [ ] Form labels and validation.
-- [ ] Dialog accessibility.
-- [ ] Color contrast.
-- [ ] Loading and error announcements where appropriate.
+- [x] Desktop layout. _(axe scan and screenshots at 1360 px)_
+- [x] Tablet layout. _(every page at 820 px, no horizontal scroll)_
+- [x] Mobile layout. _(every page at 390 px; fixed a 12 px overflow on Applications)_
+- [x] Keyboard navigation. _(skip link, Ctrl+K search, job open and save, dialog focus and Escape)_
+- [x] Form labels and validation. _(axe WCAG 2.1 A/AA on every page with data: 0 violations)_
+- [x] Dialog accessibility. _(axe scan of an open dialog; native `<dialog>` focus handling)_
+- [x] Color contrast. _(axe; fixed inline links that were marked only by colour, and the avatar menu name)_
+- [x] Loading and error announcements where appropriate.
 
 ## 14.5 Performance and Reliability
 
-- [ ] Review unnecessary database queries.
-- [ ] Review large list rendering.
-- [ ] Review CV file handling.
-- [ ] Review memory usage.
-- [ ] Review collection request frequency.
-- [ ] Review duplicate collection prevention.
-- [ ] Review application startup performance.
-- [ ] Remove unused dependencies.
-- [ ] Remove dead code.
-- [ ] Fix critical and high-priority bugs.
+- [x] Review unnecessary database queries. _(no change needed: search keeps only matching ids, recalculation skips unchanged inputs by hash)_
+- [x] Review large list rendering. _("Load more" paging; tables are small at personal scale)_
+- [x] Review CV file handling. _(10 MB limit; pdf.js and mammoth load only on the CV page)_
+- [x] Review memory usage. _(streaming scans; import planning holds the dataset, marked `shortcut:`)_
+- [x] Review collection request frequency. _(15 min minimum interval; backoff; hidden or offline tabs skip)_
+- [x] Review duplicate collection prevention. _(in-tab flag + shared Web Lock with imports)_
+- [x] Review application startup performance.
+- [x] Remove unused dependencies. _(removed `@tailwindcss/typography`; added dev-only `@axe-core/playwright`)_
+- [x] Remove dead code. _(removed the unused `SourceHealth` type; other single-file exports are used internally or by tests)_
+- [x] Fix critical and high-priority bugs. _(no open critical bugs; M13 fixes: mobile overflow and two accessibility issues)_
 
 ## 14.6 Final Validation
 
-- [ ] TypeScript check passes.
-- [ ] ESLint passes.
-- [ ] Prettier check passes.
-- [ ] Unit tests pass.
-- [ ] Integration tests pass.
-- [ ] Critical E2E tests pass.
-- [ ] Production build succeeds.
-- [ ] No critical runtime errors remain.
-- [ ] No known critical data-loss issues remain.
+- [x] TypeScript check passes.
+- [x] ESLint passes.
+- [x] Prettier check passes.
+- [x] Unit tests pass.
+- [x] Integration tests pass.
+- [x] Critical E2E tests pass.
+- [x] Production build succeeds.
+- [x] No critical runtime errors remain. _(every page loads without console or page errors)_
+- [x] No known critical data-loss issues remain.
 
 **Milestone complete when:** All critical MVP workflows pass the agreed validation criteria.
 
 ---
 
-# 15. M14 — Deployment
+# 15. M14 — Deployment (Netlify + CI/CD)
 
-**Goal:** Deploy the application to production.
+**Goal:** Deploy the application to Netlify through a CI/CD pipeline that only ships verified builds.
 
 **Dependencies:** M13.
 
-## 15.1 Production Configuration
+**Approach (Decision Log D17):** GitHub repository; GitHub Actions runs every check on each push and pull request; Actions deploys to Netlify with the Netlify CLI only after all checks pass. Pull requests get a Netlify preview deploy; pushes to `main` deploy to production.
 
-- [ ] Configure SvelteKit production adapter.
-- [ ] Configure Cloudflare Pages.
-- [ ] Configure build command.
-- [ ] Configure deployment output.
-- [ ] Configure required environment variables.
-- [ ] Review client-side environment variable exposure.
+## 15.1 Repository
+
+- [ ] Create the GitHub repository and push the existing history.
+- [ ] Confirm no secrets, credentials or real CVs are committed.
+- [ ] Protect `main`: changes through pull requests with required checks.
+
+## 15.2 Netlify Configuration
+
+- [ ] Create the Netlify site (manual deploys only; no Netlify Git builds, to avoid double builds).
+- [ ] Add `netlify.toml`: publish directory `build`, Node version, SPA fallback to `200.html`.
+- [ ] Add security headers (Content-Security-Policy that allows the supported job-source origins, X-Content-Type-Options, Referrer-Policy, Permissions-Policy).
+- [ ] Add cache headers: long-lived immutable for `/_app/immutable/*`, revalidation for HTML.
+- [ ] Review client-side environment variable exposure (none are needed for the MVP).
 - [ ] Configure production error handling.
 
-## 15.2 Deployment
+## 15.3 CI Pipeline (GitHub Actions)
 
-- [ ] Build production version locally.
-- [ ] Verify production build.
-- [ ] Deploy to Cloudflare Pages.
-- [ ] Verify production URL.
-- [ ] Verify static assets.
-- [ ] Verify application routes.
+- [ ] Workflow on push and pull request: install with `npm ci` and cached dependencies.
+- [ ] Run TypeScript check, ESLint and Prettier.
+- [ ] Run unit and browser tests (`npm test`) with Playwright Chromium installed.
+- [ ] Run the production build.
+- [ ] Run the E2E suite against the build.
+- [ ] Upload the Playwright report on failure.
+- [ ] Cancel superseded runs on the same branch.
+
+## 15.4 CD Pipeline
+
+- [ ] Store `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` as repository secrets.
+- [ ] Deploy a preview for each pull request after the checks pass, and post the preview URL on the pull request.
+- [ ] Deploy to production on pushes to `main` after the checks pass.
+- [ ] Deploy the exact build artifact that was tested.
+- [ ] Use a GitHub `production` environment so production deploys are visible and can require approval.
+
+## 15.5 Production Verification
+
+- [ ] Verify the production URL and static assets.
+- [ ] Verify direct navigation and refresh on nested routes.
 - [ ] Verify IndexedDB persistence.
-- [ ] Verify supported source integrations.
+- [ ] Verify supported source integrations (CORS from the Netlify origin, CSP allows them).
+- [ ] Verify CV upload and parsing (PDF worker loads under the CSP).
+- [ ] Verify backup export and import.
 - [ ] Verify production error handling.
 
-## 15.3 Documentation
+## 15.6 Documentation
 
 - [ ] Document local development setup.
 - [ ] Document build process.
-- [ ] Document deployment process.
+- [ ] Document the CI/CD pipeline, required secrets and how to roll back.
 - [ ] Document supported job sources.
 - [ ] Document collection limitations.
 - [ ] Document local data backup limitations.
 - [ ] Document known issues.
 
-**Milestone complete when:** The MVP is deployed and its primary workflows are verified in production.
+**Milestone complete when:** Every change to `main` is checked and deployed automatically, pull requests get previews, and the primary workflows are verified in production.
 
 ---
 
@@ -1103,8 +1127,8 @@ Update this section as implementation progresses.
 
 | Item                      | Status      |
 | ------------------------- | ----------- |
-| Project setup             | Not started |
-| Design system             | Not started |
+| Project setup             | In progress |
+| Design system             | Completed   |
 | Database                  | Not started |
 | Candidate profile         | Not started |
 | CV management             | Not started |
@@ -1123,3 +1147,32 @@ Update this section as implementation progresses.
 **Status values:** Not started, In progress, Blocked, Completed.
 
 Update the status table based on actual implementation progress, not estimates.
+
+## Decision Log
+
+Rulings made where the specification documents disagree or leave a gap. Each one names what was
+chosen and why; tell Claude Code if any should be reversed.
+
+| ID  | Decision                                                                                                                                                                                                                                | Why                                                                                                                                                                                                                                               |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | All milestones M1–M14 run in one autonomous execution. Deployment, paid resources, a backend and destructive operations still stop for approval.                                                                                        | `prompt.md` §7/§17 and `AUTONOMOUS_WORKFLOW.md` give up-front approval to continue; `CLAUDE.md` §5.2 asked to stop after every phase.                                                                                                             |
+| D2  | FSD layers live in `src/lib/<layer>`.                                                                                                                                                                                                   | `COMPONENTS.md` §3–4 and `DEVELOPMENT_GUIDELINES.md` §4.5 place them there; `ARCHITECTURE.md` §3 shows `src/<layer>`. Layer rules are identical in both.                                                                                          |
+| D3  | Cross-slice imports use Node subpath aliases (`#shared/ui`, `#entities/job`, …) that resolve only to a slice's `index.ts`.                                                                                                              | SvelteKit 3 removed `$lib` and deprecates `kit.alias`, so the `$pages/...` / `$lib/...` examples in the docs cannot be used as written.                                                                                                           |
+| D4  | Routes: `/`, `/discover`, `/jobs/[id]`, `/recommendations`, `/saved`, `/applications`, `/cv`, `/preferences`, `/sources`, `/sources/history`, `/settings`.                                                                              | `JOB_FINDER_APP_FLOW.md` §6 is the navigation authority; `ARCHITECTURE.md` §4.1 and `COMPONENTS.md` §4 list different paths. Collection History has no sidebar item in `DESIGN.md`, so it is nested under Sources.                                |
+| D5  | Svelte component files are PascalCase.                                                                                                                                                                                                  | `CLAUDE.md` §7.4, `COMPONENTS.md` and `DEVELOPMENT_GUIDELINES.md` §8; `ARCHITECTURE.md` §13 says kebab-case.                                                                                                                                      |
+| D6  | Component tests run in Vitest browser mode (`vitest-browser-svelte`, real Chromium), not Testing Library + jsdom.                                                                                                                       | It is the existing project configuration, which `TESTING.md` §3 lets take precedence.                                                                                                                                                             |
+| D7  | Icons come from `@lucide/svelte`.                                                                                                                                                                                                       | `lucide-svelte` (named in `TECH_STACK.md`) is the Svelte 4 package; `@lucide/svelte` is the same library for Svelte 5.                                                                                                                            |
+| D8  | Inter is self-hosted through `@fontsource-variable/inter`.                                                                                                                                                                              | `DESIGN.md` requires Inter; a font CDN would send requests to a third party.                                                                                                                                                                      |
+| D9  | The sidebar omits the "Pro Subscription" card and the logout button. The version badge shows the real package version and the Recommendations badge the real count. The bell links to Collection History and the help icon to Settings. | Payments and authentication are out of scope (`PRD.md` §4.2) and fabricated numbers are forbidden. The "AI Career Engine" subtitle is kept from `DESIGN.md` although the MVP has no AI features.                                                  |
+| D10 | The UI follows the text of `DESIGN.md`; light theme only.                                                                                                                                                                               | No Stitch/Figma file or link exists in the repository, so pixel-level comparison against the original design was not possible.                                                                                                                    |
+| D11 | Matching weights are Skills 35, Experience 20, Location 20, Employment type 15, Salary 10.                                                                                                                                              | `MATCHING_RULES.md` is the matching authority; `TECH_STACK.md` §12 and `JOB_FINDER_APP_FLOW.md` §5 list a different table (Education/Language).                                                                                                   |
+| D12 | All domain data, including source configuration and job preferences, is stored in IndexedDB. localStorage holds only UI and application settings.                                                                                       | `DATA_MODEL.md` §1.2 and `prompt.md` §3; `PRD.md` §8 lists sources and preferences under localStorage.                                                                                                                                            |
+| D13 | CV files are limited to 10 MB and must match the PDF or DOCX file signature, not only the extension and MIME type.                                                                                                                      | No document defines the limit (`ERROR_HANDLING.md` §7 only requires one); 10 MB covers text CVs with images. The signature check follows "never assume a file is safe because of its extension".                                                  |
+| D14 | `CandidateProfile` gained optional `links`, `certifications` and `projects`. Projects are kept apart from work experience.                                                                                                              | `PRD.md` §6.3 and `JOB_FINDER_APP_FLOW.md` require them; `DATA_MODEL.md` did not list them. Optional, non-indexed fields need no database migration. Separate projects keep personal work from counting as employment (`MATCHING_RULES.md` §5.3). |
+| D15 | CV parsing is rule-based (section headings, date ranges, contact patterns and a skill vocabulary in `entities/skill`), for English and Indonesian CVs.                                                                                  | Deterministic and local; no CV data leaves the browser and AI is out of scope. Unrecognised layouts yield fewer suggestions, never invented ones, and every suggestion is reviewed before saving.                                                 |
+| D16 | Backups are ZIP files made with `fflate` (backup.json + original CV files, stored uncompressed). A JSON-only export exists and is labelled as excluding CV files. Import merges and never deletes.                                      | DATA_MODEL.md §12.2 asks for ZIP to include CV files; ZIP reading and writing is not trivial to hand-roll safely, and `fflate` is small, dependency-free and browser-ready (TECH_STACK.md: dependencies only for a concrete requirement).         |
+| D17 | Hosting moved from Cloudflare Pages to Netlify. GitHub Actions runs all checks and deploys with the Netlify CLI: previews for pull requests, production for `main`, only after checks pass.                                             | Requested by the user on 2026-11-27. Deploying from Actions guarantees that only the tested build ships; Netlify Git builds stay off to avoid a second, unchecked build.                                                                          |
+
+## Known Limitations
+
+- The original Stitch/Figma designs were not available; see D10.

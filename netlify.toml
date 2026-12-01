@@ -1,0 +1,39 @@
+# Netlify configuration. Deploys come from GitHub Actions (.github/workflows/ci.yml), which
+# uploads the tested `build` folder with `netlify deploy --no-build`; Netlify never rebuilds it.
+# Unknown paths fall back to the SPA page through static/_redirects.
+
+[build]
+  publish = "build"
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "26"
+
+# Security headers for every response. The Content-Security-Policy itself is a <meta> tag in
+# each page (vite.config.ts, `csp`); frame-ancestors only works as a header.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Strict-Transport-Security = "max-age=31536000"
+
+# Hashed build assets never change: cache them for a year.
+[[headers]]
+  for = "/_app/immutable/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Pages and the version file must be revalidated so a new deploy is picked up at once.
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/_app/version.json"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
