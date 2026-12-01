@@ -625,6 +625,7 @@ Restricted sources must remain clearly marked as unsupported until a permitted i
 
 - [x] Display matching score.
 - [x] Display recommendation classification.
+- [x] Display all recommended jobs on the Recommendations page. _(post-M14 fix: page was a static placeholder; now uses `selectRecommendations` and explains why it is empty)_
 - [x] Display confidence.
 - [x] Display eligibility information.
 - [x] Display matched skills.
