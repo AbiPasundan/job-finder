@@ -124,6 +124,9 @@ Verified against the live endpoints from a real Chromium browser (no proxy):
 | Arbeitnow        | `https://www.arbeitnow.com/api/job-board-api`             | `Access-Control-Allow-Origin: *` | Collected, no errors (2026-12-01)                |
 | Remotive         | `https://remotive.com/api/remote-jobs`                    | `Access-Control-Allow-Origin: *` | Collected, no errors (2026-12-01)                |
 | Himalayas        | `/api/feeds/himalayas` → `https://himalayas.app/jobs/api` | None; same-origin relay          | Collected, no errors (2026-12-01, local preview) |
+| Greenhouse       | `https://boards-api.greenhouse.io/v1/boards/{token}/jobs` | `Access-Control-Allow-Origin: *` | Collected, no errors (2026-12-01, local preview) |
+| Lever            | `https://api.lever.co/v0/postings/{site}?mode=json`       | `Access-Control-Allow-Origin: *` | Collected, no errors (2026-12-01, local preview) |
+| Ashby            | `https://api.ashbyhq.com/posting-api/job-board/{name}`    | `Access-Control-Allow-Origin: *` | Collected, no errors (2026-12-01, local preview) |
 
 Implementation decisions (code: `src/lib/features/collect-jobs/`):
 
@@ -688,6 +691,19 @@ Himalayas and Working Nomads answer requests but send no `Access-Control-Allow-O
 ### Working Nomads: not integrated (D25)
 
 `https://www.workingnomads.com/api/exposed_jobs/` is undocumented (36 jobs on 2026-12-01), no API terms exist, and the site terms forbid using the service "to build a competitive product or service". The user rejected the integration on 2026-12-01.
+
+## 4.9 Company Job Boards: Greenhouse, Lever, Ashby (M17)
+
+Each API returns the open jobs of **one company**, so these sources hold a list of companies chosen by the user (`configuration.companies`, at most 25, D27–D28). The board name ("token") is the path segment of the company's public board: `job-boards.greenhouse.io/{name}`, `jobs.lever.co/{name}`, `jobs.ashbyhq.com/{name}`. Code: `src/lib/features/collect-jobs/lib/adapters/{company-boards,greenhouse,lever,ashby}*.ts`; URLs in `SOURCE_CATALOG[slug].companyBoard`.
+
+- **Terms:** none of the three publishes API terms or rate limits (checked 2026-12-01). Greenhouse: "build careers pages", "Requests may be rate limited". Lever: "designed to help you create a job site"; published postings "may be scraped by third parties"; send applicants to the Lever page. Ashby: data for "your careers page"; `isListed: false` means "only available via direct link". The conservative reading: one company at a time, at most one pass per hour per source, apply links to the provider-hosted page (D28, D30).
+- **Lever and CORS:** Lever's README lists cross-origin requests as unsupported, but the API sends `Access-Control-Allow-Origin: *` and Chromium read it from the app origin on 2026-12-01. If that changes, Lever fails with `NETWORK_ERROR` and is not relayed (D31).
+- **Adding a company:** the token must match `^[A-Za-z0-9][A-Za-z0-9._-]*$` and is URL-encoded. One request checks that the board exists (404 → "no public job board named …"). A source cannot be turned on without a company and is not collected while its list is empty. Removing a company keeps its collected jobs.
+- **Collection:** companies are requested sequentially. A failing company makes the run `PARTIAL` with the company named in the error; `FAILED` only when every company fails. A 429 stops the remaining companies of that source for the run. Keywords, locations and limits are applied locally.
+- **Greenhouse:** `content` is escaped HTML and is unescaped before sanitizing; company name from `company_name`, otherwise the user's name; no work-mode or employment field, so work mode comes from the location text only and employment type stays unknown; `first_published` (fallback `updated_at`) is the posted date; `absolute_url` is the apply link.
+- **Lever:** description = `description` + titled `lists` + `additional`; `workplaceType` gives the work mode; `categories.commitment` the employment type ("Permanent" stays unknown); `salaryRange` with `per-year-salary` etc.; `createdAt` is in milliseconds; `hostedUrl` is the apply link.
+- **Ashby:** postings with `isListed: false` are skipped (D29); location = `location` + `secondaryLocations`; `workplaceType` (`Remote`, `Hybrid`, `OnSite`), falling back to `isRemote`; `employmentType` (`FullTime`, `Intern`, …); salary from the `Salary` summary component only when `shouldDisplayCompensationOnJobPostings` is true; `jobUrl` is the apply link. A board can be ~3 MB; the description is not duplicated into raw data.
+- **Not integrated:** SmartRecruiters (list endpoint has no description, needing one request per job), Workable (no working per-company endpoint found).
 
 ## 5. Source Configuration
 

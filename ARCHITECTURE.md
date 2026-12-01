@@ -305,6 +305,10 @@ collect-jobs/
 │       ├── arbeitnow.adapter.ts
 │       ├── remotive.adapter.ts
 │       ├── himalayas.adapter.ts   (reads /api/feeds/himalayas)
+│       ├── company-boards.ts      (one request per company, failures per company)
+│       ├── greenhouse.adapter.ts
+│       ├── lever.adapter.ts
+│       ├── ashby.adapter.ts
 │       ├── linkedin.adapter.ts
 │       ├── indeed.adapter.ts
 │       ├── glints.adapter.ts

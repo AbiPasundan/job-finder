@@ -26,6 +26,8 @@
 - [x] M12 — Import, Export, and Data Recovery
 - [x] M13 — Testing and Stabilization
 - [ ] M14 — Deployment
+- [ ] M17 — Company Job Boards _(implemented; Netlify deploy preview check pending)_
+- [ ] M18 — Adzuna _(proposal, awaiting approval)_
 
 ---
 
@@ -1161,7 +1163,104 @@ Not integrated: rejected by the user on 2026-12-01 (D25).
 
 ---
 
-# 18. Cross-Phase Requirements
+# 18. M17 — Company Job Boards (Greenhouse, Lever, Ashby)
+
+**Status:** Implemented and verified locally; the Netlify deploy preview check is still open (§18.8). D27–D31 approved by the user on 2026-12-01.
+
+**Goal:** Collect jobs directly from the career boards of companies the user chooses, through the public job-board APIs of Greenhouse, Lever and Ashby, without a backend and without API keys.
+
+**Dependencies:** M16. Approved by the user on 2026-12-01 (D27–D31).
+
+**Verified on 2026-12-01** (`curl` with an `Origin` header, then re-verified in Chromium from the local production preview: all three readable, no CSP errors):
+
+| Source     | Endpoint (one request per company)                                              | CORS                             | What the provider documents                                                                                                                                                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Greenhouse | `https://boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true`          | `Access-Control-Allow-Origin: *` | Public JSON "to build careers pages"; "Requests may be rate limited", no numbers; no terms, attribution or caching rules found                                                                                                                                         |
+| Lever      | `https://api.lever.co/v0/postings/{site}?mode=json`                             | `Access-Control-Allow-Origin: *` | "designed to help you create a job site"; published postings "may be scraped by third parties"; send applicants to the Lever page (`hostedUrl`/`applyUrl`). The README lists cross-origin requests from other sites as unsupported, but Chromium read it on 2026-12-01 |
+| Ashby      | `https://api.ashbyhq.com/posting-api/job-board/{name}?includeCompensation=true` | `Access-Control-Allow-Origin: *` | Data for "your careers page"; `isListed: false` means "only available via direct link"; responses can reach ~3 MB per company; no rate limits or terms found                                                                                                           |
+
+Sources (2026-12-01): `docs.greenhouse.io/job-board.html`, `github.com/lever/postings-api`, `developers.ashbyhq.com/docs/public-job-posting-api`. None of the three publishes API terms of service; the plan stays conservative (low request rate, link back to the company's own page, no redistribution).
+
+**Not in M17:** SmartRecruiters (the list endpoint has no description, so one extra request per job would be needed, and its docs warn that keyed access exposes internal postings). Workable (no working per-company URL found yet).
+
+## 18.1 Company List per Source (D27, D28)
+
+- [x] Add `greenhouse`, `lever` and `ashby` to `JOB_SOURCE_SLUGS` (append only).
+- [x] Add optional `companies: { token: string; name: string }[]` to `jobSourceSchema.configuration`. Optional and not indexed: no Dexie migration; old records and old backups stay valid.
+- [x] `token` is validated with a strict pattern (letters, digits, `-`, `_`, `.`; max 100) before it is placed in a URL path, and encoded with `encodeURIComponent`.
+- [x] At most 25 companies per source (D28).
+- [x] Catalog entries: `JSON_API`, disabled by default, `minIntervalMinutes: 60`, and a `companyBoard` entry (API URL builder + board URL example) that marks a source as company-based.
+- [x] Confirm `ensureDefaults` seeds the new sources without touching existing settings; backups before M17 import, backups after M17 include the company lists. _(test in `backup.spec.ts`)_
+- [x] Add the three API origins to CSP `connect-src` in `vite.config.ts`.
+
+## 18.2 Manage Companies on the Sources Page
+
+- [x] The source card of a company-board source shows its companies with add and remove.
+- [x] Adding a company asks for the board name (e.g. `gitlab`) and a display name, with a hint on where to find the token in the board URL (`job-boards.greenhouse.io/{token}`, `jobs.lever.co/{site}`, `jobs.ashbyhq.com/{name}`).
+- [x] On add, one request checks the board exists: 404 → "Greenhouse has no public job board named …"; other errors are shown and the company is not saved.
+- [x] A source with no companies cannot be turned on ("Add at least one company before turning on …"), is never collected while its list is empty (`isCollectable`), and is not enabled automatically. The card says "Add a company to collect its jobs".
+- [x] Component tests for add, validation errors and remove. _(`SourceCard.svelte.spec.ts`, model tests in `manage-sources.spec.ts`)_
+
+## 18.3 Multi-Company Collection
+
+- [x] Adapters request companies one at a time (no parallel burst) and stop on abort.
+- [x] A failing company does not stop the others: the source result is `PARTIAL` with one error per failed company (name + reason); `FAILED` only if every company fails.
+- [x] `429` stops the remaining companies of that source for this run; the skipped companies are named in a second error. (`Retry-After` is honoured by the shared retry logic up to 30 s.)
+- [x] Keywords, locations and max results are applied locally, as for the other feeds.
+- [x] Tests: all succeed, some fail (`PARTIAL`), all fail, 429, abort.
+
+## 18.4 Greenhouse Adapter
+
+- [x] Map `title`, `location.name`, `content` (HTML-escaped: decode entities, then sanitize), `first_published` (fallback `updated_at`) as published date, `absolute_url` → `applicationUrl`, `id` → `externalId`, `departments`/`offices` names for skill detection.
+- [x] Company name: `company_name` when present, otherwise the user's display name.
+- [x] Work mode from the location text ("Remote" etc.) with the existing normalizer; no salary (only in the per-job `pay_transparency` call, not requested).
+- [x] Recorded fixture and adapter tests.
+
+## 18.5 Lever Adapter
+
+- [x] Map `text` (title), `categories.location`/`allLocations`, `categories.commitment` (employment type), `workplaceType` (work mode), `description` + `lists` + `additional` (sanitized HTML), `createdAt` (ms), `salaryRange` (`min`/`max`/`currency`/`interval`) when present.
+- [x] `applicationUrl` is `hostedUrl` (Lever asks to send applicants to the Lever page). `externalId` is `id`. Company name is the user's display name.
+- [x] Recorded fixture and adapter tests.
+- [x] **Gate passed (2026-12-01):** Chromium reads Lever from the app origin. If Chromium blocks Lever (README says cross-origin is unsupported), Lever is dropped from M17 and recorded under Known Limitations; it is not routed through the relay without a separate decision (D31).
+
+## 18.6 Ashby Adapter
+
+- [x] Skip postings with `isListed: false` (D29).
+- [x] Map `title`, `location` + `secondaryLocations`, `employmentType` (`FullTime`, `PartTime`, `Contract`, `Intern`, `Temporary`), `workplaceType`/`isRemote`, `descriptionHtml` (sanitized), `publishedAt`, `compensation` summary components when `shouldDisplayCompensationOnJobPostings` is true.
+- [x] `applicationUrl` is `jobUrl` (Ashby-hosted page). `externalId` is `id`.
+- [x] Responses up to ~3 MB: parsed once; raw data is stored without `descriptionHtml`/`descriptionPlain`, as for the other sources.
+- [x] Recorded fixture and adapter tests.
+
+## 18.7 Documentation
+
+- [x] `COLLECTION_STRATEGY.md`: new §4.9 (company boards, endpoints, mapping, the absence of published terms, company configuration); §2.2 status.
+- [x] `DATA_MODEL.md`: slugs and `configuration.companies`.
+- [x] `ARCHITECTURE.md`: new adapter files. `README.md`: supported sources and how to add a company.
+- [x] `IMPLEMENTATION_PLAN.md` Phase 16 acceptance criteria.
+
+## 18.8 Validation
+
+- [x] Each of the three sources collects real jobs in Chromium from the local production preview (CORS and CSP), with at least two companies each. _(2026-12-01, added through the Sources page: GitLab 242 + Airbnb 192, Spotify 103 + Palantir 299, Ramp 181 + Notion 177; run COMPLETED; no console errors)_
+- [ ] Each collects on the Netlify deploy preview.
+- [x] One bad company token yields `PARTIAL`, never stops other companies or sources. _(adapter tests; an unknown board is also refused on add, verified in Chromium)_
+- [x] TypeScript, ESLint, Prettier, unit, browser and E2E tests pass; production build succeeds.
+
+**Milestone complete when:** The user can add companies by board name, and their jobs from Greenhouse, Lever (if Chromium allows it) and Ashby are collected locally and on Netlify, one request per company, failures isolated per company.
+
+---
+
+# 19. M18 — Adzuna (Proposal, Requires a Change to D22)
+
+**Status:** Proposal only. Not planned in detail until the user approves D32.
+
+- Adzuna requires `app_id` and `app_key`. The key must not ship in frontend code (`CLAUDE.md` §9), so the request goes through the job feed relay with the key in a Netlify environment variable. **This changes D22** ("the function holds no secrets") and needs explicit approval.
+- Unlike the other relay sources, Adzuna is a search API (`what`, `where`, country): sending the user's keywords to the relay changes the "no user data reaches the function" rule (D22). Alternative that keeps D22's privacy rule: relay only fixed, non-personal queries (e.g. a fixed category per country) and filter locally.
+- Terms (`developer.adzuna.com/docs/terms_of_service`, read 2026-12-01): "Personal job search" is a permitted use; each displayed job must carry an "Adzuna" label linked to adzuna.co.uk (at least 116 × 23 px); remove all Adzuna data if access ends; limits are shown in the account, not published.
+- Country coverage: not listed on the pages read; to verify in the interactive docs. Indonesia is believed **not** supported, which limits value for local (Indonesian) jobs.
+
+---
+
+# 20. Cross-Phase Requirements
 
 These requirements apply throughout development.
 
@@ -1210,7 +1309,7 @@ These requirements apply throughout development.
 
 ---
 
-# 19. Task Execution Rules for Claude Code
+# 21. Task Execution Rules for Claude Code
 
 ## One Task at a Time
 
@@ -1273,7 +1372,7 @@ Identify the next logical unchecked task.
 
 ---
 
-# 20. Current Development State
+# 22. Current Development State
 
 Update this section as implementation progresses.
 
@@ -1333,8 +1432,16 @@ chosen and why; tell Claude Code if any should be reversed.
 | D24 | Expired jobs are hidden from Discover by default (a filter shows them); they are never deleted, and saved or applied jobs stay visible.                                                                                                 | Himalayas' terms ask to remove expired jobs; deleting would break the data-integrity rules and user-managed fields.                                                                                                                                |
 | D25 | **Rejected by the user on 2026-12-01.** Working Nomads is not integrated.                                                                                                                                                               | Its endpoint is public but undocumented, no API terms exist, and its site terms forbid using the service to build a competitive product; it holds only ~36 jobs.                                                                                   |
 | D26 | When a Himalayas listing is merged into a job first collected from another source (same company, title and known location), the job keeps that source's apply link; the Himalayas listing stays linked under Sources.                   | Merging never overwrites existing job data (`CLAUDE.md` §8). Jobs created from Himalayas always use `applicationLink` unchanged, as its terms require. Revisit if the terms are read to cover merged listings.                                     |
+| D27 | **Approved by the user on 2026-12-01.** Greenhouse, Lever and Ashby are three sources whose settings hold a list of companies (board token + display name) chosen by the user.                                                          | Each API covers one company. An optional `configuration.companies` field needs no migration and keeps the per-source health, interval and toggle model unchanged.                                                                                  |
+| D28 | **Approved by the user on 2026-12-01.** At most 25 companies per source, requested one at a time, at most one pass per hour; one failing company makes the run `PARTIAL`, not `FAILED`.                                                 | No provider publishes rate limits or terms; a low, sequential rate is the conservative reading.                                                                                                                                                    |
+| D29 | **Approved by the user on 2026-12-01.** Ashby postings with `isListed: false` are not collected.                                                                                                                                        | Ashby documents that such listings "should only be available via direct link".                                                                                                                                                                     |
+| D30 | **Approved by the user on 2026-12-01.** Apply links point to the provider-hosted job page (Greenhouse `absolute_url`, Lever `hostedUrl`, Ashby `jobUrl`).                                                                               | Lever asks to send applicants to its hosted page; the hosted pages carry the company's own apply flow.                                                                                                                                             |
+| D31 | **Approved by the user on 2026-12-01.** If Chromium blocks Lever, it is dropped from M17 rather than routed through the relay.                                                                                                          | Relaying user-chosen company tokens would turn the fixed-allowlist relay (D23) into a partly open one; that needs its own decision.                                                                                                                |
+| D32 | **Proposed.** Adzuna (M18) would make the relay hold an API key, changing D22.                                                                                                                                                          | The key must stay out of frontend code; Adzuna's terms permit personal job search with attribution.                                                                                                                                                |
 
 ## Known Limitations
 
 - The original Stitch/Figma designs were not available; see D10.
 - Himalayas is collected through a server-side relay because its API sends no CORS header (D22–D23). Working Nomads is not integrated (D25).
+- Greenhouse, Lever and Ashby publish no API terms or rate limits; collection follows the conservative reading in D28/D30. Lever's README calls cross-origin requests unsupported although they work today; if Lever starts blocking them it fails with `NETWORK_ERROR` (D31).
+- Restoring a backup: source settings (including company lists) from the backup replace a source only while that source is still as seeded on this device; a source changed on this device keeps the newer local settings.

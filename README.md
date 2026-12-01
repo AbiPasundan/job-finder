@@ -140,6 +140,9 @@ deploys the previous code again.
 | Remotive         | Public JSON API | Supported; requested at most every 6 hours, small free feed           |
 | Arbeitnow        | Public JSON API | Supported, off by default (mostly on-site jobs in Europe)             |
 | Himalayas        | Public JSON API | Supported through the job feed relay (no CORS); cached 30 minutes     |
+| Greenhouse       | Public JSON API | Supported for companies you add (board name from the job board URL)   |
+| Lever            | Public JSON API | Supported for companies you add                                       |
+| Ashby            | Public JSON API | Supported for companies you add; unlisted postings are skipped        |
 | Working Nomads   | —               | Not integrated: undocumented endpoint, unclear terms (D25)            |
 | LinkedIn         | —               | Not supported: no permitted automated method; manual search link only |
 | Glints           | —               | Not supported: as above                                               |

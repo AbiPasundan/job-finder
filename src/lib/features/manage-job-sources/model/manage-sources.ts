@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import {
+	companyBoardSchema,
 	jobSourceRepository,
+	MAX_COMPANIES,
 	SOURCE_CATALOG,
+	type CompanyBoard,
 	type JobSource,
 	type SourceConfiguration
 } from '#entities/job-source';
@@ -81,6 +84,15 @@ export function loadSources(): Promise<JobSource[]> {
  */
 export async function setSourceEnabled(source: JobSource, isEnabled: boolean): Promise<JobSource> {
 	if (isEnabled) assertSupported(source);
+	if (
+		isEnabled &&
+		SOURCE_CATALOG[source.slug].companyBoard &&
+		!source.configuration.companies?.length
+	) {
+		throw new AppError('VALIDATION_ERROR', `"${source.slug}" has no companies`, {
+			userMessage: `Add at least one company before turning on ${source.name}.`
+		});
+	}
 	return jobSourceRepository.update(source.id, {
 		isEnabled,
 		status: !SOURCE_CATALOG[source.slug].isSupported
@@ -98,6 +110,74 @@ export async function saveSourceConfiguration(
 	assertSupported(source);
 	const validated = validateSourceConfiguration(draft);
 	if (!validated.ok) return validated;
-	const saved = await jobSourceRepository.update(source.id, { configuration: validated.data });
+	// The company list is edited separately and must survive a settings save.
+	const saved = await jobSourceRepository.update(source.id, {
+		configuration: { ...validated.data, companies: source.configuration.companies }
+	});
 	return { ok: true, source: saved };
+}
+
+export type CompanyErrors = Partial<Record<keyof CompanyBoard, string>> & { form?: string };
+
+/**
+ * Checks that the board exists with one request to the provider's public API, so a typo is caught
+ * now instead of failing every collection.
+ */
+async function verifyBoard(source: JobSource, token: string): Promise<string | undefined> {
+	const board = SOURCE_CATALOG[source.slug].companyBoard!;
+	let response: Response;
+	try {
+		response = await fetch(board.apiUrl(token), {
+			credentials: 'omit',
+			signal: AbortSignal.timeout(20_000)
+		});
+	} catch (error) {
+		console.error('[manage-job-sources] Board check failed', error);
+		return `${source.name} could not be reached. Check your connection and try again.`;
+	}
+	if (response.status === 404) return `${source.name} has no public job board named "${token}".`;
+	if (!response.ok) return `${source.name} answered with HTTP ${response.status}. Try again later.`;
+	return undefined;
+}
+
+/** Adds a company to a company-board source after validating it and checking the board exists. */
+export async function addCompany(
+	source: JobSource,
+	draft: { token: string; name: string }
+): Promise<{ ok: true; source: JobSource } | { ok: false; errors: CompanyErrors }> {
+	assertSupported(source);
+	const parsed = companyBoardSchema.safeParse(draft);
+	if (!parsed.success) {
+		const errors: CompanyErrors = {};
+		for (const issue of parsed.error.issues)
+			errors[issue.path[0] as keyof CompanyBoard] ??= issue.message;
+		return { ok: false, errors };
+	}
+	const companies = source.configuration.companies ?? [];
+	if (companies.length >= MAX_COMPANIES) {
+		return {
+			ok: false,
+			errors: { form: `${source.name} can collect from at most ${MAX_COMPANIES} companies.` }
+		};
+	}
+	const token = parsed.data.token;
+	if (companies.some((company) => company.token.toLowerCase() === token.toLowerCase())) {
+		return { ok: false, errors: { token: 'This company is already in the list.' } };
+	}
+	const problem = await verifyBoard(source, token);
+	if (problem) return { ok: false, errors: { token: problem } };
+	const saved = await jobSourceRepository.update(source.id, {
+		configuration: { ...source.configuration, companies: [...companies, parsed.data] }
+	});
+	return { ok: true, source: saved };
+}
+
+/** Removes a company; jobs already collected from it are kept (data-integrity rule). */
+export function removeCompany(source: JobSource, token: string): Promise<JobSource> {
+	return jobSourceRepository.update(source.id, {
+		configuration: {
+			...source.configuration,
+			companies: (source.configuration.companies ?? []).filter((company) => company.token !== token)
+		}
+	});
 }

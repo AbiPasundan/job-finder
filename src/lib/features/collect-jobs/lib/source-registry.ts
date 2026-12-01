@@ -9,10 +9,13 @@ import {
 } from '../model/collection.types';
 import {
 	arbeitnowAdapter,
+	ashbyAdapter,
 	glintsAdapter,
+	greenhouseAdapter,
 	himalayasAdapter,
 	indeedAdapter,
 	jobicyAdapter,
+	leverAdapter,
 	linkedInAdapter,
 	remoteOkAdapter,
 	remotiveAdapter,
@@ -56,7 +59,10 @@ export const sourceRegistry = createSourceRegistry([
 	jobicyAdapter,
 	arbeitnowAdapter,
 	remotiveAdapter,
-	himalayasAdapter
+	himalayasAdapter,
+	greenhouseAdapter,
+	leverAdapter,
+	ashbyAdapter
 ]);
 
 /**

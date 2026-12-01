@@ -294,6 +294,24 @@ describe('backup and restore', () => {
 		expect((await jobRepository.getById(recollected.id))?.status).toBe('APPLIED');
 	});
 
+	it('should keep the company lists of company-board sources in a backup (D27)', async () => {
+		const greenhouse = (await jobSourceRepository.ensureDefaults()).find(
+			(source) => source.slug === 'greenhouse'
+		)!;
+		const companies = [{ token: 'gitlab', name: 'GitLab' }];
+		await jobSourceRepository.update(greenhouse.id, {
+			configuration: { ...greenhouse.configuration, companies }
+		});
+		const exported = await (await createJsonExport()).text();
+		await reset();
+
+		await applyImport(
+			await planImport(await file(new Blob([exported], { type: 'application/json' })))
+		);
+		const restored = await jobSourceRepository.findBySlug('greenhouse');
+		expect(restored?.configuration.companies).toEqual(companies);
+	});
+
 	it('should restore a backup made before M15 and seed the newer sources (D18, D22)', async () => {
 		await seed();
 		const exported = JSON.parse(await (await createJsonExport()).text());
@@ -301,15 +319,19 @@ describe('backup and restore', () => {
 		expect(sources.map((source) => source.slug)).toEqual(expect.arrayContaining(['jobicy']));
 		// A pre-M15 backup holds only the six original sources.
 		exported.data.jobSources = sources.filter(
-			(source) => !['jobicy', 'arbeitnow', 'remotive', 'himalayas'].includes(source.slug)
+			(source) =>
+				!['jobicy', 'arbeitnow', 'remotive', 'himalayas', 'greenhouse', 'lever', 'ashby'].includes(
+					source.slug
+				)
 		);
 		await reset();
 
 		const plan = await planImport(
 			await file(new Blob([JSON.stringify(exported)], { type: 'application/json' }))
 		);
-		// Every source is matched by slug; none is rejected for being unknown or missing.
-		expect(plan.summary.jobSources).toMatchObject({ keptLocal: 6, rejected: 0 });
+		// Every source is matched by slug; none is rejected for being unknown or missing. The
+		// freshly seeded sources were never edited, so the backup's settings are restored.
+		expect(plan.summary.jobSources).toMatchObject({ update: 6, rejected: 0 });
 		await applyImport(plan);
 		const restored = await jobSourceRepository.ensureDefaults();
 		expect(restored.map((source) => source.slug)).toEqual([...JOB_SOURCE_SLUGS]);

@@ -929,6 +929,36 @@ Collect jobs from Himalayas through a stateless Netlify Function, because their 
 
 ---
 
+## Phase 16 — Company Job Boards
+
+### Objective
+
+Collect jobs from the Greenhouse, Lever and Ashby career boards of companies the user chooses, from the browser, without keys or backend (`TASKS.md` M17, D27–D31).
+
+### Tasks
+
+- Register the three sources and an optional company list in source settings (no migration).
+- Add, verify and remove companies on the Sources page.
+- Collect company by company, sequentially; one failing company gives a partial result.
+- Implement the three adapters with recorded fixtures and tests.
+- Update collection, data model and architecture documentation.
+
+### Important Considerations
+
+- None of the three providers publishes API terms or rate limits; use at most 25 companies per source and one pass per hour, and link to the provider-hosted job page.
+- Lever's README lists cross-origin requests as unsupported although `curl` shows `Access-Control-Allow-Origin: *`; Chromium decides. If blocked, Lever is dropped, not relayed (D31).
+- Adzuna (M18) needs a secret in the relay and changes D22; it is a separate proposal.
+
+### Acceptance Criteria
+
+- [x] D27–D31 approved.
+- [x] Companies can be added by board name and are validated before saving.
+- [ ] Jobs from each available provider are collected in Chromium, locally and on Netlify. _(local preview done 2026-12-01; Netlify deploy preview pending)_
+- [x] A failing company or source never stops the others.
+- [x] All checks pass and documentation matches the implementation.
+
+---
+
 # 5. MVP Definition
 
 The first usable MVP should prioritize the following capabilities.

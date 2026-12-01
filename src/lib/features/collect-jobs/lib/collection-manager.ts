@@ -35,9 +35,11 @@ let running = false;
 
 export const isCollectionRunning = () => running;
 
-/** Enabled sources with a permitted integration. */
+/** Enabled sources with a permitted integration; company boards also need a company (D27). */
 export const isCollectable = (source: JobSource) =>
-	source.isEnabled && SOURCE_CATALOG[source.slug].isSupported;
+	source.isEnabled &&
+	SOURCE_CATALOG[source.slug].isSupported &&
+	(!SOURCE_CATALOG[source.slug].companyBoard || Boolean(source.configuration.companies?.length));
 
 /** False while a source's minimum interval since its last attempt has not passed (D19). */
 export const isSourceDue = (source: JobSource, now = Date.now()) =>
