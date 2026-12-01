@@ -21,6 +21,11 @@ function collectErrors(page: Page): string[] {
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	page.on('console', (message) => {
+		// Netlify injects its "Powered by Netlify" badge on free plans as an `about:srcdoc` iframe
+		// whose inline script our CSP blocks; Netlify documents that nothing else is affected
+		// (docs.netlify.com/manage/projects/powered-by-netlify-badge). The app creates no srcdoc
+		// frames, so every other error still fails the test.
+		if (message.location().url === 'about:srcdoc') return;
 		if (message.type() === 'error') errors.push(message.text());
 	});
 	return errors;
