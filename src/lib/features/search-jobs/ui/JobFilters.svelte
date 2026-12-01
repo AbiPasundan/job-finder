@@ -18,11 +18,13 @@
 		countries: string[];
 		/** Hides the status filter when the list is already limited to one status. */
 		hideStatuses?: boolean;
+		/** The user's target roles; `undefined` hides the "fits me" filter (e.g. saved jobs). */
+		targetRoles?: string[];
 		/** Called with the complete new query whenever the user changes something. */
 		onchange: (query: JobQuery) => void;
 	}
 
-	let { query, sources, countries, hideStatuses = false, onchange }: Props = $props();
+	let { query, sources, countries, hideStatuses = false, targetRoles, onchange }: Props = $props();
 
 	// The search box keeps its own text and applies it on submit, not on every keystroke.
 	let searchText = $derived(query.q);
@@ -93,6 +95,17 @@
 			class="w-44"
 		/>
 	</form>
+
+	{#if targetRoles}
+		<Checkbox
+			label="Only jobs that fit my target roles and preferences"
+			checked={query.matchRoles}
+			description={targetRoles.length > 0
+				? `Titles matching ${targetRoles.join(', ')}; excluded countries and keywords hidden. Turn off to see all jobs.`
+				: 'Add target roles in Preferences or a headline on My CV to filter by job title.'}
+			onchange={(event) => update({ matchRoles: event.currentTarget.checked })}
+		/>
+	{/if}
 
 	<details class="group rounded-card border border-border bg-surface" bind:open={filtersOpen}>
 		<summary

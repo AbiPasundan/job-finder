@@ -3,7 +3,7 @@
  * display name and the spellings that mean the same skill. Matching against this list is how
  * skills are recognised in free text, so a skill missing here is simply not detected.
  */
-const SKILLS: Record<string, { label: string; aliases?: string[] }> = {
+const SKILLS: Record<string, { label: string; aliases?: string[]; soft?: boolean }> = {
 	javascript: { label: 'JavaScript', aliases: ['js', 'ecmascript', 'es6'] },
 	typescript: { label: 'TypeScript', aliases: ['ts'] },
 	python: { label: 'Python' },
@@ -74,10 +74,14 @@ const SKILLS: Record<string, { label: string; aliases?: string[] }> = {
 	seo: { label: 'SEO' },
 	agile: { label: 'Agile' },
 	scrum: { label: 'Scrum' },
-	communication: { label: 'Communication' },
-	leadership: { label: 'Leadership' },
-	teamwork: { label: 'Teamwork' },
-	problemsolving: { label: 'Problem Solving', aliases: ['problem solving', 'problem-solving'] }
+	communication: { label: 'Communication', soft: true },
+	leadership: { label: 'Leadership', soft: true },
+	teamwork: { label: 'Teamwork', soft: true },
+	problemsolving: {
+		label: 'Problem Solving',
+		aliases: ['problem solving', 'problem-solving'],
+		soft: true
+	}
 };
 
 const lower = (value: string) => value.toLowerCase().trim().replace(/\s+/g, ' ');
@@ -96,6 +100,14 @@ for (const [key, skill] of Object.entries(SKILLS)) {
 export function normalizeSkill(name: string): string {
 	const value = lower(name);
 	return ALIAS_TO_KEY.get(value) ?? value;
+}
+
+/**
+ * Soft skills appear in listings of every profession, so sharing one says nothing about whether
+ * a job fits (MATCHING_RULES.md §20.2).
+ */
+export function isSoftSkill(name: string): boolean {
+	return SKILLS[normalizeSkill(name)]?.soft === true;
 }
 
 /** Display name of a skill: the vocabulary label when known, the trimmed input otherwise. */

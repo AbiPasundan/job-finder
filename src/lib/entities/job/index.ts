@@ -1,5 +1,6 @@
 export { jobRepository, jobSourceRecordRepository } from './api/job.repository';
 export * from './model/job-format';
+export { matchJobTitle, resolveTargetRoles, type TitleMatch } from './model/role-match';
 export {
 	jobSchema,
 	jobSourceRecordSchema,

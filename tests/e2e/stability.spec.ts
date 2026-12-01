@@ -25,7 +25,7 @@ async function populate(page: Page): Promise<string> {
 	await expect(page.getByLabel('Full name')).toHaveValue('Jane Doe');
 	await page.getByRole('button', { name: 'Save profile' }).click();
 	await expect(page.getByText('Profile saved.')).toBeVisible();
-	await page.goto('/discover');
+	await page.goto('/discover?roles=0');
 	await page.getByRole('link', { name: 'Contract Designer' }).click();
 	await page.getByRole('button', { name: 'I applied to this job' }).click();
 	await page.getByRole('button', { name: 'Track application' }).click();

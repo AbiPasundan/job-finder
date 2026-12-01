@@ -67,7 +67,11 @@ export default defineConfig({
 						'https://weworkremotely.com',
 						'https://jobicy.com',
 						'https://www.arbeitnow.com',
-						'https://remotive.com'
+						'https://remotive.com',
+						// Company job boards (TASKS.md M17).
+						'https://boards-api.greenhouse.io',
+						'https://api.lever.co',
+						'https://api.ashbyhq.com'
 					],
 					// pdf.js runs in a same-origin worker; CV previews are local blob: URLs.
 					'worker-src': ['self', 'blob:'],

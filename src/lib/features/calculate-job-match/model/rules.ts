@@ -1,8 +1,15 @@
 import type { CandidateProfile } from '#entities/candidate-profile';
-import { EMPLOYMENT_TYPE_LABELS, WORK_MODE_LABELS, formatLocation, type Job } from '#entities/job';
+import {
+	EMPLOYMENT_TYPE_LABELS,
+	WORK_MODE_LABELS,
+	matchJobTitle,
+	formatLocation,
+	resolveTargetRoles,
+	type Job
+} from '#entities/job';
 import type { JobPreference } from '#entities/job-preference';
 import type { EligibilityStatus } from '#entities/match-result';
-import { getSkillLabel, normalizeSkill } from '#entities/skill';
+import { getSkillLabel, isSoftSkill, normalizeSkill } from '#entities/skill';
 import type { SalaryPeriod } from '#shared/types';
 import {
 	COMPATIBLE_EMPLOYMENT,
@@ -504,9 +511,10 @@ export function evaluateSalary({ job, profile, preference }: MatchingInput): Cat
  * explicit job restrictions count; unknown information never excludes a job (§9.2).
  */
 export function getExclusionReasons(
-	{ job, preference }: MatchingInput,
+	input: MatchingInput,
 	eligibility: EligibilityStatus
 ): string[] {
+	const { job, preference } = input;
 	const reasons: string[] = [];
 	const jobCountry = countryKey(job.location.country);
 	const excluded = (preference?.excludedCountries ?? []).map(countryKey);
@@ -522,5 +530,34 @@ export function getExclusionReasons(
 	if (eligibility === 'NOT_ELIGIBLE') {
 		reasons.push('The job explicitly does not accept candidates from your location.');
 	}
+	const roles = targetRoles(input);
+	if (roles.length > 0 && !matchJobTitle(job.title, roles, technicalSkills(input.profile))) {
+		reasons.push(
+			`The job title matches none of your target roles (${roles.join(', ')}) or your skills.`
+		);
+	}
 	return reasons;
+}
+
+/** The candidate's skills without soft skills, as labels that can appear in a job title. */
+function technicalSkills(profile: CandidateProfile): string[] {
+	return [...candidateSkillKeys(profile)].filter((key) => !isSoftSkill(key)).map(getSkillLabel);
+}
+
+/** Target roles from Job Preferences, otherwise from the CV headline. */
+function targetRoles({ profile, preference }: MatchingInput): string[] {
+	return resolveTargetRoles(preference?.targetRoles, profile.headline);
+}
+
+/** Positive reason when the title matches a target role (MATCHING_RULES.md §20.2). */
+export function getRoleReason(input: MatchingInput): string[] {
+	const roles = targetRoles(input);
+	if (roles.length === 0) return [];
+	const match = matchJobTitle(input.job.title, roles, technicalSkills(input.profile));
+	if (!match) return [];
+	return [
+		match.kind === 'role'
+			? `The job title matches your target role "${match.label}".`
+			: `The job title names ${match.label}, a skill on your CV.`
+	];
 }

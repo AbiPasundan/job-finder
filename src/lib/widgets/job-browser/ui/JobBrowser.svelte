@@ -5,8 +5,10 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { candidateProfileRepository } from '#entities/candidate-profile';
-	import { JobCard, jobRepository, type Job } from '#entities/job';
+	import { JobCard, jobRepository, resolveTargetRoles, type Job } from '#entities/job';
+	import { jobPreferenceRepository } from '#entities/job-preference';
 	import { jobSourceRepository, SOURCE_CATALOG } from '#entities/job-source';
+	import { isSoftSkill } from '#entities/skill';
 	import { MatchBadge, matchResultRepository, type MatchResult } from '#entities/match-result';
 	import { matching } from '#features/calculate-job-match';
 	import { collection } from '#features/collect-jobs';
@@ -38,8 +40,9 @@
 
 	const pageSize = uiPreferences.read().jobListPageSize;
 	const query = $derived(parseJobQuery(page.url.searchParams));
+	// Saved and applied lists show everything the user kept, whether it fits or not.
 	const effective = (current: JobQuery): JobQuery =>
-		fixedStatuses ? { ...current, statuses: fixedStatuses } : current;
+		fixedStatuses ? { ...current, statuses: fixedStatuses, matchRoles: false } : current;
 
 	let loading = $state(true);
 	let loadingMore = $state(false);
@@ -50,6 +53,8 @@
 	let countries = $state<string[]>([]);
 	let sources = $state<{ id: string; name: string }[]>([]);
 	let matches = $state<Map<string, MatchResult>>(new Map());
+	let targetRoles = $state<string[]>([]);
+	let technicalSkills = $state<string[]>([]);
 	const scores = $derived(
 		new Map(
 			[...matches].flatMap(([jobId, result]) =>
@@ -60,10 +65,15 @@
 	const sourceNames = $derived(new Map(sources.map((source) => [source.id, source.name])));
 
 	async function loadContext() {
-		const [allSources, profile] = await Promise.all([
+		const [allSources, profile, preference] = await Promise.all([
 			jobSourceRepository.getAll(),
-			candidateProfileRepository.getActive()
+			candidateProfileRepository.getActive(),
+			jobPreferenceRepository.getActive()
 		]);
+		targetRoles = resolveTargetRoles(preference?.targetRoles, profile?.headline);
+		technicalSkills = (profile?.skills ?? [])
+			.map((skill) => skill.name)
+			.filter((name) => !isSoftSkill(name));
 		// Restricted sources never have jobs, so they are not offered as a filter.
 		sources = allSources
 			.filter((source) => SOURCE_CATALOG[source.slug].isSupported)
@@ -81,7 +91,15 @@
 		try {
 			await loadContext();
 			const [result, total] = await Promise.all([
-				searchJobs(effective(current), scores),
+				searchJobs(effective(current), scores, {
+					targetRoles,
+					skills: technicalSkills,
+					excludedJobIds: new Set(
+						[...matches.values()]
+							.filter((result) => result.exclusionReasons.length > 0)
+							.map((result) => result.jobId)
+					)
+				}),
 				fixedStatuses ? jobRepository.countByStatus(fixedStatuses) : jobRepository.count()
 			]);
 			const firstPage = await jobRepository.getMany(result.ids.slice(0, pageSize));
@@ -136,6 +154,7 @@
 		{sources}
 		{countries}
 		hideStatuses={Boolean(fixedStatuses)}
+		targetRoles={fixedStatuses ? undefined : targetRoles}
 		onchange={applyQuery}
 	/>
 
@@ -153,6 +172,11 @@
 				description="Try fewer words or remove some filters."
 			>
 				{#snippet action()}
+					{#if effective(query).matchRoles}
+						<Button variant="outline" onclick={() => applyQuery({ ...query, matchRoles: false })}>
+							Show all jobs
+						</Button>
+					{/if}
 					{#if isFiltered(query)}
 						<Button variant="outline" onclick={() => applyQuery({ ...DEFAULT_JOB_QUERY })}>
 							Clear search and filters

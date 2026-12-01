@@ -107,6 +107,22 @@ describe('collectJobs', () => {
 		expect(remoteOkOnly.statistics.totalSources).toBe(1);
 	});
 
+	it('should collect a company board only once it has a company (D27)', async () => {
+		const greenhouse = (await jobSourceRepository.findBySlug('greenhouse'))!;
+		await jobSourceRepository.update(greenhouse.id, { isEnabled: true, status: 'ACTIVE' });
+		const okGreenhouse = adapter('greenhouse', async () => completed('greenhouse', 1));
+		const registry = createSourceRegistry([okRemoteOk, failingWwr, okGreenhouse]);
+
+		const withoutCompanies = await collectJobs({ registry });
+		expect(withoutCompanies.sourceIds).not.toContain(greenhouse.id);
+
+		await jobSourceRepository.update(greenhouse.id, {
+			configuration: { ...greenhouse.configuration, companies: [{ token: 'acme', name: 'Acme' }] }
+		});
+		const withCompany = await collectJobs({ registry });
+		expect(withCompany.sourceIds).toContain(greenhouse.id);
+	});
+
 	it('should keep a source paused when the user pauses it during collection', async () => {
 		const registry = createSourceRegistry([
 			adapter('remoteok', async () => {

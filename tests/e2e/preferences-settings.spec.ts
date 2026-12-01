@@ -35,8 +35,12 @@ test('should save preferences, keep them after a reload and use them for matchin
 	await expect(page.getByLabel('Remote')).toBeChecked();
 	await expect(page.getByLabel('Minimum match score for recommendations')).toHaveValue('50');
 
-	// The excluded keyword keeps the Svelte job out of the best matches, with the reason shown.
+	// The excluded keyword hides the Svelte job from Discover by default and keeps it out of the
+	// best matches, with the reason shown.
 	await page.goto('/discover');
+	await expect(page.getByRole('link', { name: 'Junior Frontend Engineer' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Senior Svelte Developer' })).toHaveCount(0);
+	await page.getByLabel('Only jobs that fit my target roles and preferences').uncheck();
 	await page.getByRole('link', { name: 'Senior Svelte Developer' }).click();
 	await expect(page.getByText('Excluded from best matches')).toBeVisible();
 	await expect(page.getByText('Contains the excluded keyword "svelte".')).toBeVisible();

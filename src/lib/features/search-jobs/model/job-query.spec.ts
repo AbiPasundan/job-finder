@@ -61,6 +61,7 @@ describe('URL state', () => {
 			minSalary: 50000,
 			postedWithin: '7',
 			showExpired: true,
+			matchRoles: false,
 			sort: 'salary'
 		});
 		expect(parseJobQuery(serializeJobQuery(full))).toEqual(full);
@@ -133,6 +134,27 @@ describe('matchesJobQuery', () => {
 		for (const status of ['SAVED', 'APPLIED', 'INTERVIEW', 'NOT_INTERESTED'] as const) {
 			expect(matches({ ...expired, status }, {})).toBe(true);
 		}
+	});
+
+	it('should show only jobs that fit the user by default, and every job when turned off', () => {
+		const sales = asJob(makeJob({ title: 'Account Executive' }));
+		const frontend = asJob(makeJob({ title: 'Senior Front-End Engineer' }));
+		const fit = { targetRoles: ['Frontend Developer'] };
+		expect(DEFAULT_JOB_QUERY.matchRoles).toBe(true);
+		expect(matchesJobQuery(frontend, query({}), NOW, fit)).toBe(true);
+		expect(matchesJobQuery(sales, query({}), NOW, fit)).toBe(false);
+		expect(matchesJobQuery(sales, query({ matchRoles: false }), NOW, fit)).toBe(true);
+		// Jobs the user acted on stay visible.
+		expect(matchesJobQuery({ ...sales, status: 'SAVED' }, query({}), NOW, fit)).toBe(true);
+		// Without target roles, titles are not compared.
+		expect(matchesJobQuery(sales, query({}), NOW, {})).toBe(true);
+	});
+
+	it('should hide jobs a preference excludes', () => {
+		const job = asJob(makeJob({ title: 'Frontend Developer' }));
+		const excludedJobIds = new Set([job.id]);
+		expect(matchesJobQuery(job, query({}), NOW, { excludedJobIds })).toBe(false);
+		expect(matchesJobQuery(job, query({ matchRoles: false }), NOW, { excludedJobIds })).toBe(true);
 	});
 
 	it('should combine filters', () => {

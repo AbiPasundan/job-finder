@@ -1,1 +1,1 @@
-export { findSkillsInText, getSkillLabel, normalizeSkill } from './model/skill';
+export { findSkillsInText, getSkillLabel, isSoftSkill, normalizeSkill } from './model/skill';

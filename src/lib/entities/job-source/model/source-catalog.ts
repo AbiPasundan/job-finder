@@ -19,6 +19,15 @@ export interface SourceDefinition {
 	capabilities: SourceCapabilities;
 	/** Where the user can search manually; restricted sources offer only this. */
 	websiteUrl: string;
+	/**
+	 * Set for sources that read one company's job board per request (TASKS.md D27): the public
+	 * API URL of a board, and where the user finds the board name.
+	 */
+	companyBoard?: {
+		apiUrl: (token: string) => string;
+		/** Example board page; `{name}` marks the board name. */
+		pageExample: string;
+	};
 	/** Shortest time between two requests, from the source's published limits (TASKS.md D19). */
 	minIntervalMinutes?: number;
 }
@@ -40,6 +49,29 @@ function restricted(slug: JobSourceSlug, name: string, websiteUrl: string): Sour
 		enabledByDefault: false,
 		capabilities: NO_CAPABILITIES,
 		websiteUrl
+	};
+}
+
+/**
+ * A company job board API: off until the user adds companies, at most one pass an hour because
+ * the providers publish no rate limits (TASKS.md D28).
+ */
+function companyBoardSource(
+	slug: JobSourceSlug,
+	name: string,
+	websiteUrl: string,
+	companyBoard: NonNullable<SourceDefinition['companyBoard']>
+): SourceDefinition {
+	return {
+		slug,
+		name,
+		method: 'JSON_API',
+		isSupported: true,
+		enabledByDefault: false,
+		capabilities: FEED_CAPABILITIES,
+		websiteUrl,
+		companyBoard,
+		minIntervalMinutes: 60
 	};
 }
 
@@ -108,6 +140,20 @@ export const SOURCE_CATALOG: Record<JobSourceSlug, SourceDefinition> = {
 		// The relay is cached for 30 minutes and Himalayas itself for an hour or more.
 		minIntervalMinutes: 60
 	},
+	greenhouse: companyBoardSource('greenhouse', 'Greenhouse', 'https://www.greenhouse.com', {
+		apiUrl: (token) =>
+			`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(token)}/jobs?content=true`,
+		pageExample: 'job-boards.greenhouse.io/{name}'
+	}),
+	lever: companyBoardSource('lever', 'Lever', 'https://www.lever.co', {
+		apiUrl: (token) => `https://api.lever.co/v0/postings/${encodeURIComponent(token)}?mode=json`,
+		pageExample: 'jobs.lever.co/{name}'
+	}),
+	ashby: companyBoardSource('ashby', 'Ashby', 'https://www.ashbyhq.com', {
+		apiUrl: (token) =>
+			`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(token)}?includeCompensation=true`,
+		pageExample: 'jobs.ashbyhq.com/{name}'
+	}),
 	linkedin: restricted('linkedin', 'LinkedIn', 'https://www.linkedin.com/jobs/search/'),
 	glints: restricted('glints', 'Glints', 'https://glints.com/'),
 	indeed: restricted('indeed', 'Indeed', 'https://www.indeed.com/'),

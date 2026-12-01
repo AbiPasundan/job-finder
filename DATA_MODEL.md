@@ -461,7 +461,10 @@ export interface JobSource extends BaseEntity {
 		| 'jobicy'
 		| 'arbeitnow'
 		| 'remotive'
-		| 'himalayas';
+		| 'himalayas'
+		| 'greenhouse'
+		| 'lever'
+		| 'ashby';
 
 	status: SourceStatus;
 
@@ -476,6 +479,8 @@ export interface JobSource extends BaseEntity {
 		searchKeywords: string[];
 		locations: string[];
 		maxResults?: number;
+		// Greenhouse, Lever, Ashby only (M17, D27): max 25, token is the board name in the URL.
+		companies?: { token: string; name: string }[];
 	};
 }
 ```

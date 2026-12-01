@@ -80,14 +80,14 @@ describe('loadRecommendations', () => {
 			hasProfile: false,
 			totalJobs: 0,
 			scoredCount: 0,
-			minimumScore: 70,
+			minimumScore: 85,
 			recommendations: []
 		});
 	});
 
 	it('should list every recommended job, best first, beyond the dashboard limit', async () => {
 		const { id: profileId } = await profile();
-		for (let i = 0; i < 7; i += 1) await match((await job(`Job ${i}`)).id, profileId, 71 + i);
+		for (let i = 0; i < 7; i += 1) await match((await job(`Job ${i}`)).id, profileId, 86 + i);
 		await match((await job('Weak')).id, profileId, 40);
 		await match((await job('Closed', 'NOT_INTERESTED')).id, profileId, 99);
 

@@ -929,6 +929,52 @@ Collect jobs from Himalayas through a stateless Netlify Function, because their 
 
 ---
 
+## Phase 16 — Company Job Boards
+
+### Objective
+
+Collect jobs from the Greenhouse, Lever and Ashby career boards of companies the user chooses, from the browser, without keys or backend (`TASKS.md` M17, D27–D31).
+
+### Tasks
+
+- Register the three sources and an optional company list in source settings (no migration).
+- Add, verify and remove companies on the Sources page.
+- Collect company by company, sequentially; one failing company gives a partial result.
+- Implement the three adapters with recorded fixtures and tests.
+- Update collection, data model and architecture documentation.
+
+### Important Considerations
+
+- None of the three providers publishes API terms or rate limits; use at most 25 companies per source and one pass per hour, and link to the provider-hosted job page.
+- Lever's README lists cross-origin requests as unsupported although `curl` shows `Access-Control-Allow-Origin: *`; Chromium decides. If blocked, Lever is dropped, not relayed (D31).
+- Adzuna (M19) needs a secret in the relay and changes D22; it is a separate proposal.
+
+### Acceptance Criteria
+
+- [x] D27–D31 approved.
+- [x] Companies can be added by board name and are validated before saving.
+- [ ] Jobs from each available provider are collected in Chromium, locally and on Netlify. _(local preview done 2026-12-01; Netlify deploy preview pending)_
+- [x] A failing company or source never stops the others.
+- [x] All checks pass and documentation matches the implementation.
+
+---
+
+## Phase 17 — Role-Aware Matching
+
+### Objective
+
+Recommend only jobs whose title matches the user's target roles, stop soft skills from counting as a shared skill, and add a target-role filter to Discover (`TASKS.md` M18, D33–D34).
+
+### Acceptance Criteria
+
+- [x] With target roles set, non-matching titles are excluded from recommendations with an explanation; scores are unchanged.
+- [x] Soft skills alone never make a job recommended.
+- [x] Discover can be limited to titles matching the target roles.
+- [x] Discover shows only fitting jobs by default (switch to show all); recommendations default to excellent matches (85); target roles fall back to the CV headline.
+- [x] Matching version bumped; all checks pass and documentation matches the implementation.
+
+---
+
 # 5. MVP Definition
 
 The first usable MVP should prioritize the following capabilities.

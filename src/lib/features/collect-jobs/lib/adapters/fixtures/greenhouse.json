@@ -1,0 +1,29 @@
+{
+	"jobs": [
+		{
+			"absolute_url": "https://job-boards.greenhouse.io/acme/jobs/1001",
+			"id": 1001,
+			"title": "Senior Frontend Engineer (Svelte)",
+			"company_name": "Acme",
+			"location": { "name": "Remote, Asia" },
+			"updated_at": "2026-11-26T17:42:31-05:00",
+			"first_published": "2026-11-23T17:02:31-05:00",
+			"content": "&lt;p&gt;Build our UI with &lt;b&gt;Svelte&lt;/b&gt; and TypeScript.&lt;/p&gt;&lt;script&gt;window.y=1&lt;/script&gt;",
+			"departments": [{ "id": 1, "name": "Engineering" }],
+			"offices": [{ "id": 2, "name": "Asia" }]
+		},
+		{
+			"absolute_url": "https://job-boards.greenhouse.io/acme/jobs/1002",
+			"id": 1002,
+			"title": "Office Manager",
+			"company_name": null,
+			"location": { "name": "Jakarta, Indonesia" },
+			"updated_at": "2026-11-20T10:00:00Z",
+			"content": null,
+			"departments": [],
+			"offices": []
+		},
+		{ "id": 1003, "title": "Missing URL" }
+	],
+	"meta": { "total": 3 }
+}

@@ -5,7 +5,7 @@ import type { EmploymentType, ExperienceLevel } from '#shared/types';
  * Version of the matching rules. Bump it whenever a rule, weight or threshold changes: stored
  * results of another version are recalculated (MATCHING_RULES.md §15).
  */
-export const MATCHING_VERSION = '1.0.0';
+export const MATCHING_VERSION = '1.2.0';
 
 /** Category weights, summing to 1 (MATCHING_RULES.md §3.1). */
 export const CATEGORY_WEIGHTS: Record<MatchCategory, number> = {

@@ -39,8 +39,8 @@ describe('selectRecommendations', () => {
 		result('a2', null)
 	];
 
-	it('should keep good, eligible, open matches above the default threshold, best first', () => {
-		expect(selectRecommendations(results, statuses).map((r) => r.jobId)).toEqual(['b', 'a']);
+	it('should keep excellent, eligible, open matches by default (85, D35), best first', () => {
+		expect(selectRecommendations(results, statuses).map((r) => r.jobId)).toEqual(['b']);
 	});
 
 	it('should use the minimum score from the preferences', () => {
@@ -75,8 +75,16 @@ describe('selectRecommendations', () => {
 
 	it('should leave out jobs that share no skill with the candidate', () => {
 		// A remote job with no recognised skills can score 100 on location alone.
-		const noSkills = [result('a', 100, { matchedSkills: [] }), result('b', 75)];
+		const noSkills = [result('a', 100, { matchedSkills: [] }), result('b', 86)];
 		expect(selectRecommendations(noSkills, statuses).map((r) => r.jobId)).toEqual(['b']);
+	});
+
+	it('should not count soft skills as a shared skill', () => {
+		const soft = [
+			result('a', 100, { matchedSkills: ['Communication', 'Leadership'] }),
+			result('b', 86, { matchedSkills: ['Communication', 'React'] })
+		];
+		expect(selectRecommendations(soft, statuses).map((r) => r.jobId)).toEqual(['b']);
 	});
 
 	it('should leave out expired jobs', () => {
@@ -85,7 +93,7 @@ describe('selectRecommendations', () => {
 			['a', { status: 'NEW', expiresAt: '2026-11-30T23:59:59.000Z' }],
 			['b', { status: 'NEW', expiresAt: '2026-12-31T23:59:59.000Z' }]
 		]);
-		const results = [result('a', 90), result('b', 80)];
+		const results = [result('a', 90), result('b', 86)];
 		expect(selectRecommendations(results, jobs, undefined, now).map((r) => r.jobId)).toEqual(['b']);
 	});
 });

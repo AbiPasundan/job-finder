@@ -428,7 +428,11 @@ export async function planImport(file: BackupFile): Promise<ImportPlan> {
 				summary[table].unchanged += 1;
 				available[table].add(entity.id);
 				continue;
-			} else if (existing.updatedAt > entity.updatedAt) {
+			} else if (
+				existing.updatedAt > entity.updatedAt &&
+				// A source still as seeded on this device takes the backup's settings (company lists).
+				!(table === 'jobSources' && existing.createdAt === existing.updatedAt)
+			) {
 				summary[table].keptLocal += 1;
 				continue;
 			} else {

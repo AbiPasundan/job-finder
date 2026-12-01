@@ -1,6 +1,6 @@
 import type { Job } from '#entities/job';
 import { findSkillsInText } from '#entities/skill';
-import type { EmploymentType, ExperienceLevel } from '#shared/types';
+import type { EmploymentType, ExperienceLevel, WorkMode } from '#shared/types';
 
 /** Collapses runs of whitespace into one space and trims. */
 export function normalizeText(value: string | undefined | null): string {
@@ -44,6 +44,15 @@ const EMPLOYMENT_PATTERNS: [RegExp, EmploymentType][] = [
 export function mapEmploymentType(value: string | undefined): EmploymentType {
 	if (!value) return 'UNKNOWN';
 	return EMPLOYMENT_PATTERNS.find(([pattern]) => pattern.test(value))?.[1] ?? 'UNKNOWN';
+}
+
+/** Work mode from a source's label or location text; hybrid wins over a mention of remote. */
+export function mapWorkMode(value: string | undefined): WorkMode {
+	if (!value) return 'UNKNOWN';
+	if (/\bhybrid\b/i.test(value)) return 'HYBRID';
+	if (/\bremote\b/i.test(value)) return 'REMOTE';
+	if (/\b(on[\s-]?site|in[\s-]office)\b/i.test(value)) return 'ONSITE';
+	return 'UNKNOWN';
 }
 
 // Only explicit seniority words in the title count; anything else stays UNKNOWN.

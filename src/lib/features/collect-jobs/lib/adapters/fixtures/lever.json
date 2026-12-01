@@ -1,0 +1,38 @@
+[
+	{
+		"id": "2a55d6c9-0000-0000-0000-000000000001",
+		"text": "Backend Engineer, Platform",
+		"hostedUrl": "https://jobs.lever.co/acme/2a55d6c9-0000-0000-0000-000000000001",
+		"applyUrl": "https://jobs.lever.co/acme/2a55d6c9-0000-0000-0000-000000000001/apply",
+		"createdAt": 1792767640768,
+		"workplaceType": "remote",
+		"country": "US",
+		"categories": {
+			"commitment": "Full-time",
+			"department": "Engineering",
+			"location": "Remote - US",
+			"team": "Platform",
+			"allLocations": ["Remote - US"]
+		},
+		"description": "<p>We use Go and PostgreSQL.</p>",
+		"descriptionPlain": "We use Go and PostgreSQL.",
+		"lists": [{ "text": "What You'll Do", "content": "<li>Design APIs</li>" }],
+		"additional": "<p>Benefits.</p>",
+		"salaryRange": {
+			"min": 120000,
+			"max": 150000,
+			"currency": "USD",
+			"interval": "per-year-salary"
+		}
+	},
+	{
+		"id": "2a55d6c9-0000-0000-0000-000000000002",
+		"text": "Account Executive",
+		"hostedUrl": "https://jobs.lever.co/acme/2a55d6c9-0000-0000-0000-000000000002",
+		"workplaceType": "hybrid",
+		"categories": { "commitment": "Permanent", "location": "New York, NY" },
+		"description": "<p>Sell.</p>",
+		"lists": []
+	},
+	{ "id": "broken", "text": "No URL" }
+]

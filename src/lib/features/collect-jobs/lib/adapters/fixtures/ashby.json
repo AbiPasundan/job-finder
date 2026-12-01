@@ -1,0 +1,70 @@
+{
+	"apiVersion": "1",
+	"jobs": [
+		{
+			"id": "34413f8d-0000-0000-0000-000000000001",
+			"title": " Software Engineer, Security ",
+			"department": "Engineering",
+			"team": "Backend",
+			"employmentType": "FullTime",
+			"location": "New York, NY (HQ)",
+			"secondaryLocations": [{ "location": "Remote (Canada)" }],
+			"publishedAt": "2026-04-07T17:12:35.753+00:00",
+			"isListed": true,
+			"isRemote": true,
+			"workplaceType": "Hybrid",
+			"jobUrl": "https://jobs.ashbyhq.com/acme/34413f8d-0000-0000-0000-000000000001",
+			"applyUrl": "https://jobs.ashbyhq.com/acme/34413f8d-0000-0000-0000-000000000001/application",
+			"descriptionHtml": "<p>Python and Kubernetes.</p>",
+			"descriptionPlain": "Python and Kubernetes.",
+			"shouldDisplayCompensationOnJobPostings": true,
+			"compensation": {
+				"summaryComponents": [
+					{
+						"compensationType": "Salary",
+						"interval": "1 YEAR",
+						"currencyCode": "USD",
+						"minValue": 211400,
+						"maxValue": 290600
+					},
+					{
+						"compensationType": "EquityPercentage",
+						"interval": "NONE",
+						"currencyCode": null,
+						"minValue": null,
+						"maxValue": null
+					}
+				]
+			}
+		},
+		{
+			"id": "34413f8d-0000-0000-0000-000000000002",
+			"title": "Data Intern",
+			"employmentType": "Intern",
+			"location": "Remote",
+			"isListed": true,
+			"isRemote": true,
+			"workplaceType": null,
+			"jobUrl": "https://jobs.ashbyhq.com/acme/34413f8d-0000-0000-0000-000000000002",
+			"descriptionHtml": "<p>SQL.</p>",
+			"shouldDisplayCompensationOnJobPostings": false,
+			"compensation": {
+				"summaryComponents": [
+					{
+						"compensationType": "Salary",
+						"interval": "1 YEAR",
+						"currencyCode": "USD",
+						"minValue": 1,
+						"maxValue": 2
+					}
+				]
+			}
+		},
+		{
+			"id": "34413f8d-0000-0000-0000-000000000003",
+			"title": "Hidden role",
+			"isListed": false,
+			"jobUrl": "https://jobs.ashbyhq.com/acme/34413f8d-0000-0000-0000-000000000003"
+		}
+	]
+}

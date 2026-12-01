@@ -7,7 +7,8 @@ import {
 	evaluateSkills,
 	getCandidateExperience,
 	getExclusionReasons,
-	getRequiredYears
+	getRequiredYears,
+	getRoleReason
 } from './rules';
 import { NOW, input, makeJob, makeProfile } from './test-data';
 
@@ -283,5 +284,31 @@ describe('hard filters', () => {
 		expect(reasons).toHaveLength(2);
 		expect(getExclusionReasons(input(job), 'UNKNOWN')).toEqual([]);
 		expect(getExclusionReasons(input(), 'NOT_ELIGIBLE')).toHaveLength(1);
+	});
+
+	it('should exclude titles that match none of the target roles (MATCHING_RULES.md §20.2)', () => {
+		const roles = { targetRoles: ['Backend Developer', ' '] };
+		const sales = getExclusionReasons(
+			input({ ...makeJob(), title: 'Account Executive' }, {}, roles),
+			'UNKNOWN'
+		);
+		expect(sales).toEqual([
+			'The job title matches none of your target roles (Backend Developer) or your skills.'
+		]);
+		const backend = input({ ...makeJob(), title: 'Senior Back-End Engineer' }, {}, roles);
+		expect(getExclusionReasons(backend, 'UNKNOWN')).toEqual([]);
+		expect(getRoleReason(backend)).toEqual([
+			'The job title matches your target role "Backend Developer".'
+		]);
+		// Without target roles in preferences, the CV headline is used.
+		const headline = input(
+			{ ...makeJob(), title: 'Account Executive' },
+			{ headline: 'Frontend Developer' }
+		);
+		expect(getExclusionReasons(headline, 'UNKNOWN')).toHaveLength(1);
+		// Without target roles every title is allowed.
+		expect(
+			getExclusionReasons(input({ ...makeJob(), title: 'Account Executive' }), 'UNKNOWN')
+		).toEqual([]);
 	});
 });
